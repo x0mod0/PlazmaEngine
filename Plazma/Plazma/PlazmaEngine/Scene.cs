@@ -1,0 +1,418 @@
+﻿using Microsoft.Xna.Framework.Graphics;
+using Plazma.Interfaces;
+using Plazma.Utilities.Other;
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Plazma
+{
+    public class Scene : IUpdatable, IEnumerable<Entity>, IEnumerable
+    {
+
+        #region Fields
+
+        #region Scene vars
+
+        public bool Paused;
+        public bool Focused { get; protected set; }
+        public float TimeActive;
+        public float RawTimeActive;
+
+        #endregion
+
+        #region Actions
+
+        public event Action OnEndOfBeforeUpdate;
+        public event Action OnEndOfUpdate;
+        public event Action OnEndOfAfterUpdate;
+        public event Action OnEndOfFrame;
+
+        #endregion
+
+        #region Collections
+        Dictionary<int, double> actualDepthLookup;
+        #endregion
+
+        #region References
+
+        /// <summary>
+        /// Used to check whether a time interval has passed since the scene start.
+        /// </summary>
+        public SceneIntervals IntervalCheck { get; protected set; }
+        /// <summary>
+        /// The collection of entities.
+        /// </summary>
+        public EntityList Entities { get; private set; }
+        /// <summary>
+        /// The collection of all renderers.
+        /// </summary>
+        public RendererList Renderers { get; private set; }
+        /// <summary>
+        /// Entity used for special tasks.
+        /// </summary>
+        public Entity HelperEntity { get; private set; }
+        /// <summary>
+        /// Keeps track of all entities inside the scene.
+        /// </summary>
+        public Tracker Tracker { get; private set; }
+        /// <summary>
+        /// List of tags of entities inside this scene
+        /// </summary>
+        public TagLists TagLists { get; private set; }
+        /// <summary>
+        /// Collection of functions that are used by the scene to check collisions.
+        /// </summary>
+        public SceneCollisionChecker CheckCollision;
+        #endregion
+
+        #endregion
+
+        #region Constructors, setters and getters
+
+        public Scene()
+        {
+            Paused = false;
+            Focused = false;
+            TimeActive = 0f;
+            RawTimeActive = 0f;
+
+            Tracker = new Tracker();
+            TagLists = new TagLists();
+            IntervalCheck = new SceneIntervals(this);
+            Entities = new EntityList(this);
+            Renderers = new RendererList(this);
+            CheckCollision = new SceneCollisionChecker(this);
+
+            actualDepthLookup = new Dictionary<int, double>();
+            HelperEntity = new Entity();
+            Add(HelperEntity);
+
+        }
+
+        public void SetActualDepth(Entity entity)
+        {
+            const double theta = .000001f;
+
+            double add = 0;
+            if (actualDepthLookup.TryGetValue(entity.depth, out add))
+                actualDepthLookup[entity.depth] += theta;
+            else
+                actualDepthLookup.Add(entity.depth, theta);
+            entity.actualDepth = entity.depth - add;
+
+            //Mark lists unsorted
+            Entities.MarkUnsorted();
+            for (int i = 0; i < BitTag.TotalTags; i++)
+                if (entity.TagCheck(1 << i))
+                    TagLists.MarkUnsorted(i);
+        }
+
+        /// <summary>
+        /// Quick access to entire tag lists of Entities. Result will never be null
+        /// </summary>
+        /// <param name="tag">The tag list to fetch</param>
+        /// <returns></returns>
+        public List<Entity> this[BitTag tag]
+        {
+            get
+            {
+                return TagLists[tag.ID];
+            }
+        }
+
+        #endregion
+
+        #region Virtuals
+
+        #region Lifecycle
+
+        public virtual void Begin()
+        {
+            Focused = true;
+            foreach (Entity entity in Entities)
+                entity.OnSceneBegin();
+        }
+
+        public virtual void End()
+        {
+            Focused = false;
+
+            foreach (Entity entity in Entities)
+                entity.OnSceneEnd();
+
+            // Null the references
+            IntervalCheck.SetScene(null);
+            IntervalCheck = null;
+        }
+
+        #endregion
+
+        #region Updatable
+
+        public virtual void BeforeUpdate()
+        {
+            if (!Paused)
+                TimeActive += Base.DeltaTime;
+            RawTimeActive += Base.RawDeltaTime;
+            
+            Entities.UpdateLists();
+            Renderers.UpdateLists();
+
+            if (!Paused)
+                Entities.BeforeUpdate();
+
+            // Then call the assigned action on the end of before update
+            if (OnEndOfBeforeUpdate != null)
+            {
+                OnEndOfBeforeUpdate();
+                OnEndOfBeforeUpdate = null;
+            }
+        }
+
+        public virtual void Update()
+        {
+           if (!Paused)
+            {
+                Entities.Update();
+                Renderers.Update();
+            }
+
+            // Then call the assigned action on the end of update
+            if (OnEndOfUpdate != null)
+            {
+                OnEndOfUpdate();
+                OnEndOfUpdate = null;
+            }
+        }
+
+        public virtual void AfterUpdate()
+        {
+            // Call the assigned action on the end of after update
+            if (OnEndOfAfterUpdate != null)
+            {
+                OnEndOfAfterUpdate();
+                OnEndOfAfterUpdate = null;
+            }
+
+            // If the scene isnt paused, call after update method for active entities
+            if (!Paused)
+                Entities.AfterUpdate();
+
+            // Then call the assigned action on the end of the frame
+            if (OnEndOfFrame != null)
+            {
+                OnEndOfFrame();
+                OnEndOfFrame = null;
+            }
+        }
+
+        #endregion
+
+        #region Renderable
+
+        public virtual void BeforeRender()
+        {
+            Renderers.BeforeRender();
+        }
+
+        public virtual void Render()
+        {
+            Renderers.Render();
+        }
+
+        public virtual void AfterRender()
+        {
+            Renderers.AfterRender();
+        }
+
+        #endregion
+
+        #region Graphics Creation/Reseting
+
+        public virtual void HandleGraphicsCreate()
+        {
+            Entities.HandleGraphicsCreate();
+        }
+
+        public virtual void HandleGraphicsReset()
+        {
+            Entities.HandleGraphicsReset();
+        }
+
+        #endregion
+
+        #region Focus
+
+        public virtual void GainFocus()
+        {
+
+        }
+
+        public virtual void LoseFocus()
+        {
+
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Functions
+
+        #region IEnumerables
+
+        /// <summary>
+        /// Allows you to iterate through all Entities in the Scene
+        /// </summary>
+        /// <returns></returns>
+        public IEnumerator<Entity> GetEnumerator()
+        {
+            return Entities.GetEnumerator();
+        }
+
+        /// <summary>
+        /// Allows you to iterate through all Entities in the Scene
+        /// </summary>
+        /// <returns></returns>
+        IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        {
+            return GetEnumerator();
+        }
+
+        #endregion
+
+        #region Renderer Functions
+        
+        /// <summary>
+        /// Shortcut function to add a Renderer to the Renderer list
+        /// </summary>
+        /// <param name="renderer">The Renderer to add</param>
+        public void Add(Renderer renderer)
+        {
+            Renderers.Add(renderer);
+        }
+
+        /// <summary>
+        /// Shortcut function to remove a Renderer from the Renderer list
+        /// </summary>
+        /// <param name="renderer">The Renderer to remove</param>
+        public void Remove(Renderer renderer)
+        {
+            Renderers.Remove(renderer);
+        }
+
+        #region Shortcuts for basic drawing of primitives without the need of entities
+
+        /// <summary>
+        /// After this is called you can start drawing to the batch. You MUST close it
+        /// after finished drawing by calling EndBasicDrawing() function.
+        /// </summary>
+        public void StartBasicDrawing()
+        {
+            Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.None, RasterizerState.CullNone, null, Base.ScreenMatrix);
+        }
+
+        /// <summary>
+        /// Closes the drawing batch previously opened with StartBasicDrawing().
+        /// </summary>
+        public void EndBasicDrawing()
+        {
+            Draw.SpriteBatch.End();
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Entity Functions
+
+        #region Add/Remove functions
+
+        /// <summary>
+        /// Shortcut function for adding an Entity to the Scene's Entities list
+        /// </summary>
+        /// <param name="entity">The Entity to add</param>
+        public void Add(Entity entity)
+        {
+            Entities.Add(entity);
+        }
+
+        /// <summary>
+        /// Shortcut function for removing an Entity from the Scene's Entities list
+        /// </summary>
+        /// <param name="entity">The Entity to remove</param>
+        public void Remove(Entity entity)
+        {
+            Entities.Remove(entity);
+        }
+
+        /// <summary>
+        /// Shortcut function for adding a set of Entities from the Scene's Entities list
+        /// </summary>
+        /// <param name="entities">The Entities to add</param>
+        public void Add(IEnumerable<Entity> entities)
+        {
+            Entities.Add(entities);
+        }
+
+        /// <summary>
+        /// Shortcut function for removing a set of Entities from the Scene's Entities list
+        /// </summary>
+        /// <param name="entities">The Entities to remove</param>
+        public void Remove(IEnumerable<Entity> entities)
+        {
+            Entities.Remove(entities);
+        }
+
+        /// <summary>
+        /// Shortcut function for adding a set of Entities from the Scene's Entities list
+        /// </summary>
+        /// <param name="entities">The Entities to add</param>
+        public void Add(params Entity[] entities)
+        {
+            Entities.Add(entities);
+        }
+
+        /// <summary>
+        /// Shortcut function for removing a set of Entities from the Scene's Entities list
+        /// </summary>
+        /// <param name="entities">The Entities to remove</param>
+        public void Remove(params Entity[] entities)
+        {
+            Entities.Remove(entities);
+        }
+
+        #endregion
+
+        #region Get Entities by tag
+
+        public List<Entity> GetEntitiesByTagMask(int mask)
+        {
+            List<Entity> list = new List<Entity>();
+            foreach (var entity in Entities)
+                if ((entity.Tag & mask) != 0)
+                    list.Add(entity);
+            return list;
+        }
+
+        public List<Entity> GetEntitiesExcludingTagMask(int mask)
+        {
+            List<Entity> list = new List<Entity>();
+            foreach (var entity in Entities)
+                if ((entity.Tag & mask) == 0)
+                    list.Add(entity);
+            return list;
+        }
+
+        #endregion
+
+        #endregion
+
+        #endregion
+
+    }
+}
