@@ -193,6 +193,8 @@ namespace Plazma
         {
             return isKeyReleased(keyA) || isKeyReleased(keyB) || isKeyReleased(keyC);
         }
+
+        
         #endregion
 
         #region Multi keys check
@@ -342,7 +344,95 @@ namespace Plazma
         #endregion
 
         #endregion
+        
+        #region Axis checks
 
+        /// <summary>
+        /// Checks if the horizontal axis keys (Left,A or Right,D)are pressed and returns the appropriate value.
+        /// </summary>
+        /// <returns>Returns 1 if only right axis keys are pressed (Right,D), -1 if only left axis keys are pressed (Left,A) or 0 if none or both are pressed.</returns>
+        public static int HorizontalAxisKeyboardValue()
+        {
+            bool left = isKeyDown(Keys.Left, Keys.A);
+            bool right = isKeyDown(Keys.Right, Keys.D);
+
+            if ((left && right) || (!left && !right))
+                return 0;
+
+            if (left)
+                return -1;
+
+            return 1;
+        }
+
+        /// <summary>
+        /// Checks if the vertical axis keys (Up,W or Down,S)are pressed and returns the appropriate value.
+        /// </summary>
+        /// <returns>Returns 1 if only bottom axis keys are pressed (Down,S), -1 if only top axis keys are pressed (Up,W) or 0 if none or both are pressed.</returns>
+        public static int VerticalAxisKeyboardValue()
+        {
+            bool up = isKeyDown(Keys.Up, Keys.W);
+            bool down = isKeyDown(Keys.Down, Keys.S);
+
+            if ((up && down) || (!up && !down))
+                return 0;
+
+            if (up)
+                return -1;
+
+            return 1;
+        }
+
+        /// <summary>
+        /// Checks for a custom axis where two keys are provided.
+        /// </summary>
+        /// <param name="KeyRepresentingMinValueOfRange">The key representing the min value of the range of the axis</param>
+        /// <param name="KeyRepresentingMaxValueOfRange">The key representing the max value of the range of the axis</param>
+        /// <returns>Returns 0 if both or none keys are pressed, 1 if second provided key is pressed or -1 if first provided key is pressed.</returns>
+        public static int CustomAxisKeyboardValue(Keys KeyRepresentingMinValueOfRange, Keys KeyRepresentingMaxValueOfRange)
+        {
+            bool k1 = isKeyDown(KeyRepresentingMinValueOfRange);
+            bool k2 = isKeyDown(KeyRepresentingMaxValueOfRange);
+
+            if ((k1 && k2) || (!k1 && k2))
+                return 0;
+            if (k1)
+                return -1;
+            return 1;
+        }
+
+        /// <summary>
+        /// Checks for a custom axis where two sets of keys are provided.
+        /// </summary>
+        /// <param name="KeyRepresentingMinValueOfRange">The keys representing the min value of the range of the axis</param>
+        /// <param name="KeyRepresentingMaxValueOfRange">The keys representing the max value of the range of the axis</param>
+        /// <returns>Returns 0 if keys of both or none axis are pressed, 1 if any of the second provided keys is pressed or -1 if any of the first provided keys is pressed.</returns>
+        public static int CustomAxisKeyboardValue(Keys[] KeysRepresentingMinValueOfRange, Keys[] KeysRepresentingMaxValueOfRange)
+        {
+            bool k1 = false;
+            bool k2 = false;
+
+            foreach (Keys key in KeysRepresentingMinValueOfRange)
+                if (isKeyDown(key))
+                {
+                    k1 = true;
+                    break;
+                }
+            foreach (Keys key in KeysRepresentingMaxValueOfRange)
+                if (isKeyDown(key))
+                {
+                    k2 = true;
+                    break;
+                }
+
+            if ((k1 && k2) || (!k1 && k2))
+                return 0;
+            if (k1)
+                return -1;
+            return 1;
+        }
+
+        #endregion
 
         #region Mouse
 

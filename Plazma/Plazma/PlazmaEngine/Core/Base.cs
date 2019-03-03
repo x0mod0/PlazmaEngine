@@ -68,7 +68,10 @@ namespace Plazma
         /// Flag that tells whether the app should be closed after the Escape key is pressed, Shift+Escape key, or not.
         /// </summary>
         ExitOnKeypressCondition ExitCondition;
-        public bool IsDebugOn = true;
+        /// <summary>
+        /// Flat that tells whether we are in the debug mode in app.
+        /// </summary>
+        internal bool IsDebugOn = false;
         #endregion
 
         #region References
@@ -425,6 +428,9 @@ namespace Plazma
         {
             base.Initialize();
 
+            { // This is just for initializing stuff
+                int initGAccess = GAccess.SolidTag.ID;
+            }
             Input.update();
             Tracker.Initialize();
             Commands = new Commands();

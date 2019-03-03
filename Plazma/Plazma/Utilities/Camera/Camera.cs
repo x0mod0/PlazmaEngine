@@ -1,9 +1,14 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Plazma.Utilities;
 using System;
 
 namespace Plazma
 {
+
+    /// <summary>
+    /// The camera that displays the portion of the screen. There should be at least one for a screen to be rendered.
+    /// </summary>
     public class Camera
     {
         #region Fields
@@ -18,6 +23,7 @@ namespace Plazma
         private float angle = 0;
 
         public Viewport Viewport;
+        public CameraTarget CameraTarget;
 
         #endregion
 
@@ -27,6 +33,8 @@ namespace Plazma
             Viewport.Width = Base.Width;
             Viewport.Height = Base.Height;
             UpdateMatrices();
+
+            CameraTarget = new CameraTarget(this);
         }
 
         public Camera(int width, int height)
@@ -35,6 +43,8 @@ namespace Plazma
             Viewport.Width = width;
             Viewport.Height = height;
             UpdateMatrices();
+
+            CameraTarget = new CameraTarget(this);
         }
 
         #region Helpers
@@ -73,6 +83,8 @@ namespace Plazma
         #endregion
 
         #region Getters and setters
+
+        #region Matrices
 
         public Matrix Matrix
         {
@@ -113,6 +125,10 @@ namespace Plazma
                 origin = value;
             }
         }
+
+        #endregion
+
+        #region Properties
 
         public float X
         {
@@ -220,7 +236,19 @@ namespace Plazma
 
         #endregion
 
+        public Rectangle CameraBox
+        {
+            get
+            {
+                return new Rectangle((int)Left, (int)Top, (int)(Right - Left), (int)(Bottom - Top));
+            }
+        }
+
+        #endregion
+
         #region Utils
+
+        #region Position manipulation
 
         public void CenterOrigin()
         {
@@ -235,6 +263,10 @@ namespace Plazma
             changed = true;
         }
 
+        #endregion
+
+        #region Position conversion
+
         public Vector2 ScreenToCamera(Vector2 position)
         {
             return Vector2.Transform(position, Inverse);
@@ -244,6 +276,10 @@ namespace Plazma
         {
             return Vector2.Transform(position, Matrix);
         }
+
+        #endregion
+
+        #region Approaching
 
         public void Approach(Vector2 position, float ease)
         {
@@ -258,6 +294,17 @@ namespace Plazma
             else
                 Position += move;
         }
+
+        #endregion
+
+        #region Other
+
+        public bool InsideCameraView(Vector2 position)
+        {
+            return CameraBox.IsInsideRectangle(position);
+        }
+
+        #endregion
 
         #endregion
 

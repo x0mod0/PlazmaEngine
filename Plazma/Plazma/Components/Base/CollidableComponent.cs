@@ -70,6 +70,14 @@ namespace Plazma.Components
             base.Removed(entity);
         }
 
+        public override void DebugRender(Camera camera)
+        {
+            base.DebugRender(camera);
+
+            if (collider != null)
+                Draw.HollowRect(collider, Color.DarkRed);
+        }
+
         #endregion
 
         #region  Properties

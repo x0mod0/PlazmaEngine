@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
+using Plazma.Colliders;
 
-namespace Plazma.Colliders
+namespace Plazma
 {
     public class Hitbox : Collider
     {

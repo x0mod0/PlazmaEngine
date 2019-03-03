@@ -34,8 +34,8 @@ namespace Plazma
             Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState, SamplerState, DepthStencilState.None, RasterizerState.CullNone, Effect, Camera.Matrix * Base.ScreenMatrix);
 
             scene.Entities.Render();
-        //    if (Base.Commands.Open)
-         //       scene.Entities.DebugRender(Camera);
+            if (Base.Instance.IsDebugOn)
+                scene.Entities.DebugRender(Camera);
 
             Draw.SpriteBatch.End();
         }

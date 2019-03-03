@@ -1,11 +1,12 @@
 ﻿using Microsoft.Xna.Framework;
+using Plazma.Colliders;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Plazma.Colliders
+namespace Plazma
 {
     public class Circle : Collider
     {

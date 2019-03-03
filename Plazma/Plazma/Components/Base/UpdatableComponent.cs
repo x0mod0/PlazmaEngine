@@ -23,6 +23,8 @@ namespace Plazma
         {
         }
 
+        #region Behaviours
+
         /// <summary>
         /// Called after the update event.
         /// </summary>
@@ -47,6 +49,12 @@ namespace Plazma
             base.Update();
             OnUpdate?.Invoke();
         }
+
+        #endregion
+
+        #region Functions
+        
+        #endregion
 
     }
 }

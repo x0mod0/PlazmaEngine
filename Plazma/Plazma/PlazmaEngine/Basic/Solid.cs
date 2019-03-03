@@ -1,0 +1,107 @@
+﻿using Microsoft.Xna.Framework;
+using System;
+using System.Collections.Generic;
+
+namespace Plazma
+{
+    public class Solid : Entity
+    {
+        #region Fields
+
+        // Values
+        protected float xRemainder = 0;
+        protected float yRemainder = 0;
+
+        // References
+        Level Level;
+
+        #endregion
+
+        #region Behaviours
+
+        public Solid():base(Vector2.Zero)
+        {
+            Level = null;
+        }
+
+        public Solid(Vector2 position) : base(position)
+        {
+            Level = null;
+        }
+
+        public override void Awake(Scene scene)
+        {
+            base.Awake(scene);
+            Level = Scene as Level;
+        }
+
+        #endregion
+
+        #region Functions
+
+        public void Move(float x, float y)
+        {
+            xRemainder += x;
+            yRemainder += y;
+            int moveX = (int)Math.Round(x);
+            int moveY = (int)Math.Round(y);
+
+            if (moveX != 0 || moveY != 0)
+            {
+                List<Actor> LevelActors = Level.GetAllActors();
+                List<Actor> AllActorsRiding = new List<Actor>();
+                foreach (Actor a in LevelActors)
+                    if (a.IsRiding(this))
+                        AllActorsRiding.Add(a);
+
+                // Make sure that Actors dont get stuck inside this
+                Collidable = false;
+
+                if (moveX != 0)
+                {
+                    xRemainder -= moveX;
+                    Position.X += moveX;
+
+                    foreach (Actor actor in LevelActors)
+                    {
+                        if (CheckCollision.CollideRect(actor.ColliderToRect()))
+                        { // Squish the actor
+                            if (moveX > 0)
+                                actor.MoveX(this.Right - actor.Left, actor.Squish);
+                            else
+                                actor.MoveX(this.Left - actor.Right, actor.Squish);
+                        }
+                        else if (AllActorsRiding.Contains(actor))
+                            actor.MoveX(moveX, null);
+                    }
+
+                }
+
+                if (moveY != 0)
+                {
+                    yRemainder -= moveY;
+                    Position.Y += moveY;
+
+                    foreach (Actor actor in LevelActors)
+                    {
+                        if (CheckCollision.CollideRect(actor.ColliderToRect()))
+                        { // Squish the actor
+                            if (moveY > 0)
+                                actor.MoveY(this.Bottom - actor.Top, actor.Squish);
+                            else
+                                actor.MoveY(this.Top - actor.Bottom, actor.Squish);
+                        }
+                        else if (AllActorsRiding.Contains(actor))
+                            actor.MoveY(moveY, null);
+                    }
+                }
+
+                // Re-enable collision for this solid
+                Collidable = true;
+            }
+        }
+
+        #endregion
+
+    }
+}

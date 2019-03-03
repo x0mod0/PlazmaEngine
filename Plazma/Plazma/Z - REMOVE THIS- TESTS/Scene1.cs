@@ -18,9 +18,15 @@ namespace Plazma
             base.Begin();
             Base.Instance.SetClearColor(Color.Red);
 
+            Base.ViewPadding = -20;
+
             Base.ScheduleOnce(2, this, t => { Base.Instance.SetScene(new Scene2()); });
             Add(new AllRenderer());
-            
+
+            Entity e = new Entity(new Vector2(20, 20));
+            e.Add(new DefaultPlazmaSprite());
+            Add(e);
+
         }
         
     }

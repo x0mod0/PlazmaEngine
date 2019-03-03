@@ -51,9 +51,25 @@ namespace Plazma
             CheckCollision = new EntityCollisionChecker(this);
         }
 
+        #region Other constructors
+
         public Entity() : this(Vector2.Zero)
         {
         }
+
+        public Entity(Point position): this(position.ToVector2())
+        {
+        }
+
+        public Entity(int x, int y) : this(new Vector2(x, y))
+        {
+        }
+
+        public Entity(float x, float y) : this(new Vector2(x, y))
+        {
+        }
+
+        #endregion
 
         #region Position getters
 
@@ -110,7 +126,7 @@ namespace Plazma
                     collider.Added(this);
             }
         }
-
+        
         #endregion
 
         #region Properties
@@ -519,7 +535,7 @@ namespace Plazma
         /// </summary>
         public virtual void DebugRender(Camera camera)
         {
-            if (Collider != null)
+            if (Collider != null && Base.Instance.IsDebugOn)
                 Collider.Render(camera, Collidable ? Color.Red : Color.DarkRed);
 
             Components.DebugRender(camera);
@@ -700,6 +716,27 @@ namespace Plazma
             }
 
             return closest;
+        }
+
+        public Rectangle ColliderToRect()
+        {
+            if (this.Collider == null)
+                throw new Exception("The entity does not have a collider!");
+
+            return new Rectangle((int)Collider.AbsoluteLeft, (int)Collider.AbsoluteTop, (int)(Collider.AbsoluteLeft + Collider.Width), (int)(Collider.AbsoluteTop + Collider.Height));
+        }
+
+        public bool InsideCameraView()
+        {
+            bool isInside = false;
+
+            if (Scene != null && Scene is Level)
+            {
+                Level lvl = Scene as Level;
+                isInside = lvl.Camera.InsideCameraView(Position);
+            }
+
+            return isInside;
         }
 
         #endregion

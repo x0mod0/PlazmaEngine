@@ -68,7 +68,7 @@ namespace Plazma.Utilities.Other
 
                         if (Scene != null)
                         {
-                            //Scene.TagLists.EntityAdded(entity);
+                            Scene.TagLists.EntityAdded(entity);
                             Scene.Tracker.EntityAdded(entity);
                             entity.Added(Scene);
                         }
@@ -94,7 +94,7 @@ namespace Plazma.Utilities.Other
                         {
                             entity.Removed(Scene);
                             Scene.Tracker.EntityRemoved(entity);
-                            //Scene.TagLists.EntityRemoved(entity);
+                            Scene.TagLists.EntityRemoved(entity);
                             //Base.Pooler.EntityRemoved(entity);
                         }
                     }
@@ -267,6 +267,12 @@ namespace Plazma.Utilities.Other
                     entity.Render();
         }
 
+        public void DebugRender(Camera camera)
+        {
+            foreach (var entity in Entities)
+                entity.DebugRender(camera);
+        }
+
         #endregion
 
         #region Interfaces
@@ -300,7 +306,6 @@ namespace Plazma.Utilities.Other
         #endregion
 
         #endregion
-
 
     }
 

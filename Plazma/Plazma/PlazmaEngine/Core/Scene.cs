@@ -160,6 +160,7 @@ namespace Plazma
             RawTimeActive += Base.RawDeltaTime;
             
             Entities.UpdateLists();
+            TagLists.UpdateLists();
             Renderers.UpdateLists();
 
             if (!Paused)
@@ -405,6 +406,21 @@ namespace Plazma
             foreach (var entity in Entities)
                 if ((entity.Tag & mask) == 0)
                     list.Add(entity);
+            return list;
+        }
+
+        #endregion
+
+        #region Get Entities
+
+        public List<T> GetEntitiesOfType<T>() where T: Entity
+        {
+            List<T> list = new List<T>();
+
+            foreach (var ent in Entities)
+                if (ent is T)
+                    list.Add(ent as T);
+
             return list;
         }
 

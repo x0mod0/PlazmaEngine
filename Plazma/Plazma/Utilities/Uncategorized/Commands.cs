@@ -855,10 +855,11 @@ namespace Plazma.Utilities.Other
         }
 
         [Command("debug","Sets the debug state on/off.")]
-        private static void ToggleDebug(bool enabled = true)
+        private static void ToggleDebug()
         {
-            Base.Instance.IsDebugOn = enabled;
+            Base.Instance.IsDebugOn = !Base.Instance.IsDebugOn;
         }
+
         #endregion
 
 

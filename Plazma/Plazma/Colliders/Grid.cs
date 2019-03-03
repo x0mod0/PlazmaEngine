@@ -1,9 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
+using Plazma.Colliders;
 using Plazma.Utilities;
 using Plazma.Utilities.MathUtils;
 using System;
 
-namespace Plazma.Colliders
+namespace Plazma
 {
     public class Grid : Collider
     {
