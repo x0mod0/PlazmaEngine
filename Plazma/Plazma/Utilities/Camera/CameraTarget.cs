@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,14 +18,24 @@ namespace Plazma.Utilities
 
         // Referenes
         Camera Camera; // The parent object where this object belongs
-        Actor following;
-        Level level;
+        Actor following; // The following target
+        Level level; 
 
         // Values
-        Rectangle cameraPad; // Level view padding is saved in the following format (left_side,top,right_side,bottom).
         Vector2 Destination;
-        bool isFollowing;
-        float easeSpeed;
+        bool isFollowing; // Whether we are following the target or not
+        private bool isApproachingDestination=false; // Flag to secure coroutine from firing multiple times
+        private float approachTime = 1f; // The time we need to go to the target
+        EaseHelper.EaseType easer = EaseHelper.EaseType.Linear; // The easing method applied while approaching
+
+        /// <summary>
+        /// Should the view be locked inside the room dimensions. Enabled by default.
+        /// </summary>
+        public bool LimitViewInsideRoomEnabled { get; set; }
+        /// <summary>
+        /// The padding that stops the view from moving further on a specific border of the room. Default value: (0,0,0,0).
+        /// </summary>
+        public Rectangle cameraPad { get; protected set; } // Level view padding is saved in the following format (left_side,top,right_side,bottom).
 
         // Collections
         List<CameraViewLocker> viewLockers;
@@ -33,14 +44,15 @@ namespace Plazma.Utilities
 
         public CameraTarget(Camera camera)
         {
+            Visible = false; // Dont render this
             following = null;
+            isFollowing = false; // Initially we are not following
             Position = new Vector2(Base.Width / 2, Base.Height / 2);
             Destination = Position;
             Camera = camera;
             viewLockers = new List<CameraViewLocker>();
             cameraPad = new Rectangle(0,0,0,0);
-            isFollowing = false;
-            easeSpeed = 0.1f;
+            LimitViewInsideRoomEnabled = true;
         }
 
         #region Getters and setters
@@ -66,14 +78,29 @@ namespace Plazma.Utilities
             return isFollowing;
         }
 
-        public void SetApproachEase(float speed)
+        public void SetFollowing(bool enabled=true)
         {
-            easeSpeed = speed;
+            isFollowing = enabled;
         }
 
-        public float GetApproachEase()
+        public void SetApproachTime(float time)
         {
-            return easeSpeed;
+            approachTime = time;
+        }
+
+        public float GetApproachTime()
+        {
+            return approachTime;
+        }
+
+        public void SetEasingMethod(EaseHelper.EaseType ease = EaseHelper.EaseType.Linear)
+        {
+            easer = ease;
+        }
+
+        public EaseHelper.EaseType GetEasingMethod()
+        {
+            return easer;
         }
 
         #region Level view padding
@@ -136,6 +163,8 @@ namespace Plazma.Utilities
 
         #endregion
 
+        #region Room behaviours
+
         public override void Awake(Scene scene)
         {
             base.Awake(scene);
@@ -145,6 +174,7 @@ namespace Plazma.Utilities
                 {
                     level = Scene as Level;
                     viewLockers = level.GetEntitiesOfType<CameraViewLocker>();
+                    Position = level.TopLeft + level.RoomSize / 2;
                 }
             }
         }
@@ -152,10 +182,11 @@ namespace Plazma.Utilities
         public override void Update()
         {
             base.Update();
+            
+            // Go towards the destination
+            StartApproachTowardsDestination(approachTime,easer);
 
-            level.Camera.Approach(Destination, easeSpeed);
-
-            // Check if we are following an objectss
+            // Check if we are following an objects
             if (following == null || !isFollowing)
                 return;
 
@@ -177,10 +208,53 @@ namespace Plazma.Utilities
 
             // If not inside a view locker, limit the view to the level size
             Destination = following.Position;
-            CheckDestinationPosition();
+
+
+            if (LimitViewInsideRoomEnabled)
+                CheckDestinationPosition();
             
         }
+        
+        #endregion
 
+        #region Functions
+
+        private void StartApproachTowardsDestination(float time=1f, EaseHelper.EaseType easeType = EaseHelper.EaseType.QuadInOut)
+        {
+            // Only approach if we are enabled to do and if the
+            // position of the camera doesn't match the destination
+            if (!isApproachingDestination && level.Camera.Position!=Destination)
+                Base.StartCoroutine(ApproachDestination(time, easeType));
+        }
+
+        /// <summary>
+        /// Coroutine to go directly towards the destination.
+        /// </summary>
+        /// <param name="time">The time of the approach.</param>
+        /// <param name="easeType">The easing that is applied</param>
+        /// <returns></returns>
+        IEnumerator ApproachDestination(float time, EaseHelper.EaseType easeType)
+        {
+            if (isApproachingDestination)
+                yield break;
+            isApproachingDestination = true;
+
+            float elapsed = 0;
+            var startPos = level.Camera.Position;
+            while (elapsed <= time)
+            {
+                elapsed += Base.DeltaTime;
+                var easedPosition = Lerps.ease(easeType, startPos, Destination, elapsed / time, 1);
+                level.Camera.Position = easedPosition;
+                yield return null;
+            }
+
+            isApproachingDestination = false;
+        }
+
+        /// <summary>
+        /// Check that is performed to secure that we the view is inside the room.
+        /// </summary>
         private void CheckDestinationPosition()
         {
             if (Destination.X < level.TopLeft.X+cameraPad.X)
@@ -193,6 +267,8 @@ namespace Plazma.Utilities
             else if (Destination.Y > level.TopLeft.Y + level.RoomHeight - cameraPad.Height)
                 Destination.Y = level.TopLeft.Y + level.RoomHeight - cameraPad.Height;
         }
+
+        #endregion
 
     }
 }

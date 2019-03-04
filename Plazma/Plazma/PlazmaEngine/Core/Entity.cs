@@ -22,6 +22,7 @@ namespace Plazma
         public bool Visible;
         public bool Collidable;
         public Vector2 Position;
+        public readonly Vector2 StartPosition;
         internal int depth = 0;
         internal double actualDepth = 0;
         private int tag;
@@ -45,6 +46,7 @@ namespace Plazma
             Visible = true;
             Collidable = true;
             Position = position;
+            StartPosition = Position;
 
             Scene = null;
             Components = new ComponentList(this);

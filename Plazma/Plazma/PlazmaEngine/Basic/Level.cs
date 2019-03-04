@@ -38,6 +38,7 @@ namespace Plazma
         
         public Level()
         {
+            // Initialize with main stuff
             Base.Instance.SetClearColor(Color.Black);
             Renderer = new AllRenderer();
             Add(Renderer);
@@ -73,6 +74,14 @@ namespace Plazma
             }
         }
 
+        public Vector2 RoomSize
+        {
+            get
+            {
+                return new Vector2(RoomWidth, RoomHeight);
+            }
+        }
+
         #endregion
 
         #region Functions
@@ -101,9 +110,9 @@ namespace Plazma
                 Cameras.Add(name, camera);
         }
 
-        public void AddNamedCamera(string name, Vector2 dimensions, Vector2 position, float zoom = 1f, float angle = 0f, bool centerOrigin = false)
+        public void AddNamedCamera(string name, Vector2 size, Vector2 position, float zoom = 1f, float angle = 0f, bool centerOrigin = false)
         {
-            Camera cam = new Camera((int)dimensions.X, (int)dimensions.Y);
+            Camera cam = new Camera((int)size.X, (int)size.Y);
             cam.Position = position;
             cam.Zoom = zoom;
             cam.Angle = angle;
@@ -138,9 +147,9 @@ namespace Plazma
 
 /*
 
-Fix bug with InsideView function in camera
-Add tweening system (and learn to use it) : Apply it to camera target ease amount
 Add transition system (and learn to use it)
 Add effects (and learn to use them)
- 
+Add trigger system.
+Add Better Atlas class and Sprite component
+
 */

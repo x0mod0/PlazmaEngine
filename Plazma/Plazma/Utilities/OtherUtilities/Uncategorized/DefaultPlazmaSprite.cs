@@ -15,16 +15,21 @@ namespace Plazma
         Color Color;
         int Width;
         int Height;
+        int originX;
+        int originY;
 
         #endregion
 
-        public DefaultPlazmaSprite(int width=16,int height=16):base(null)
+        public DefaultPlazmaSprite(int width = 16, int height = 16, int originX = 0, int originY = 0):base(null)
         {
             Width = width;
             Height = height;
             Color = Color.White;
             Texture = new MTexture(Width,Height,Color);
-            Origin = new Vector2(-width, -height) / 2;
+            if (originX == originY && originX == 0)
+                CenterOrigin();
+            else
+                SetOrigin(originX, originY);
         }
 
         #region Functions
@@ -47,6 +52,33 @@ namespace Plazma
             Texture = null;
             Texture = new MTexture(Width, Height, Color);
             Origin = new Vector2(width, height) / 2;
+        }
+
+        public void SetOrigin(Vector2 origin)
+        {
+            originX = (int)origin.X;
+            originY = (int)origin.Y;
+            Origin = origin;
+        }
+
+        public void SetOrigin(int xorigin, int yorigin)
+        {
+            SetOrigin(new Vector2(xorigin, yorigin));
+        }
+
+        public void CenterOrigin()
+        {
+            Origin = new Vector2(-Width, -Height) / 2;
+        }
+
+        public Vector2 GetOrigin()
+        {
+            return Origin;
+        }
+
+        public Vector2 GetSize()
+        {
+            return new Vector2(Width, Height);
         }
 
         #endregion

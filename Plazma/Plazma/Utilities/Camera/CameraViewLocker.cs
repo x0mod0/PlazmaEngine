@@ -25,6 +25,7 @@ namespace Plazma
 
         public CameraViewLocker(int width = 320, int height = 180)
         {
+            Visible = false; // Dont render self
             Size = new Vector2(width, height);
             lockState = LockState.LockView;
         }

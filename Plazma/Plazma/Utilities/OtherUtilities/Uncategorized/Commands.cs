@@ -146,7 +146,6 @@ namespace Plazma.Utilities.Other
             { 
                 Open = true;
                 currentState = Keyboard.GetState();
-                Console.WriteLine("Opened console!");
             }
 
             for (int i = 0; i < FunctionKeyActions.Length; i++)

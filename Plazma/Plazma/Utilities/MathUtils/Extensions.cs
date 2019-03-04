@@ -55,11 +55,17 @@ namespace Plazma
 
             return has;
         }
-        
-
 
         #endregion
 
+        #region Vector2 extensions
+
+        public static float DistanceTo(this Vector2 v, Vector2 vec)
+        {
+            return (float)Math.Sqrt((v.X - vec.X) * (v.X - vec.X) + (v.Y - vec.Y) * (v.Y - vec.Y));
+        }
+
+        #endregion
 
 
     }

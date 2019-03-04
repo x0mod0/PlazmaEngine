@@ -1,6 +1,8 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using Plazma.Utilities.Universal.Easing;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,51 +12,23 @@ namespace Plazma
 {
     public class Scene2: Level
     {
-        Actor player;
-        int moveSpeed = 4;
+        Player player;
 
         public override void Begin()
         {
             base.Begin();
-            Camera.Zoom = 1f;
-            //Camera.Angle = 1;
-
-            // Add the player
-            player = new Actor(new Vector2(50, 30));
-            var spr = new DefaultPlazmaSprite(16, 16);
-            spr.SetColor(Color.Blue);
-            player.Add(spr);
-            Add(player);
-            var playerUpdate = new UpdatableComponent();
-            player.Add(playerUpdate);
-            playerUpdate.OnUpdate += () =>
-            {
-                
-                player.MoveX(Input.HorizontalAxisKeyboardValue() * moveSpeed, null);
-                player.MoveY(Input.VerticalAxisKeyboardValue() * moveSpeed, null);
-
-            };
-            player.Collider = new Hitbox(16, 16, 8, 8);
-
-            Camera.CameraTarget.SetTarget(player);
-            Camera.CameraTarget.SetLevelViewPadding(128, 64);
             
+            // Add the player
+            player = new Player(new Vector2(50, 30));
+            Add(player);
+
+            // Add walls
             AddRoomWallBorder();
 
-            Actor outside = new Actor(new Vector2(Base.Width + 32, Base.Height / 2));
-            var spp = new DefaultPlazmaSprite(16, 16);
-            spp.SetColor(Color.DarkGoldenrod);
-            outside.Add(spp);
-            var outUpd = new UpdatableComponent();
-            Add(outside);
-            outside.Add(outUpd);
-            outUpd.OnUpdate += () =>
-            {
-                string msg = "Van!";
-                if (outside.InsideCameraView())
-                    msg = "Unutar!";
-                Console.WriteLine(msg);
-            };
+            // Set the camera stuff
+            Camera.CameraTarget.Position = new Vector2(Base.Width, Base.Height) / 2;
+            Camera.CameraTarget.SetTarget(player);
+            Camera.CameraTarget.SetLevelViewPadding(128, 64);
 
             // Camera locker
             CameraViewLocker locker = new CameraViewLocker(120, 64);
@@ -62,6 +36,21 @@ namespace Plazma
             locker.SetLockState(CameraViewLocker.LockState.LockAndCenterView);
             Add(locker);
 
+            //Add player vertical follower
+            Actor follower = new Actor(new Vector2(Base.Width + 32, Base.Height / 2));
+            var spp = new DefaultPlazmaSprite(16, 16);
+            spp.SetColor(Color.DarkGoldenrod);
+            follower.Add(spp);
+            var outUpd = new UpdatableComponent();
+            Add(follower);
+            follower.Add(outUpd);
+            outUpd.OnUpdate += () =>
+            {
+                follower.Y = player.Y;
+                follower.X = Base.Width / 2;
+            };
+            follower.Depth = 20;
+            
         }
 
         private void AddRoomWallBorder()
@@ -111,8 +100,9 @@ namespace Plazma
                 sol2.Tag = GAccess.SolidTag;
             }
         }
-
-
+        
     }
+
+
 
 }

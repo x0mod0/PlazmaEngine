@@ -2110,7 +2110,6 @@ namespace Plazma.Utilities.MathUtils
             return str;
         }
         
-        /*
         public static IEnumerator Do(params IEnumerator[] numerators)
         {
             if (numerators.Length == 0)
@@ -2119,9 +2118,9 @@ namespace Plazma.Utilities.MathUtils
                 yield return numerators[0];
             else
             {
-                List<Coroutine> routines = new List<Coroutine>();
+                List<CoroutineComponent> routines = new List<CoroutineComponent>();
                 foreach (var enumerator in numerators)
-                    routines.Add(new Coroutine(enumerator));
+                    routines.Add(new CoroutineComponent(enumerator));
 
                 while (true)
                 {
@@ -2140,8 +2139,7 @@ namespace Plazma.Utilities.MathUtils
                 }
             }
         }
-        */
-
+       
         public static Rectangle ClampTo(this Rectangle rect, Rectangle clamp)
         {
             if (rect.X < clamp.X)
