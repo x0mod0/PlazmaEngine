@@ -6,11 +6,15 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
+    /// <summary>
+    /// Static class containing constants and values for global access.
+    /// </summary>
     public static class GAccess
     {
 
         #region Game Tags
 
+        public static BitTag PlayerTag = new BitTag("player");
         public static BitTag SolidTag = new BitTag("solid");
 
         #endregion

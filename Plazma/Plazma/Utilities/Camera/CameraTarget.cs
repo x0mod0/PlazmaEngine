@@ -44,6 +44,7 @@ namespace Plazma.Utilities
 
         public CameraTarget(Camera camera)
         {
+            Collidable = false; // Dont collide with this
             Visible = false; // Dont render this
             following = null;
             isFollowing = false; // Initially we are not following

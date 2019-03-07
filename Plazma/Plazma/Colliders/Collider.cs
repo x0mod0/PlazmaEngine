@@ -13,18 +13,59 @@ namespace Plazma.Colliders
 
         #region Fields
 
-        // References
+        #region References
+
+        /// <summary>
+        /// The Entity that has this collider.
+        /// </summary>
         public Entity Entity { get; internal set; }
+        /// <summary>
+        /// The reference of the Component that holds the collider.
+        /// </summary>
         public Component Component { get; private set; }
+        /// <summary>
+        /// The position of the collider.
+        /// </summary>
         public Vector2 Position;
 
-        // Collider property vars
+        #endregion
+
+        #region Collider property vars
         public abstract float Width { get; set; }
         public abstract float Height { get; set; }
         public abstract float Top { get; set; }
         public abstract float Bottom { get; set; }
         public abstract float Left { get; set; }
         public abstract float Right { get; set; }
+        #endregion
+
+        #region Trigger vars
+
+        #region Helper Collections
+        private HashSet<Collider> toAdd = new HashSet<Collider>();
+        private List<Collider> toRemove = new List<Collider>();
+        private HashSet<Collider> toExecuteStay = new HashSet<Collider>();
+        #endregion
+
+        private List<Collider> collidingWith = new List<Collider>(); // The list of colliders this collider is colliding with
+        /// <summary>
+        /// Flag that tells whether a triggering check should be done or not.
+        /// </summary>
+        internal bool TriggeringEnabled = false; 
+        /// <summary>
+        /// Function that is executed before OnTriggerEnter when a collision happens for the first time.
+        /// </summary>
+        public Action<Collider> CollisionEnter;
+        /// <summary>
+        /// Function that is executed before OnTriggerStay when this collider is still colliding with another collider.
+        /// </summary>
+        public Action<Collider> CollisionStay;
+        /// <summary>
+        /// Function that is executed before OnTriggerExit when a collision is no more registered between this and another collider.
+        /// </summary>
+        public Action<Collider> CollisionExit;
+
+        #endregion
 
         #endregion
 
@@ -338,6 +379,20 @@ namespace Plazma.Colliders
 
         #region Colide functions
 
+        public void EnableTriggers(bool enabled)
+        {
+            TriggeringEnabled = enabled;
+
+            // If disabled, clear all the coliders we collided since this got enabled
+            if (!TriggeringEnabled)
+                collidingWith.Clear();
+        }
+
+        public bool IsTriggeringEnabled()
+        {
+            return TriggeringEnabled;
+        }
+
         public bool Collide(Entity entity)
         {
             return Collide(entity.Collider);
@@ -350,7 +405,12 @@ namespace Plazma.Colliders
 
         public bool Collide(Collider collider)
         {
-            if (collider is Hitbox)
+            if (collider == null)
+            {
+                ErrorLogger.WriteAndOpen("No collider to assigned object. This might be an error.");
+                return false;
+            }
+            else if (collider is Hitbox)
             {
                 return Collide(collider as Hitbox);
             }
@@ -372,8 +432,122 @@ namespace Plazma.Colliders
 
         #endregion
 
-        #endregion
+        #region Triggers
         
+        internal void CheckOnTriggerEnter(Collider collider)
+        {
+            if (collidingWith.Contains(collider))
+                return;
+            collidingWith.Add(collider);
+            toAdd.Add(collider);
+
+            CollisionEnter?.Invoke(collider);
+            Entity.OnTriggerEnter(collider);
+            if (collider.TriggeringEnabled)
+                collider.CheckOnTriggerEnter(this);
+        }
+
+        internal void CheckOnTriggerStay(Collider collider)
+        {
+            if (!collidingWith.Contains(collider) || toExecuteStay.Contains(collider))
+                return;
+            toExecuteStay.Add(collider);
+
+            CollisionStay?.Invoke(collider);
+            Entity.OnTriggerStay(collider);
+
+            if (collider.TriggeringEnabled)
+                collider.CheckOnTriggerStay(this);
+        }
+
+        internal void CheckOnTriggerExit(Collider collider)
+        {
+            if (!collidingWith.Contains(collider) || toRemove.Contains(collider))
+                return;
+            toRemove.Add(collider);
+
+            CollisionExit?.Invoke(collider);
+            Entity.OnTriggerExit(collider);
+
+            if (collider.TriggeringEnabled)
+                collider.CheckOnTriggerExit(this);
+        }
+
+        private void CheckOnTriggerStayAndExit(Collider collider, bool didCollide)
+        {
+            if (collider==this)
+                return;
+
+            // If the collider didn't collide, nor has a familiar collider, exit
+            if (!didCollide && !collidingWith.Contains(collider))
+                return;
+
+            // When there is collision no more, that means the collider left the collision
+            if (didCollide)
+                CheckOnTriggerStay(collider);
+            else
+                CheckOnTriggerExit(collider);
+        }
+
+        internal void TriggerLoop()
+        {
+            if (!TriggeringEnabled)
+                return;
+
+            ///                 OnEnter | OnStay | OnLeave
+            ///               -----------------------------
+            /// colided with  |   true  |  true  |  false |
+            ///               | ------------------------- |
+            /// inside list   |  false  |  true  |  true  |
+            ///               -----------------------------
+
+            // On Trigger Enter check
+            // Get all entities in the scene that have a collider and are not the entity of this collider
+            var sceneEntitiesWithColliders = Entity.Scene.Entities.Where(obj => obj.Collider != null && obj != Entity).ToList();
+            foreach (Entity ent in sceneEntitiesWithColliders)
+            {
+                // If the collider is not inside my list
+                if (!collidingWith.Contains(ent.Collider))
+                {
+                    bool didcol = Collide(ent.Collider);
+                    if (didcol)
+                        CheckOnTriggerEnter(ent.Collider);
+                }
+            }
+
+            // On Trigger Stay and Exit check
+            var cols = collidingWith.Where(ob => !toAdd.Contains(ob));
+            foreach (Collider col in cols)
+            {
+                bool didcol = Collide(col);
+                CheckOnTriggerStayAndExit(col, didcol);
+            }
+            
+            ResetTriggerTrackersForThisLoop();
+        }
+        
+        private void CleanUpLoopForCollider(Collider col)
+        {
+            col.toAdd.Clear();
+            foreach (Collider colid in col.toRemove)
+                col.collidingWith.Remove(colid);
+            col.toRemove.Clear();
+            col.toExecuteStay.Clear();
+        }
+
+        private void ResetTriggerTrackersForThisLoop()
+        {
+            foreach (Collider col in toAdd)
+                CleanUpLoopForCollider(col);
+            foreach (Collider col in toRemove)
+                CleanUpLoopForCollider(col);
+            CleanUpLoopForCollider(this);
+        }
+
+        #endregion
+
+        #endregion
+
         #region Abstract functions
 
         #region Colide functions

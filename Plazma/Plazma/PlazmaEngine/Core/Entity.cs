@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
-    public class Entity : IUpdatable, IEnumerable<Component>, IEnumerable
+    public class Entity : IUpdatable, ITriggerable, IEnumerable, IEnumerable<Component>
     {
 
         #region Fields
@@ -408,33 +408,7 @@ namespace Plazma
         #endregion
 
         #region Virtual
-
-        #region Updatable
-
-        public virtual void BeforeUpdate()
-        {
-            foreach (var comp in Components)
-                if ((comp is UpdatableComponent) && Active)
-                    (comp as UpdatableComponent).BeforeUpdate();
-        }
         
-        /// <summary>
-        /// Do game logic here, but do not render here. Not called if the Entity is not Active
-        /// </summary>
-        public virtual void Update()
-        {
-            Components.Update();
-        }
-
-        public virtual void AfterUpdate()
-        {
-            foreach (var comp in Components)
-                if ((comp is UpdatableComponent) && Active)
-                    (comp as UpdatableComponent).AfterUpdate();
-        }
-
-        #endregion
-
         #region On Scene Behaviours
 
         /// <summary>
@@ -517,6 +491,41 @@ namespace Plazma
 
         #endregion
 
+        #region Updatable
+
+        /// <summary>
+        /// Executed before the Update method. Use it for any kind of game logic that requires pre-calculations.
+        /// </summary>
+        public virtual void BeforeUpdate()
+        {
+            foreach (var comp in Components)
+                if ((comp is UpdatableComponent) && Active)
+                    (comp as UpdatableComponent).BeforeUpdate();
+        }
+        
+        /// <summary>
+        /// Do game logic here, but do not render here. Not called if the Entity is not Active
+        /// </summary>
+        public virtual void Update()
+        {
+            Components.Update();
+        }
+
+        /// <summary>
+        /// Executed after the Update method. Also if enabled, triggers are checked.
+        /// </summary>
+        public virtual void AfterUpdate()
+        {
+            foreach (var comp in Components)
+                if ((comp is UpdatableComponent) && Active)
+                    (comp as UpdatableComponent).AfterUpdate();
+            // Check for trigger changes (if enabled)
+            if (Collider != null && Collidable && Collider.IsTriggeringEnabled())
+                Collider.TriggerLoop();
+        }
+
+        #endregion
+        
         #region Renderable
 
         public virtual void HandleGraphicsCreate()
@@ -533,7 +542,7 @@ namespace Plazma
         }
 
         /// <summary>
-        /// Draw any debug visuals here. Only called if the console is open, but still called even if the Entity is not Visible
+        /// Draw any debug visuals here. Only called if the debug is on, but still called even if the Entity is not Visible
         /// </summary>
         public virtual void DebugRender(Camera camera)
         {
@@ -543,6 +552,31 @@ namespace Plazma
             Components.DebugRender(camera);
         }
 
+
+        #endregion
+
+        #region Triggers
+
+        public virtual void OnTriggerEnter(Collider collider)
+        {
+            foreach (var comp in Components)
+                if (comp is ITriggerable)
+                    (comp as ITriggerable).OnTriggerEnter(collider);
+        }
+
+        public virtual void OnTriggerStay(Collider collider)
+        {
+            foreach (var comp in Components)
+                if (comp is ITriggerable)
+                    (comp as ITriggerable).OnTriggerStay(collider);
+        }
+
+        public virtual void OnTriggerExit(Collider collider)
+        {
+            foreach (var comp in Components)
+                if (comp is ITriggerable)
+                    (comp as ITriggerable).OnTriggerExit(collider);
+        }
 
         #endregion
 
@@ -739,6 +773,14 @@ namespace Plazma
             }
 
             return isInside;
+        }
+
+        public bool EnableTriggering()
+        {
+            if (Collider == null)
+                return false;
+            Collider.EnableTriggers(true);
+            return true;
         }
 
         #endregion

@@ -9,6 +9,7 @@ namespace Plazma
 {
     public class Level : Scene
     {
+
         #region Fields
 
         #region Collections
@@ -140,7 +141,7 @@ namespace Plazma
         #endregion
 
         #endregion
-
+        
     }
 
 }
@@ -149,7 +150,6 @@ namespace Plazma
 
 Add transition system (and learn to use it)
 Add effects (and learn to use them)
-Add trigger system.
 Add Better Atlas class and Sprite component
 
 */

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using Plazma.Colliders;
 using Plazma.Utilities.Universal.Easing;
 using System;
 using System.Collections;
@@ -106,3 +107,9 @@ namespace Plazma
 
 
 }
+
+/*
+
+Entity
+ 
+*/

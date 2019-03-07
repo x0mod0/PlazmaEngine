@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Plazma.Colliders;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -15,17 +16,17 @@ namespace Plazma
         /// <summary>
         /// Triggered once an Entity enters the object. 
         /// </summary>
-        void OnTriggerEnter(Entity entity);
+        void OnTriggerEnter(Collider collider);
         /// <summary>
         /// Triggered once an Entity is inside the object.
         /// </summary>
         /// <param name="entity"></param>
-        void OnTriggerStay(Entity entity);
+        void OnTriggerStay(Collider collider);
         /// <summary>
         /// Triggered once an Entity leaves the object.
         /// </summary>
         /// <param name="entity"></param>
-        void OnTriggerLeave(Entity entity);
+        void OnTriggerExit(Collider collider);
 
     }
 }

@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
+using Plazma.Colliders;
 using Plazma.Utilities.Universal.Easing;
 using System;
 using System.Collections.Generic;
@@ -14,10 +15,13 @@ namespace Plazma
 
         float moveSpeed = 4f;
 
-        public Player(Vector2 position): base(position)
+        public Player(Vector2 position) : base(position)
         {
             // Collider
             Collider = new Hitbox(16, 16, 8, 8);
+
+            // Enable triggers
+            EnableTriggering();
 
             // Sprite
             var spr = new DefaultPlazmaSprite(16, 16);
@@ -28,7 +32,7 @@ namespace Plazma
         public override void Added(Scene scene)
         {
             base.Added(scene);
-            
+
             var playerInputLogic = new UpdatableComponent();
             playerInputLogic.OnUpdate += () =>
             {
@@ -44,6 +48,24 @@ namespace Plazma
             };
             Add(playerInputLogic);
 
+        }
+
+        public override void OnTriggerEnter(Collider collider)
+        {
+            base.OnTriggerEnter(collider);
+            Console.WriteLine("Entered collision!");
+        }
+
+        public override void OnTriggerStay(Collider collider)
+        {
+            base.OnTriggerStay(collider);
+            Console.WriteLine("Inside collision!");
+        }
+
+        public override void OnTriggerExit(Collider collider)
+        {
+            base.OnTriggerExit(collider);
+            Console.WriteLine("Exited collision!");
         }
 
     }

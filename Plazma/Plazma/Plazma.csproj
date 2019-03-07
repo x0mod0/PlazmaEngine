@@ -75,7 +75,7 @@
     <Compile Include="Utilities\Camera\Camera.cs" />
     <Compile Include="Utilities\Atlas.cs" />
     <Compile Include="Utilities\Camera\CameraViewLocker.cs" />
-    <Compile Include="Utilities\SaveLoadSerialization.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
     <Compile Include="Utilities\Universal\Easing\Ease.cs" />
     <Compile Include="Utilities\Universal\Easing\Easing.cs" />
     <Compile Include="Utilities\Universal\Easing\EaseType.cs" />
@@ -141,6 +141,7 @@
     <EmbeddedResource Include="Icon.bmp" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="ReadMe.txt" />
     <MonoGameContentReference Include="Content\Content.mgcb" />
     <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\SDL2.dll">
       <Link>x86\SDL2.dll</Link>

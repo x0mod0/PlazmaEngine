@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Plazma.Interfaces
 {
     /// <summary>
-    /// Interface added to an object so it can be attached to the Base
+    /// Interface added to an object so it can be attached to the 'Base' class
     /// </summary>
     public interface IUpdatableController
     {
