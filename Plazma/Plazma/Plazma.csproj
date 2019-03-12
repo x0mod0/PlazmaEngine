@@ -74,6 +74,7 @@
     <Compile Include="Utilities\BitTag.cs" />
     <Compile Include="Utilities\Camera\Camera.cs" />
     <Compile Include="Utilities\Atlas.cs" />
+    <Compile Include="Utilities\Camera\CameraModifier.cs" />
     <Compile Include="Utilities\Camera\CameraViewLocker.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
     <Compile Include="Utilities\Universal\Easing\Ease.cs" />

@@ -11,7 +11,7 @@ namespace Plazma.Utilities
     /// <summary>
     /// Holds the information on the object that is being followed by the currently active camera.
     /// </summary>
-    public class CameraTarget : Entity
+    public class CameraTarget: Entity
     {
 
         #region Fields
@@ -19,14 +19,30 @@ namespace Plazma.Utilities
         // Referenes
         Camera Camera; // The parent object where this object belongs
         Actor following; // The following target
-        Level level; 
+        Level level;
 
         // Values
+        Vector2 _position;
+        new public Vector2 Position
+        {
+            get
+            {
+                return _position;
+            }
+            set
+            {
+                _position = value;
+                awakePositionSet = true;
+            }
+        } // Overriden property
         Vector2 Destination;
+        bool awakePositionSet = false; // Flag that tells if the camera position was set on initialization or not
+        bool CancelApproach = false; // Should we cancel the coroutine
         bool isFollowing; // Whether we are following the target or not
         private bool isApproachingDestination=false; // Flag to secure coroutine from firing multiple times
         private float approachTime = 1f; // The time we need to go to the target
         EaseHelper.EaseType easer = EaseHelper.EaseType.Linear; // The easing method applied while approaching
+        internal Vector2 CameraShakeAmount = Vector2.Zero;
 
         /// <summary>
         /// Should the view be locked inside the room dimensions. Enabled by default.
@@ -58,12 +74,20 @@ namespace Plazma.Utilities
 
         #region Getters and setters
 
-        public void SetTarget(Actor actor)
+        public void SetTarget(Actor actor, bool spawnAtPlace = false)
         {
             following = actor;
             if (following != null)
             {
                 Destination = actor.Position;
+
+                if (spawnAtPlace)
+                {
+                    Position = Destination;
+                    PlaceAtCenter();
+                    Camera.Position = Position;
+                    awakePositionSet = true;
+                }
             }
 
             isFollowing = following != null;
@@ -175,7 +199,12 @@ namespace Plazma.Utilities
                 {
                     level = Scene as Level;
                     viewLockers = level.GetEntitiesOfType<CameraViewLocker>();
-                    Position = level.TopLeft + level.RoomSize / 2;
+
+                    PlaceAtCenter();
+                    if (!awakePositionSet)
+                        Position = level.TopLeft + level.RoomSize / 2;
+
+                    Camera.Position = Position;
                 }
             }
         }
@@ -209,8 +238,7 @@ namespace Plazma.Utilities
 
             // If not inside a view locker, limit the view to the level size
             Destination = following.Position;
-
-
+            
             if (LimitViewInsideRoomEnabled)
                 CheckDestinationPosition();
             
@@ -224,8 +252,14 @@ namespace Plazma.Utilities
         {
             // Only approach if we are enabled to do and if the
             // position of the camera doesn't match the destination
-            if (!isApproachingDestination && level.Camera.Position!=Destination)
-                Base.StartCoroutine(ApproachDestination(time, easeType));
+            if (!isApproachingDestination)
+            {
+                if (Camera.Position != Destination)
+                    Base.StartCoroutine(ApproachDestination(time, easeType));
+                else if (Camera.cameraShaking)
+                    Camera.Position = Position + CameraShakeAmount;
+            }
+                   
         }
 
         /// <summary>
@@ -241,15 +275,17 @@ namespace Plazma.Utilities
             isApproachingDestination = true;
 
             float elapsed = 0;
-            var startPos = level.Camera.Position;
-            while (elapsed <= time)
+            var startPos = Camera.Position;
+            var endPos = Destination;
+            while (elapsed <= time && !CancelApproach)
             {
                 elapsed += Base.DeltaTime;
                 var easedPosition = Lerps.ease(easeType, startPos, Destination, elapsed / time, 1);
-                level.Camera.Position = easedPosition;
+                Camera.Position = new Vector2((int)easedPosition.X, (int)easedPosition.Y) + CameraShakeAmount;
                 yield return null;
             }
-
+            Position = endPos;
+            CancelApproach = false;
             isApproachingDestination = false;
         }
 
@@ -267,6 +303,28 @@ namespace Plazma.Utilities
                 Destination.Y = level.TopLeft.Y + cameraPad.Y;
             else if (Destination.Y > level.TopLeft.Y + level.RoomHeight - cameraPad.Height)
                 Destination.Y = level.TopLeft.Y + level.RoomHeight - cameraPad.Height;
+        }
+
+        internal void InstantPosition()
+        {
+            Camera.Position = Destination;
+            CancelApproach = true;
+        }
+
+        private void PlaceAtCenter()
+        {
+            if (level == null)
+                return;
+            // Preserve the destination
+            var d1 = Destination;
+
+            // Calculate the new position
+            Destination = Position;// - Camera.ViewportSize/2;
+            CheckDestinationPosition();
+            Position = Destination;
+
+            // Restore the destination
+            Destination = Position;
         }
 
         #endregion

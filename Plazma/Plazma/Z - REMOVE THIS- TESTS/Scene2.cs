@@ -14,7 +14,8 @@ namespace Plazma
     public class Scene2: Level
     {
         Player player;
-
+        int ang = 1;
+        
         public override void Begin()
         {
             base.Begin();
@@ -27,9 +28,10 @@ namespace Plazma
             AddRoomWallBorder();
 
             // Set the camera stuff
-            Camera.CameraTarget.Position = new Vector2(Base.Width, Base.Height) / 2;
-            Camera.CameraTarget.SetTarget(player);
-            Camera.CameraTarget.SetLevelViewPadding(128, 64);
+            Camera.Target.Position = new Vector2(Base.Width, Base.Height) / 2;
+            Camera.Target.SetLevelViewPadding(128, 64);
+            Camera.Target.SetTarget(player,true);
+            
 
             // Camera locker
             CameraViewLocker locker = new CameraViewLocker(120, 64);
@@ -47,11 +49,13 @@ namespace Plazma
             follower.Add(outUpd);
             outUpd.OnUpdate += () =>
             {
+                
                 follower.Y = player.Y;
                 follower.X = Base.Width / 2;
             };
             follower.Depth = 20;
             
+
         }
 
         private void AddRoomWallBorder()

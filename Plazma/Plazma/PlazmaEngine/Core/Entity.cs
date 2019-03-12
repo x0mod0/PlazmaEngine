@@ -499,8 +499,8 @@ namespace Plazma
         public virtual void BeforeUpdate()
         {
             foreach (var comp in Components)
-                if ((comp is UpdatableComponent) && Active)
-                    (comp as UpdatableComponent).BeforeUpdate();
+                if ((comp is IUpdatable) && Active)
+                    (comp as IUpdatable).BeforeUpdate();
         }
         
         /// <summary>
@@ -517,8 +517,8 @@ namespace Plazma
         public virtual void AfterUpdate()
         {
             foreach (var comp in Components)
-                if ((comp is UpdatableComponent) && Active)
-                    (comp as UpdatableComponent).AfterUpdate();
+                if ((comp is IUpdatable) && Active)
+                    (comp as IUpdatable).AfterUpdate();
             // Check for trigger changes (if enabled)
             if (Collider != null && Collidable && Collider.IsTriggeringEnabled())
                 Collider.TriggerLoop();

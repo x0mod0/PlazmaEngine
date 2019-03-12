@@ -65,10 +65,10 @@ namespace Plazma
             {
                 if (value != null)
                 {
-                    if (_camera != null && _camera.CameraTarget != null)
-                        Remove(_camera.CameraTarget);
+                    if (_camera != null && _camera.Target != null)
+                        Remove(_camera.Target);
                     _camera = value;
-                    Add(_camera.CameraTarget);
+                    Add(_camera.Target);
                     if (Renderer != null)
                         Renderer.Camera = _camera;
                 }
@@ -148,8 +148,9 @@ namespace Plazma
 
 /*
 
+Add Better Atlas class and Sprite component
+Add particle system
 Add transition system (and learn to use it)
 Add effects (and learn to use them)
-Add Better Atlas class and Sprite component
 
 */

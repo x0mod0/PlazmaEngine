@@ -105,6 +105,15 @@ namespace Plazma.Components
             return Entity as T;
         }
 
+        public bool IsEntity<T>() where T : Entity
+        {
+            bool isEnt = false;
+            if (Entity != null && Entity is T)
+                isEnt = true;
+
+            return isEnt;
+        }
+
         public Scene Scene
         {
             get { return Entity?.Scene; }

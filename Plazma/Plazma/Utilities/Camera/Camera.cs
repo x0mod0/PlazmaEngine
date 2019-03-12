@@ -19,11 +19,14 @@ namespace Plazma
 
         private Vector2 position = Vector2.Zero;
         private Vector2 zoom = Vector2.One;
+        private Vector2 orientation = Vector2.One;
         private Vector2 origin = Vector2.Zero;
         private float angle = 0;
+        internal bool cameraShaking = false;
 
         public Viewport Viewport;
-        public CameraTarget CameraTarget;
+        public readonly CameraTarget Target;
+        public readonly CameraModifier Modify;
 
         #endregion
 
@@ -34,7 +37,8 @@ namespace Plazma
             Viewport.Height = Base.Height;
             UpdateMatrices();
 
-            CameraTarget = new CameraTarget(this);
+            Target = new CameraTarget(this);
+            Modify = new CameraModifier(this);
         }
 
         public Camera(int width, int height)
@@ -44,7 +48,8 @@ namespace Plazma
             Viewport.Height = height;
             UpdateMatrices();
 
-            CameraTarget = new CameraTarget(this);
+            Target = new CameraTarget(this);
+            Modify = new CameraModifier(this);
         }
 
         #region Helpers
@@ -63,7 +68,7 @@ namespace Plazma
             matrix = Matrix.Identity *
                     Matrix.CreateTranslation(new Vector3(-new Vector2((int)Math.Floor(position.X), (int)Math.Floor(position.Y)), 0)) *
                     Matrix.CreateRotationZ(angle) *
-                    Matrix.CreateScale(new Vector3(zoom, 1)) *
+                    Matrix.CreateScale(new Vector3(Zoom*Orientation.X, Zoom*Orientation.Y, 1)) *
                     Matrix.CreateTranslation(new Vector3(new Vector2((int)Math.Floor(origin.X), (int)Math.Floor(origin.Y)), 0));
 
             inverse = Matrix.Invert(matrix);
@@ -153,7 +158,7 @@ namespace Plazma
         public float Zoom
         {
             get { return zoom.X; }
-            set
+            internal set
             {
                 changed = true;
                 zoom.X = zoom.Y = value;
@@ -163,7 +168,7 @@ namespace Plazma
         public float Angle
         {
             get { return angle; }
-            set
+            internal set
             {
                 changed = true;
                 angle = value;
@@ -234,6 +239,27 @@ namespace Plazma
             }
         }
 
+        public Vector2 ViewportSize
+        {
+            get
+            {
+                return new Vector2(Viewport.Width, Viewport.Height);
+            }
+        }
+
+        public Vector2 Orientation
+        {
+            get
+            {
+                return orientation;
+            }
+            internal set
+            {
+                changed = true;
+                orientation = value;
+            }
+        }
+
         #endregion
 
         public Rectangle CameraBox
@@ -293,6 +319,14 @@ namespace Plazma
                 Position += Vector2.Normalize(move) * maxDistance;
             else
                 Position += move;
+        }
+
+        public void InstantPosition()
+        {
+            if (Target == null)
+                return;
+
+            Target.InstantPosition();
         }
 
         #endregion
