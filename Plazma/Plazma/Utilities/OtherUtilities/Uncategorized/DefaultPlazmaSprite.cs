@@ -25,7 +25,7 @@ namespace Plazma
             Width = width;
             Height = height;
             Color = Color.White;
-            Texture = new MTexture(Width,Height,Color);
+            Texture = new PTexture(Width,Height,Color);
             if (originX == originY && originX == 0)
                 CenterOrigin();
             else
@@ -40,7 +40,7 @@ namespace Plazma
                 return;
             Color = color;
             Texture = null;
-            Texture = new MTexture(Width, Height, Color);
+            Texture = new PTexture(Width, Height, Color);
         }
 
         public void SetSize(int width, int height)
@@ -50,7 +50,7 @@ namespace Plazma
             Width = width;
             Height = height;
             Texture = null;
-            Texture = new MTexture(Width, Height, Color);
+            Texture = new PTexture(Width, Height, Color);
             Origin = new Vector2(width, height) / 2;
         }
 

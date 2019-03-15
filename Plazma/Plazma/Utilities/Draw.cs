@@ -31,7 +31,7 @@ namespace Plazma
         /// Will be generated at startup, but you can replace this with a subtexture from your Atlas to reduce texture swaps.
         /// Should be a 2x2 white pixel
         /// </summary>
-        public static MTexture Particle;
+        public static PTexture Particle;
 
         /// <summary>
         /// A subtexture used to draw rectangles and lines. 
@@ -39,7 +39,7 @@ namespace Plazma
         /// Use the top left pixel of your Particle Subtexture if you replace it!
         /// Should be a 1x1 white pixel
         /// </summary>
-        public static MTexture Pixel;
+        public static PTexture Pixel;
 
         private static Rectangle rect;
 
@@ -56,9 +56,9 @@ namespace Plazma
 
         public static void UseDebugPixelTexture()
         {
-            MTexture texture = new MTexture(2, 2, Color.White);
-            Pixel = new MTexture(texture, 0, 0, 1, 1);
-            Particle = new MTexture(texture, 0, 0, 2, 2);
+            PTexture texture = new PTexture(2, 2, Color.White);
+            Pixel = new PTexture(texture, 0, 0, 1, 1);
+            Particle = new PTexture(texture, 0, 0, 2, 2);
         }
 
         #endregion
@@ -344,7 +344,7 @@ namespace Plazma
 
         #region Weird Textures
 
-        public static void SineTextureH(MTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
+        public static void SineTextureH(PTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
         {
             position = Calc.Floor(position);
             Rectangle clip = tex.ClipRect;
@@ -362,7 +362,7 @@ namespace Plazma
             }
         }
 
-        public static void SineTextureV(MTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
+        public static void SineTextureV(PTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
         {
             position = Calc.Floor(position);
             Rectangle clip = tex.ClipRect;
@@ -380,7 +380,7 @@ namespace Plazma
             }
         }
 
-        public static void TextureBannerV(MTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
+        public static void TextureBannerV(PTexture tex, Vector2 position, Vector2 origin, Vector2 scale, float rotation, Color color, SpriteEffects effects, float sineCounter, float amplitude = 2, int sliceSize = 2, float sliceAdd = MathHelper.TwoPi / 8)
         {
             position = Calc.Floor(position);
             Rectangle clip = tex.ClipRect;

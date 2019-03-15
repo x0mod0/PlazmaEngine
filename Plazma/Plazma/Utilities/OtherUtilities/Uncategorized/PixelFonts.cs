@@ -15,13 +15,13 @@ namespace Plazma.Utilities
     public class PixelFontCharacter
     {
         public int Character;
-        public MTexture Texture;
+        public PTexture Texture;
         public int XOffset;
         public int YOffset;
         public int XAdvance;
         public Dictionary<int, int> Kerning = new Dictionary<int, int>();
 
-        public PixelFontCharacter(int character, MTexture texture, XmlElement xml)
+        public PixelFontCharacter(int character, PTexture texture, XmlElement xml)
         {
             Character = character;
             Texture = texture.GetSubtexture(xml.AttrInt("x"), xml.AttrInt("y"), xml.AttrInt("width"), xml.AttrInt("height"));
@@ -33,7 +33,7 @@ namespace Plazma.Utilities
 
     public class PixelFontSize
     {
-        public List<MTexture> Textures;
+        public List<PTexture> Textures;
         public Dictionary<int, PixelFontCharacter> Characters;
         public int LineHeight;
         public float Size;
@@ -293,13 +293,13 @@ namespace Plazma.Utilities
     {
         public string Face;
         public List<PixelFontSize> Sizes = new List<PixelFontSize>();
-        public List<MTexture> Textures;
+        public List<PTexture> Textures;
 
         public PixelFont(string face)
         {
             Face = face;
         }
-
+        /*
         public PixelFontSize AddFontSize(string path, Atlas atlas = null, bool outline = false)
         {
             var data = Calc.LoadXML(path)["font"];
@@ -315,7 +315,7 @@ namespace Plazma.Utilities
                     return fs;
 
             // get textures
-            Textures = new List<MTexture>();
+            Textures = new List<PTexture>();
             var pages = data["pages"];
             foreach (XmlElement page in pages)
             {
@@ -330,7 +330,7 @@ namespace Plazma.Utilities
                 {
                     var dir = Path.GetDirectoryName(path);
                     dir = dir.Substring(Base.ContentDirectory.Length + 1);
-                    Textures.Add(MTexture.FromFile(Path.Combine(dir, file)));
+                    Textures.Add(PTexture.FromFile(Path.Combine(dir, file)));
                 }
             }
 
@@ -371,7 +371,7 @@ namespace Plazma.Utilities
 
             return fontSize;
         }
-
+        */
         public PixelFontSize Get(float size)
         {
             for (int i = 0, j = Sizes.Count - 1; i < j; i++)

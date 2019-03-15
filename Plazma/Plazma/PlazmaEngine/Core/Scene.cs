@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Plazma.Interfaces;
+using Plazma.Utilities;
 using Plazma.Utilities.Other;
 using System;
 using System.Collections;
@@ -67,6 +68,11 @@ namespace Plazma
         /// Collection of functions that are used by the scene to check collisions.
         /// </summary>
         public SceneCollisionChecker CheckCollision;
+        /// <summary>
+        /// Collection of project content
+        /// </summary>
+        public readonly PContentManager Content;
+        
         #endregion
 
         #endregion
@@ -79,7 +85,8 @@ namespace Plazma
             Focused = false;
             TimeActive = 0f;
             RawTimeActive = 0f;
-
+            
+            Content = new PContentManager();
             Tracker = new Tracker();
             TagLists = new TagLists();
             IntervalCheck = new SceneIntervals(this);
@@ -140,6 +147,7 @@ namespace Plazma
         public virtual void End()
         {
             Focused = false;
+            Content.Dispose();
 
             foreach (Entity entity in Entities)
                 entity.OnSceneEnd();

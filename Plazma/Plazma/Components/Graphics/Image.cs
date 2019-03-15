@@ -9,15 +9,15 @@ namespace Plazma
 {
     public class Image : RenderableComponent
     {
-        public MTexture Texture;
+        public PTexture Texture;
 
-        public Image(MTexture texture)
+        public Image(PTexture texture)
             : base(false)
         {
             Texture = texture;
         }
 
-        internal Image(MTexture texture, bool active)
+        internal Image(PTexture texture, bool active)
             : base(active)
         {
             Texture = texture;
@@ -28,7 +28,6 @@ namespace Plazma
             if (Texture != null)
                 Texture.Draw(RenderPosition, Origin, Color, Scale, Rotation, Effects);
         }
-        
 
         #region Dimensions
 

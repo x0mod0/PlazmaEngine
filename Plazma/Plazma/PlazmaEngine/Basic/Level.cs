@@ -148,7 +148,6 @@ namespace Plazma
 
 /*
 
-Add Better Atlas class and Sprite component
 Add particle system
 Add transition system (and learn to use it)
 Add effects (and learn to use them)

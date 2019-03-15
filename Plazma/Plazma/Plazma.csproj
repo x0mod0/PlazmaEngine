@@ -53,6 +53,7 @@
     <Compile Include="Components\Base\UpdatableComponent.cs" />
     <Compile Include="Components\Graphics\Image.cs" />
     <Compile Include="Components\Graphics\RenderableComponent.cs" />
+    <Compile Include="Components\Graphics\Sprite.cs" />
     <Compile Include="Components\Graphics\Text\NumberText.cs" />
     <Compile Include="Components\Graphics\Text\OutlineText.cs" />
     <Compile Include="Components\Graphics\Text\PixelText.cs" />
@@ -73,9 +74,13 @@
     <Compile Include="Renderers\Renderer.cs" />
     <Compile Include="Utilities\BitTag.cs" />
     <Compile Include="Utilities\Camera\Camera.cs" />
-    <Compile Include="Utilities\Atlas.cs" />
     <Compile Include="Utilities\Camera\CameraModifier.cs" />
     <Compile Include="Utilities\Camera\CameraViewLocker.cs" />
+    <Compile Include="Utilities\ContentManager.cs" />
+    <Compile Include="Utilities\Graphics\Effects\EffectResource.cs" />
+    <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
+    <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
     <Compile Include="Utilities\Universal\Easing\Ease.cs" />
     <Compile Include="Utilities\Universal\Easing\Easing.cs" />
@@ -98,6 +103,7 @@
     <Compile Include="Utilities\OtherUtilities\Lists\TagLists.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\VirtualMap.cs" />
     <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\Tracker.cs" />
+    <Compile Include="Utilities\Universal\RandomChooser.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Player.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Scene1.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Scene2.cs" />
@@ -194,6 +200,105 @@
     </Content>
     <Content Include="Content\Plazma\PlazmaDefault.xnb">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Bevels.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\BloomCombine.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\BloomExtract.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Crosshatch.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\DeferredLighting.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\DeferredSprite.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Dissolve.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Dots.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\ForwardLighting.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\GaussianBlur.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Grayscale.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\HeatDistortion.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Invert.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Letterbox.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\MultiTexture.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\MultiTextureOverlay.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Noise.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PaletteCycler.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PixelGlitch.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PolygonLight.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Reflection.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Scanlines.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Sepia.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteAlphaTest.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteBlinkEffect.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteEffect.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteLightMultiply.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteLines.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Twist.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Vignette.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\Squares.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\TextureWipe.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\Wind.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>
   <ItemGroup />

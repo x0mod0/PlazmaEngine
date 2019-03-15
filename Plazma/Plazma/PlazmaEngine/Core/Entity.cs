@@ -36,6 +36,14 @@ namespace Plazma
         public EntityCollisionChecker CheckCollision;
         #endregion
 
+        #region Actions
+
+        public Action OnBeginUpdateFirst;
+        public Action OnUpdateFirst;
+        public Action OnAfterUpdateFirst;
+
+        #endregion
+
         #endregion
 
         #region Constructors, setters and getters
@@ -498,6 +506,9 @@ namespace Plazma
         /// </summary>
         public virtual void BeforeUpdate()
         {
+            if (Active && OnBeginUpdateFirst != null)
+                OnBeginUpdateFirst.Invoke();
+
             foreach (var comp in Components)
                 if ((comp is IUpdatable) && Active)
                     (comp as IUpdatable).BeforeUpdate();
@@ -508,6 +519,8 @@ namespace Plazma
         /// </summary>
         public virtual void Update()
         {
+            if (Active && OnUpdateFirst != null)
+                OnUpdateFirst.Invoke();
             Components.Update();
         }
 
@@ -516,6 +529,9 @@ namespace Plazma
         /// </summary>
         public virtual void AfterUpdate()
         {
+            if (Active && OnAfterUpdateFirst != null)
+                OnAfterUpdateFirst.Invoke();
+
             foreach (var comp in Components)
                 if ((comp is IUpdatable) && Active)
                     (comp as IUpdatable).AfterUpdate();

@@ -68,6 +68,9 @@ AfterUpdate() - called after the Update() method. Useful when calculations are n
 OnTriggerEnter() - occurs when colliding for the first frame with another collider
 OnTriggerStay() - called every frame while the entity's collider is inside another collider
 OnTriggerExit() - called when a previously establied collision is no more detected
+OnBeginUpdateFirst() - delegate that is called before any BeginUpdate code
+OnUpdateFirst() - delegate that is called before any Update code
+OnAfterUpdateFirst() - delegate that is called before any AfterUpdate code
 
 3) Component:
 

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Plazma.Colliders;
 using Plazma.Utilities.Universal.Easing;
@@ -15,7 +16,7 @@ namespace Plazma
     {
         Player player;
         int ang = 1;
-        
+
         public override void Begin()
         {
             base.Begin();
@@ -23,7 +24,7 @@ namespace Plazma
             // Add the player
             player = new Player(new Vector2(50, 30));
             Add(player);
-
+            
             // Add walls
             AddRoomWallBorder();
 
@@ -49,7 +50,12 @@ namespace Plazma
             follower.Add(outUpd);
             outUpd.OnUpdate += () =>
             {
-                
+            
+                if (Input.isKeyPressed(Keys.Space))
+                {
+                    
+                }
+
                 follower.Y = player.Y;
                 follower.X = Base.Width / 2;
             };

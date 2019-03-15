@@ -9,9 +9,9 @@ using Plazma;
 namespace Plazma
 {
     /// <summary>
-    /// MTexture is a wrapper class that handles textures without any complex setups.
+    /// PTexture is a wrapper class that handles textures without any complex setups.
     /// </summary>
-    public class MTexture
+    public class PTexture
     {
 
         #region Fields
@@ -32,22 +32,22 @@ namespace Plazma
 
         #region Creating textures from streams
 
-        static public MTexture FromFile(string filename)
+        static public PTexture FromFile(string filename)
         {
             var fileStream = new FileStream(filename, FileMode.Open, FileAccess.Read);
             var texture = Texture2D.FromStream(Base.Instance.GraphicsDevice, fileStream);
             fileStream.Close();
 
-            return new MTexture(texture);
+            return new PTexture(texture);
         }
 
         #endregion
 
         #region Constructors
         
-        public MTexture() { }
+        public PTexture() { }
 
-        public MTexture(Texture2D texture)
+        public PTexture(Texture2D texture)
         {
             Texture = texture;
             AtlasPath = null;
@@ -58,7 +58,7 @@ namespace Plazma
             SetUtil();
         }
 
-        public MTexture(MTexture parent, int x, int y, int width, int height)
+        public PTexture(PTexture parent, int x, int y, int width, int height)
         {
             Texture = parent.Texture;
             AtlasPath = null;
@@ -70,13 +70,13 @@ namespace Plazma
             SetUtil();
         }
 
-        public MTexture(MTexture parent, Rectangle clipRect)
+        public PTexture(PTexture parent, Rectangle clipRect)
             : this(parent, clipRect.X, clipRect.Y, clipRect.Width, clipRect.Height)
         {
 
         }
 
-        public MTexture(MTexture parent, string atlasPath, Rectangle clipRect, Vector2 drawOffset, int width, int height)
+        public PTexture(PTexture parent, string atlasPath, Rectangle clipRect, Vector2 drawOffset, int width, int height)
         {
             Texture = parent.Texture;
             AtlasPath = atlasPath;
@@ -88,13 +88,13 @@ namespace Plazma
             SetUtil();
         }
 
-        public MTexture(MTexture parent, string atlasPath, Rectangle clipRect)
+        public PTexture(PTexture parent, string atlasPath, Rectangle clipRect)
             : this(parent, clipRect)
         {
             AtlasPath = atlasPath;
         }
 
-        public MTexture(Texture2D texture, Vector2 drawOffset, int frameWidth, int frameHeight)
+        public PTexture(Texture2D texture, Vector2 drawOffset, int frameWidth, int frameHeight)
         {
             Texture = texture;
             ClipRect = new Rectangle(0, 0, texture.Width, texture.Height);
@@ -104,7 +104,7 @@ namespace Plazma
             SetUtil();
         }
 
-        public MTexture(int width, int height, Color color)
+        public PTexture(int width, int height, Color color)
         {
             Texture = new Texture2D(Base.Instance.GraphicsDevice, width, height);
             var colors = new Color[width * height];
@@ -138,10 +138,10 @@ namespace Plazma
             Texture = null;
         }
 
-        public MTexture GetSubtexture(int x, int y, int width, int height, MTexture applyTo = null)
+        public PTexture GetSubtexture(int x, int y, int width, int height, PTexture applyTo = null)
         {
             if (applyTo == null)
-                return new MTexture(this, x, y, width, height);
+                return new PTexture(this, x, y, width, height);
             else
             {
                 applyTo.Texture = Texture;
@@ -157,9 +157,9 @@ namespace Plazma
             }
         }
 
-        public MTexture GetSubtexture(Rectangle rect)
+        public PTexture GetSubtexture(Rectangle rect)
         {
-            return new MTexture(this, rect);
+            return new PTexture(this, rect);
         }
 
         public void Dispose()
