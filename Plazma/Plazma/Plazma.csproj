@@ -52,6 +52,7 @@
     <Compile Include="Components\Base\Component.cs" />
     <Compile Include="Components\Base\UpdatableComponent.cs" />
     <Compile Include="Components\Graphics\Image.cs" />
+    <Compile Include="Components\Graphics\ParticleEmitter.cs" />
     <Compile Include="Components\Graphics\RenderableComponent.cs" />
     <Compile Include="Components\Graphics\Sprite.cs" />
     <Compile Include="Components\Graphics\Text\NumberText.cs" />
@@ -78,6 +79,9 @@
     <Compile Include="Utilities\Camera\CameraViewLocker.cs" />
     <Compile Include="Utilities\ContentManager.cs" />
     <Compile Include="Utilities\Graphics\Effects\EffectResource.cs" />
+    <Compile Include="Utilities\Graphics\Particles\Particle.cs" />
+    <Compile Include="Utilities\Graphics\Particles\ParticleSystem.cs" />
+    <Compile Include="Utilities\Graphics\Particles\ParticleType.cs" />
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />

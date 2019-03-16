@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Plazma.Colliders;
+using Plazma.Utilities.MathUtils;
 using Plazma.Utilities.Universal.Easing;
 using System;
 using System.Collections;
@@ -48,6 +49,28 @@ namespace Plazma
             var outUpd = new UpdatableComponent();
             Add(follower);
             follower.Add(outUpd);
+
+            // Particle system
+            ParticleSystem ps = new ParticleSystem(40, 20);
+            ParticleType pt = new ParticleType();
+
+            //pt.Source = new PTexture(Content.Load<Texture2D>("sprites\\cubes\\white_base"));
+            pt.RotationMode = ParticleType.RotationModes.SameAsDirection;
+            pt.LifeMax = 50f;
+            pt.LifeMin = 2f;
+            pt.SizeRange = 10;
+            pt.DirectionRange = 360;
+            pt.SpeedMin = 10f;
+            pt.SpeedMax = 20f;
+            pt.ColorMode = ParticleType.ColorModes.Static;
+            pt.ScaleOut = true;
+            pt.Color = Color.Red;
+            ParticleEmitter pe = new ParticleEmitter(ps, pt, player, new Vector2(16,16), new Vector2(20, 20), 60 , 5, 0.05f);
+            pe.Visible = true;
+            follower.Add(pe);
+            // pe.Emit();
+            pe.SetEmitType(ParticleEmitter.EmitType.IntervalEmit);
+            
             outUpd.OnUpdate += () =>
             {
             
@@ -60,7 +83,6 @@ namespace Plazma
                 follower.X = Base.Width / 2;
             };
             follower.Depth = 20;
-            
 
         }
 
@@ -118,8 +140,3 @@ namespace Plazma
 
 }
 
-/*
-
-Entity
- 
-*/
