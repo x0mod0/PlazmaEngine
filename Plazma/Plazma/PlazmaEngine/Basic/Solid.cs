@@ -19,14 +19,14 @@ namespace Plazma
 
         #region Behaviours
 
-        public Solid():base(Vector2.Zero)
+        public Solid():this(Vector2.Zero)
         {
-            Level = null;
         }
 
         public Solid(Vector2 position) : base(position)
         {
             Level = null;
+            AddTag(GAccess.SolidTag);
         }
 
         public override void Awake(Scene scene)

@@ -509,11 +509,17 @@ namespace Plazma
             if (Active && OnBeginUpdateFirst != null)
                 OnBeginUpdateFirst.Invoke();
 
+            #region Before update
+
+            // Perform before updates
             foreach (var comp in Components)
                 if ((comp is IUpdatable) && Active)
                     (comp as IUpdatable).BeforeUpdate();
+
+            #endregion
+
         }
-        
+
         /// <summary>
         /// Do game logic here, but do not render here. Not called if the Entity is not Active
         /// </summary>
@@ -521,6 +527,8 @@ namespace Plazma
         {
             if (Active && OnUpdateFirst != null)
                 OnUpdateFirst.Invoke();
+
+            // Perform all component updates
             Components.Update();
         }
 
@@ -532,9 +540,15 @@ namespace Plazma
             if (Active && OnAfterUpdateFirst != null)
                 OnAfterUpdateFirst.Invoke();
 
+            #region After update
+
+            // Call the after update event for all the components
             foreach (var comp in Components)
                 if ((comp is IUpdatable) && Active)
                     (comp as IUpdatable).AfterUpdate();
+
+            #endregion
+            
             // Check for trigger changes (if enabled)
             if (Collider != null && Collidable && Collider.IsTriggeringEnabled())
                 Collider.TriggerLoop();

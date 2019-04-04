@@ -183,6 +183,14 @@ namespace Plazma.Utilities
             return cameraPad;
         }
 
+        /// <summary>
+        /// Sets the padding for the level view so it is inside the level
+        /// </summary>
+        public void FitLevelPaddingToView()
+        {
+            SetLevelViewPadding((int)Camera.ViewportSize.X / 2, (int)Camera.ViewportSize.Y / 2);
+        }
+
         #endregion
 
 

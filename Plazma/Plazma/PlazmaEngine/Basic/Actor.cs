@@ -9,11 +9,18 @@ namespace Plazma
 {
     public class Actor : Entity
     {
+
         #region Fields
 
-        // Values
+        #region Calculations
+        
         protected float xRemainder = 0;
         protected float yRemainder = 0;
+
+        #endregion
+
+        // Properties
+        Vector2 Velocity = Vector2.Zero;
 
         // References
         Level Level;

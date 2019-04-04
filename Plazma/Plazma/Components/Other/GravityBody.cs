@@ -1,0 +1,452 @@
+﻿using Microsoft.Xna.Framework;
+using Plazma.Utilities.MathUtils;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Plazma
+{
+
+    /// <summary>
+    /// When attached to an Entity it enables basic gravity behaviour
+    /// </summary>
+    public class GravityBody : Plazma.UpdatableComponent, Plazma.Interfaces.ILateUpdatable
+    {
+
+        #region Fields
+
+        #region Classes
+
+        public class CollisionData
+        {
+
+            public bool Left { get; set; }
+            public bool Right { get; set; }
+            public bool Above { get; set; }
+            public bool Below { get; set; }
+
+            internal void Reset()
+            {
+                Left = Right = false;
+                Above = Below = false;
+            }
+
+            public bool HasCollided()
+            {
+                return Left || Right || Above || Below;
+            }
+
+        }
+
+        #endregion
+
+        #region Calculations
+
+        float xRemainder = 0;
+        float yRemainder = 0;
+
+        float gravity = 0;
+        float jumpVelocity = 0;
+
+        Vector2 userInput = Vector2.Zero;
+        bool performJump = false;
+        int gravSwitched = 0;
+        #endregion
+
+        private Vector2 CurrentVelocity = Vector2.Zero;
+        public GravityBodyConfig Config { get; protected set; }
+        public CollisionData CollisionInfo { get; internal set; }
+
+        private List<string> collisionTags;
+
+        #endregion
+
+        #region Constructors
+
+        public GravityBody() : this(new GravityBodyConfig())
+        {
+        }
+
+        public GravityBody(GravityBodyConfig bodyConfig)
+        {
+            Config = bodyConfig;
+            CollisionInfo = new CollisionData();
+            CollisionInfo.Reset();
+            collisionTags = new List<string>();
+
+            RecalculatePhysics();
+        }
+
+        #endregion
+
+        #region Functions
+
+        #region Setting stuff
+
+        #region Adding/Removing collision tags
+
+        public void AddCollisionTag(string tag)
+        {
+            if (!collisionTags.Contains(tag))
+                collisionTags.Add(tag);
+        }
+        public void AddCollisionTag(BitTag tag)
+        {
+            if (!collisionTags.Contains(tag.Name))
+                collisionTags.Add(tag.Name);
+        }
+        public void AddCollisionTags(params string[] tags)
+        {
+            for (int i = 0; i < tags.Length; i++)
+                AddCollisionTag(tags[i]);
+        }
+        public void AddCollisionTags(params BitTag[] tags)
+        {
+            for (int i = 0; i < tags.Length; i++)
+                AddCollisionTag(tags[i]);
+        }
+
+        public void RemoveCollisionTag(string tag)
+        {
+            if (collisionTags.Contains(tag))
+                collisionTags.Remove(tag);
+        }
+        public void RemoveCollisionTag(BitTag tag)
+        {
+            if (collisionTags.Contains(tag.Name))
+                collisionTags.Remove(tag.Name);
+        }
+        public void RemoveCollisionTags(params string[] tags)
+        {
+            for (int i = 0; i < tags.Length; i++)
+                RemoveCollisionTag(tags[i]);
+        }
+        public void RemoveCollisionTags(params BitTag[] tags)
+        {
+            for (int i = 0; i < tags.Length; i++)
+                RemoveCollisionTag(tags[i]);
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Internal
+
+        #region Secure move
+
+        private void MoveX(float amount)
+        {
+            if (collisionTags.Count < 1)
+                return;
+
+            xRemainder += amount;
+            int move = (int)Math.Round(amount);
+            if (move != 0)
+            {
+                xRemainder -= move;
+                int sign = Math.Sign(move);
+
+                while (move != 0)
+                {
+                    bool didCollide = false;
+                    // Check against every tag
+                    foreach (string tag in collisionTags)
+                    {
+                        if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0)))
+                        {
+                            didCollide = true;
+                            CollisionInfo.Left = sign == -1;
+                            CollisionInfo.Right = sign == 1;
+                        }
+
+                        if (didCollide)
+                            break;
+                    }
+
+                    // If no solid in our way
+                    if (!didCollide)
+                    {
+                        Entity.Position.X += sign;
+                        move -= sign;
+                    }
+                    else
+                        break;
+                }
+            }
+        }
+        private void MoveY(float amount)
+        {
+            if (collisionTags.Count < 1)
+                return;
+
+            yRemainder += amount;
+            int move = (int)Math.Round(amount);
+            if (move != 0)
+            {
+                yRemainder -= move;
+                int sign = Math.Sign(move);
+
+                while (move != 0)
+                {
+                    bool didCollide = false;
+
+                    foreach (string tag in collisionTags)
+                    {
+                        if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(0, sign)))
+                        {
+                            didCollide = true;
+                            // Depending on the gravity direction, the below and above are different contexts
+                            if (Config.GravityDirection == GravityBodyConfig.GravitySide.Down)
+                            {
+                                CollisionInfo.Below = sign == 1;
+                                CollisionInfo.Above = sign == -1;
+                            }
+                            else if (Config.GravityDirection == GravityBodyConfig.GravitySide.Up)
+                            {
+                                CollisionInfo.Below = sign == -1;
+                                CollisionInfo.Above = sign == 1;
+                            }
+                        }
+
+                        if (didCollide)
+                            break;
+                    }
+
+                    // If no solid in our way
+                    if (!didCollide)
+                    {
+                        Entity.Position.Y += sign;
+                        move -= sign;
+                    }
+                    else
+                        break;
+                }
+            }
+        }
+
+        #endregion
+
+        private void PerformMovement(Vector2 movement)
+        {
+            CollisionInfo.Reset();
+
+            float vx, vy;
+            vx = movement.X;
+            vy = movement.Y;
+
+            MoveX(vx);
+            MoveY(vy);
+
+            ResetPassedInputs();
+        }
+
+        private void ResetPassedInputs()
+        {
+            userInput = Vector2.Zero;
+            performJump = false;
+            gravSwitched = 0;
+        }
+
+        #endregion
+
+        #region Input and property manipulations
+
+        public void RecalculatePhysics()
+        {
+            gravity = (2 * Config.JumpHeight) / Mathf.Pow(Config.TimeToReachApex, 2);
+            jumpVelocity = Math.Abs(gravity) * Config.TimeToReachApex;
+        }
+
+        /// <summary>
+        /// Sets the horizontal and vertical directions of the object.
+        /// </summary>
+        /// <param name="directions">The Vector2 representing the movement directions of each axis.</param>
+        public void SetDirections(Vector2 directions)
+        {
+            userInput = directions;
+        }
+        /// <summary>
+        /// Sets the horizontal and vertical directions of the object.
+        /// </summary>
+        /// <param name="directions">The Vector2 representing the movement directions of each axis.</param>
+        public void SetDirections(int horizontalAxis, int verticalAxis)
+        {
+            userInput = new Vector2(horizontalAxis, verticalAxis);
+        }
+        /// <summary>
+        /// Perform a jump.
+        /// </summary>
+        public void Jump(bool jump = true)
+        {
+            performJump = jump;
+        }
+        /// <summary>
+        /// Switch the gravity of the object
+        /// </summary>
+        /// <param name="gravityDirection">The direction in which the gravity should be applied (1 is down, -1 is up). If 0 is provided, gravity will switch to opposite.</param>
+        public void SwitchGravity(int gravityDirection = 0)
+        {
+            gravSwitched = gravityDirection;
+            if (gravSwitched != 0)
+                Config.SetGravitySide(gravityDirection == 1 ? GravityBodyConfig.GravitySide.Down : GravityBodyConfig.GravitySide.Up);
+            else
+                Config.SwitchGravitySide();
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Overriden
+
+        public void LateBeforeUpdate()
+        {
+        }
+
+        public void LateUpdate()
+        {
+
+            // If we hit the wall above or below, stop the vertical movement
+            if (CollisionInfo.Above || CollisionInfo.Below)
+                CurrentVelocity.Y = 0;
+
+            // If we are on the ground, and can do a jump, change the vertical velocity
+            if (performJump && CollisionInfo.Below)
+                CurrentVelocity.Y = -1 * ((int)Config.GravityDirection) * jumpVelocity;
+
+            // Recalculate the new values
+            float targetVelocityX = userInput.X * Config.MoveSpeed;
+            CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime);
+            CurrentVelocity.Y += ((int)Config.GravityDirection) * gravity * Base.DeltaTime;
+
+            CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
+
+            // Finally, perform the movement of the object
+            PerformMovement(CurrentVelocity * Base.DeltaTime);
+        }
+
+        public void LateAfterUpdate()
+        {
+        }
+
+        #endregion
+
+    }
+
+    /// <summary>
+    /// Helper class that stores all the data used for gravity calculations
+    /// </summary>
+    public class GravityBodyConfig
+    {
+
+        #region Fields
+
+        #region Enums
+
+        /// <summary>
+        /// Defines the direction of vertical attraction of the object
+        /// </summary>
+        public enum GravitySide { Up = -1, Down = 1 };
+
+        #endregion
+
+        /// <summary>
+        /// The Gravity direction the object is falling
+        /// </summary>
+        public GravitySide GravityDirection { get; protected set; } = GravitySide.Down;
+
+        /// <summary>
+        /// How much is the object moving in a direction.
+        /// </summary>
+        public float MoveSpeed { get; protected set; } = 0;
+        /// <summary>
+        /// The height of a single jump.
+        /// </summary>
+        public float JumpHeight { get; protected set; } = 0;
+        /// <summary>
+        /// Time required to reach the apex of a single jump
+        /// </summary>
+        public float TimeToReachApex { get; protected set; } = 1f;
+
+        /// <summary>
+        /// How much is the object accelerating when falling or rising in air
+        /// </summary>
+        public float AirAccelerationTime { get; protected set; } = 0.025f;
+        /// <summary>
+        /// How much is the object accelerating when on ground
+        /// </summary>
+        public float GroundAccelerationTime { get; protected set; } = 0.125f;
+
+        /// <summary>
+        /// The maximum vertical speed of the object
+        /// </summary>
+        public float MaxFallSpeed { get; protected set; } = 0;
+
+        #endregion
+
+        #region Setters
+
+        public void SetGravitySide(GravitySide direction)
+        {
+            GravityDirection = direction;
+        }
+        public void SwitchGravitySide()
+        {
+            int gs = (int)GravityDirection;
+            gs *= -1;
+            GravityDirection = (GravitySide)gs;
+        }
+
+        public void SetMoveSpeed(int speed)
+        {
+            MoveSpeed = speed;
+        }
+        public void SetMoveSpeed(float speed)
+        {
+            MoveSpeed = speed;
+        }
+
+        public void SetJumpHeight(int height)
+        {
+            JumpHeight = height;
+        }
+        public void SetJumpHeight(float height)
+        {
+            JumpHeight = height;
+        }
+
+        public void SetJumpTime(int seconds)
+        {
+            TimeToReachApex = seconds;
+        }
+        public void SetJumpTime(float seconds)
+        {
+            TimeToReachApex = seconds;
+        }
+
+        public void SetAirAccelerationTime(float time)
+        {
+            AirAccelerationTime = time;
+        }
+        public void SetGroundAccelerationTime(float time)
+        {
+            GroundAccelerationTime = time;
+        }
+
+        public void SetMaxFallSpeed(int speed)
+        {
+            MaxFallSpeed = speed;
+        }
+        public void SetMaxFallSpeed(float speed)
+        {
+            MaxFallSpeed = speed;
+        }
+
+        #endregion
+
+    }
+
+}

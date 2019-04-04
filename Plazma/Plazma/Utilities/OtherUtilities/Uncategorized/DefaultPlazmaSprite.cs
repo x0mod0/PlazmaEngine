@@ -20,20 +20,31 @@ namespace Plazma
 
         #endregion
 
+        #region Constructors
+
+        public DefaultPlazmaSprite() : this(16, 16, 0, 0)
+        {
+        }
+
+        public DefaultPlazmaSprite(int width, int height, bool shouldCenterOrigin) : this(width, height, 0, 0)
+        {
+            if (shouldCenterOrigin)
+                CenterOrigin();
+        }
+
         public DefaultPlazmaSprite(int width = 16, int height = 16, int originX = 0, int originY = 0):base(null)
         {
             Width = width;
             Height = height;
             Color = Color.White;
             Texture = new PTexture(Width,Height,Color);
-            if (originX == originY && originX == 0)
-                CenterOrigin();
-            else
-                SetOrigin(originX, originY);
+            SetOrigin(originX, originY);
         }
 
+        #endregion
+
         #region Functions
-        
+
         public void SetColor(Color color)
         {
             if (color == Color)

@@ -676,6 +676,18 @@ namespace Plazma.Utilities.MathUtils
             return (x + 1);
         }
 
+        /// <summary>
+        /// Calculates x to the power of y
+        /// </summary>
+        public static float Pow(float x, float y)
+        {
+            float res = 1;
+            for (int i = 0; i < y; i++)
+                res *= x;
+
+            return res;
+        }
+
         #endregion
 
         #endregion

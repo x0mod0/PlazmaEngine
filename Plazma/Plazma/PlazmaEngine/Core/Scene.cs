@@ -174,6 +174,9 @@ namespace Plazma
             if (!Paused)
                 Entities.BeforeUpdate();
 
+            if (!Paused)
+                Entities.LateBeforeUpdate();
+
             // Then call the assigned action on the end of before update
             if (OnEndOfBeforeUpdate != null)
             {
@@ -189,6 +192,9 @@ namespace Plazma
                 Entities.Update();
                 Renderers.Update();
             }
+
+            if (!Paused)
+                Entities.LateUpdate();
 
             // Then call the assigned action on the end of update
             if (OnEndOfUpdate != null)
@@ -210,6 +216,9 @@ namespace Plazma
             // If the scene isnt paused, call after update method for active entities
             if (!Paused)
                 Entities.AfterUpdate();
+
+            if (!Paused)
+                Entities.LateAfterUpdate();
 
             // Then call the assigned action on the end of the frame
             if (OnEndOfFrame != null)

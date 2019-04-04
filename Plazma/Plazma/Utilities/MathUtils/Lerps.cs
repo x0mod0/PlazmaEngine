@@ -53,7 +53,6 @@ namespace Plazma
         /// <param name="source">Source.</param>
         /// <param name="target">Target.</param>
         /// <param name="smoothing">Smoothing.</param>
-        /// <param name="dt">Dt.</param>
         public static float lerpDamp(float source, float target, float smoothing)
         {
             return MathHelper.Lerp(source, target, 1 - Mathf.pow(smoothing, Base.DeltaTime));

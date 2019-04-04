@@ -1,4 +1,5 @@
-﻿using System;
+﻿using Plazma.Interfaces;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +10,7 @@ namespace Plazma.Utilities.Other
 {
     public class EntityList : IEnumerable<Entity>, IEnumerable
     {
+
         #region Fields
 
         #region References
@@ -234,10 +236,12 @@ namespace Plazma.Utilities.Other
         }
 
         #endregion
-        
+
         #endregion
 
         #region Updatable and renderable
+
+        #region Updatable
 
         internal void BeforeUpdate()
         {
@@ -260,6 +264,56 @@ namespace Plazma.Utilities.Other
                     entity.AfterUpdate();
         }
 
+        #endregion
+
+        #region Late Updatable
+
+        internal void LateBeforeUpdate()
+        {
+            foreach (var entity in Entities)
+                if (entity.Active)
+                {
+                    foreach (var comp in entity.Components)
+                        if ((comp is ILateUpdatable))
+                            (comp as ILateUpdatable).LateBeforeUpdate();
+                    // And then for this object (if any)
+                    if ((entity is ILateUpdatable))
+                        (entity as ILateUpdatable).LateBeforeUpdate();
+                }
+        }
+
+        internal void LateUpdate()
+        {
+            foreach (var entity in Entities)
+                if (entity.Active)
+                {
+                    foreach (var comp in entity.Components)
+                        if ((comp is ILateUpdatable))
+                            (comp as ILateUpdatable).LateUpdate();
+                    // And then for this object (if any)
+                    if ((entity is ILateUpdatable))
+                        (entity as ILateUpdatable).LateUpdate();
+                }
+        }
+
+        internal void LateAfterUpdate()
+        {
+            foreach (var entity in Entities)
+                if (entity.Active)
+                {
+                    foreach (var comp in entity.Components)
+                        if ((comp is ILateUpdatable))
+                            (comp as ILateUpdatable).LateAfterUpdate();
+                    // And then for this object (if any)
+                    if ((entity is ILateUpdatable))
+                        (entity as ILateUpdatable).LateAfterUpdate();
+                }
+        }
+
+        #endregion
+
+        #region Renderable
+
         public void Render()
         {
             foreach (var entity in Entities)
@@ -272,6 +326,8 @@ namespace Plazma.Utilities.Other
             foreach (var entity in Entities)
                 entity.DebugRender(camera);
         }
+
+        #endregion
 
         #endregion
 
