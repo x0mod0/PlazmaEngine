@@ -16,6 +16,7 @@ namespace Plazma
 
         public static BitTag PlayerTag = new BitTag("player");
         public static BitTag SolidTag = new BitTag("solid");
+        public static BitTag JumpThrough = new BitTag("jumpThrough");
 
         #endregion
 

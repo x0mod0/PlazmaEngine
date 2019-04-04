@@ -66,7 +66,8 @@
     <Compile Include="Components\Logic\CounterSet.cs" />
     <Compile Include="Components\Logic\StateMachine.cs" />
     <Compile Include="Components\Logic\Tween.cs" />
-    <Compile Include="Components\Other\GravityBody.cs" />
+    <Compile Include="Components\Platformer\GravityBody.cs" />
+    <Compile Include="Components\Platformer\JumpThrough.cs" />
     <Compile Include="Interfaces\ILateUpdatable.cs" />
     <Compile Include="Interfaces\ITriggerable.cs" />
     <Compile Include="PlazmaEngine\Basic\Actor.cs" />

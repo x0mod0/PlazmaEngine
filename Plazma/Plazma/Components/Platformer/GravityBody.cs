@@ -12,7 +12,7 @@ namespace Plazma
     /// <summary>
     /// When attached to an Entity it enables basic gravity behaviour
     /// </summary>
-    public class GravityBody : Plazma.UpdatableComponent, Plazma.Interfaces.ILateUpdatable
+    public class GravityBody : UpdatableComponent, Interfaces.ILateUpdatable
     {
 
         #region Fields
@@ -44,6 +44,8 @@ namespace Plazma
 
         #region Calculations
 
+        float timeInThisGravity = 0f; // How much time has the object spent in this gravity direction
+
         float xRemainder = 0;
         float yRemainder = 0;
 
@@ -53,6 +55,11 @@ namespace Plazma
         Vector2 userInput = Vector2.Zero;
         bool performJump = false;
         int gravSwitched = 0;
+
+        bool needsGround = true;
+        float customJumpVelocity = 0f;
+        float? customGravity = null;
+
         #endregion
 
         private Vector2 CurrentVelocity = Vector2.Zero;
@@ -157,9 +164,20 @@ namespace Plazma
                     {
                         if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0)))
                         {
+
+                            #region Jump through checking
+                            // If we collide with an entity that has a JumpThrough tag
+                            var ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0));
+                            if (ent != null && ent.Get<JumpThrough>()!=null)
+                                continue;
+                            #endregion
+
+                            #region Wall checking
                             didCollide = true;
                             CollisionInfo.Left = sign == -1;
                             CollisionInfo.Right = sign == 1;
+                            #endregion
+
                         }
 
                         if (didCollide)
@@ -197,6 +215,25 @@ namespace Plazma
                     {
                         if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(0, sign)))
                         {
+                            #region Jump through checking
+                            // If we collide with an entity that has a JumpThrough tag
+                            var ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(0, sign));
+                            if (ent != null && ent.Get<JumpThrough>() != null)
+                            {
+                                if (sign != (int)Config.GravityDirection && timeInThisGravity > 0.5f)
+                                    continue; // we can go through, if our directions dont match
+                                else  // If we are going in the same direction as the gravity, we may stop
+                                {
+                                    var ins = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position);
+                                    // If we're inside the jump through object, continue moving
+                                    if (ins != null && ent.Get<JumpThrough>() != null) // Unstuck (by checking) if we are inside the jump through object
+                                        continue;
+                                }
+                            }
+                            #endregion
+
+                            #region Floor and ceiling checking
+
                             didCollide = true;
                             // Depending on the gravity direction, the below and above are different contexts
                             if (Config.GravityDirection == GravityBodyConfig.GravitySide.Down)
@@ -209,6 +246,8 @@ namespace Plazma
                                 CollisionInfo.Below = sign == -1;
                                 CollisionInfo.Above = sign == 1;
                             }
+
+                            #endregion
                         }
 
                         if (didCollide)
@@ -248,6 +287,9 @@ namespace Plazma
             userInput = Vector2.Zero;
             performJump = false;
             gravSwitched = 0;
+            customJumpVelocity = 0;
+            customGravity = null;
+            needsGround = true;
         }
 
         #endregion
@@ -279,16 +321,34 @@ namespace Plazma
         /// <summary>
         /// Perform a jump.
         /// </summary>
-        public void Jump(bool jump = true)
+        public void Jump(bool groundNeeded = true)
         {
-            performJump = jump;
+            performJump = true;
+            needsGround = groundNeeded;
         }
+        public void Jump(float height, bool groundNeeded = true)
+        {
+            customGravity = (2 * height) / Mathf.Pow(Config.TimeToReachApex, 2);
+            customJumpVelocity = Math.Abs((float)customGravity) * Config.TimeToReachApex;
+            performJump = true;
+            needsGround = groundNeeded;
+        }
+        public void Jump(float height, float timeUntilApex, bool groundNeeded = true)
+        {
+            customGravity = (2 * height) / Mathf.Pow(timeUntilApex, 2);
+            customJumpVelocity = Math.Abs((float)customGravity) * timeUntilApex;
+            performJump = true;
+            needsGround = groundNeeded;
+        }
+        
         /// <summary>
         /// Switch the gravity of the object
         /// </summary>
         /// <param name="gravityDirection">The direction in which the gravity should be applied (1 is down, -1 is up). If 0 is provided, gravity will switch to opposite.</param>
         public void SwitchGravity(int gravityDirection = 0)
         {
+            timeInThisGravity = 0;
+
             gravSwitched = gravityDirection;
             if (gravSwitched != 0)
                 Config.SetGravitySide(gravityDirection == 1 ? GravityBodyConfig.GravitySide.Down : GravityBodyConfig.GravitySide.Up);
@@ -314,13 +374,14 @@ namespace Plazma
                 CurrentVelocity.Y = 0;
 
             // If we are on the ground, and can do a jump, change the vertical velocity
-            if (performJump && CollisionInfo.Below)
-                CurrentVelocity.Y = -1 * ((int)Config.GravityDirection) * jumpVelocity;
+            if (performJump && ((CollisionInfo.Below && needsGround) || !needsGround))
+                CurrentVelocity.Y = -1 * ((int)Config.GravityDirection) * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
+            
 
             // Recalculate the new values
             float targetVelocityX = userInput.X * Config.MoveSpeed;
             CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime);
-            CurrentVelocity.Y += ((int)Config.GravityDirection) * gravity * Base.DeltaTime;
+            CurrentVelocity.Y += ((int)Config.GravityDirection) * (customGravity!=null? (float)customGravity:gravity) * Base.DeltaTime;
 
             CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
 
@@ -330,6 +391,7 @@ namespace Plazma
 
         public void LateAfterUpdate()
         {
+            timeInThisGravity += Base.DeltaTime;
         }
 
         #endregion
