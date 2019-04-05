@@ -155,6 +155,7 @@ namespace Plazma
             {
                 xRemainder -= move;
                 int sign = Math.Sign(move);
+                Entity ent, ent2; // This is so we dont reallocate memory in each itteration
 
                 while (move != 0)
                 {
@@ -164,14 +165,37 @@ namespace Plazma
                     {
                         if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0)))
                         {
-
+                            ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0));
+                            
                             #region Jump through checking
                             // If we collide with an entity that has a JumpThrough tag
-                            var ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(sign, 0));
-                            if (ent != null && ent.Get<JumpThrough>()!=null)
+                            if (ent != null && ent.Get<JumpThrough>() != null)
                                 continue;
                             #endregion
 
+                            #region One-Wayer checking
+                            
+                            // If we collide with an entity that has a One-wayer item
+                            if (ent != null && ent.Get<OneWayer>() != null)
+                            {
+                                // Check if we are inside that item
+                                ent2 = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position);
+
+                                var ow = ent.Get<OneWayer>();
+                                int dir = (int)ow.Direction;
+                                if (dir==1 || dir==2) // If we are moving through the left or right one-wayer
+                                {
+                                    if (dir == 2) // dir==2 means that the one-wayer is left blocking
+                                        dir = -1; // So we fix the direction to -1 (meaning left)
+                                    if (sign == dir || ent2!=null)
+                                        continue;
+                                }
+                                else if (ent2 != null) // if we are inside the up or down one-wayer
+                                    continue; // move freely until we exit that object
+                            }
+                            
+                            #endregion
+                            
                             #region Wall checking
                             didCollide = true;
                             CollisionInfo.Left = sign == -1;
@@ -206,6 +230,7 @@ namespace Plazma
             {
                 yRemainder -= move;
                 int sign = Math.Sign(move);
+                Entity ent, ent2; // This is so we dont reallocate memory each time
 
                 while (move != 0)
                 {
@@ -215,21 +240,43 @@ namespace Plazma
                     {
                         if (Entity.CheckCollision.CollideCheck(BitTag.Get(tag), Entity.Position + new Vector2(0, sign)))
                         {
+                            ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(0, sign));
+                            
                             #region Jump through checking
                             // If we collide with an entity that has a JumpThrough tag
-                            var ent = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position + new Vector2(0, sign));
                             if (ent != null && ent.Get<JumpThrough>() != null)
                             {
                                 if (sign != (int)Config.GravityDirection && timeInThisGravity > 0.5f)
                                     continue; // we can go through, if our directions dont match
                                 else  // If we are going in the same direction as the gravity, we may stop
                                 {
-                                    var ins = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position);
+                                    ent2 = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position);
                                     // If we're inside the jump through object, continue moving
-                                    if (ins != null && ent.Get<JumpThrough>() != null) // Unstuck (by checking) if we are inside the jump through object
+                                    if (ent2 != null && ent2.Get<JumpThrough>() != null) // Unstuck (by checking) if we are inside the jump through object
                                         continue;
                                 }
                             }
+                            #endregion
+
+                            #region One-wayer checking
+
+                            if (ent!=null && ent.Get<OneWayer>() != null)
+                            {
+                                // Check if we are inside that object
+                                ent2 = Entity.CheckCollision.CollideFirst(BitTag.Get(tag), Entity.Position);
+                                var ow = ent.Get<OneWayer>();
+                                int dir = (int)ow.Direction;
+
+                                if (dir==3 || dir == 4) // If we are interacting with a up or down one-wayer
+                                {
+                                    dir = (dir == 3) ? dir = -1 : dir = 1; // 3 is up, 4 is down
+                                    if (sign == dir || ent2 != null)
+                                        continue;
+                                }
+                                else if (ent2 != null) // If we are inside a left or right one-wayer
+                                    continue; // Move freely until we exit that object
+                            }
+
                             #endregion
 
                             #region Floor and ceiling checking
@@ -328,10 +375,7 @@ namespace Plazma
         }
         public void Jump(float height, bool groundNeeded = true)
         {
-            customGravity = (2 * height) / Mathf.Pow(Config.TimeToReachApex, 2);
-            customJumpVelocity = Math.Abs((float)customGravity) * Config.TimeToReachApex;
-            performJump = true;
-            needsGround = groundNeeded;
+            Jump(height, Config.TimeToReachApex, groundNeeded);
         }
         public void Jump(float height, float timeUntilApex, bool groundNeeded = true)
         {

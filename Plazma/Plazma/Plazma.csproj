@@ -68,6 +68,7 @@
     <Compile Include="Components\Logic\Tween.cs" />
     <Compile Include="Components\Platformer\GravityBody.cs" />
     <Compile Include="Components\Platformer\JumpThrough.cs" />
+    <Compile Include="Components\Platformer\OneWayer.cs" />
     <Compile Include="Interfaces\ILateUpdatable.cs" />
     <Compile Include="Interfaces\ITriggerable.cs" />
     <Compile Include="PlazmaEngine\Basic\Actor.cs" />
