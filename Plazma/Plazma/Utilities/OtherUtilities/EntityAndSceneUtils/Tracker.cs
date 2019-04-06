@@ -12,8 +12,10 @@ namespace Plazma
 
     public class Tracker
     {
-        #region Static
 
+        #region Static
+        private static bool initialized = false;
+        public static List<Assembly> Assemblies { get; private set;}
         public static Dictionary<Type, List<Type>> TrackedEntityTypes { get; private set; }
         public static Dictionary<Type, List<Type>> TrackedComponentTypes { get; private set; }
         public static Dictionary<Type, List<Type>> TrackedCollidableComponentTypes { get; private set; }
@@ -21,8 +23,17 @@ namespace Plazma
         public static HashSet<Type> StoredComponentTypes { get; private set; }
         public static HashSet<Type> StoredCollidableComponentTypes { get; private set; }
 
+        /// <summary>
+        /// Initializes the Tracker logic. Note that this should be called only once, at the game start.
+        /// </summary>
         public static void Initialize()
         {
+            if (initialized)
+                return;
+
+            // Initialize the collections
+            initialized = true;
+            Assemblies = new List<Assembly>();
             TrackedEntityTypes = new Dictionary<Type, List<Type>>();
             TrackedComponentTypes = new Dictionary<Type, List<Type>>();
             TrackedCollidableComponentTypes = new Dictionary<Type, List<Type>>();
@@ -30,7 +41,50 @@ namespace Plazma
             StoredComponentTypes = new HashSet<Type>();
             StoredCollidableComponentTypes = new HashSet<Type>();
 
-            foreach (var type in Assembly.GetEntryAssembly().GetTypes())
+            #region Prepare all the used assemblies
+            /*
+            If classes from multiple assemblies are needed for a project, add their assemblies in the try-catch
+            to enable recognition and make tracking possible.
+            */
+
+            List<Type> allTypes = new List<Type>();            
+            // Load game assembly and Plazma assembly
+            try
+            {
+                
+                Assembly gameAssembly = Assembly.GetEntryAssembly();
+                Assemblies.Add(gameAssembly);
+                foreach (Type t in gameAssembly.GetTypes())
+                    allTypes.Add(t);
+
+                // The "Plazma" assembly could fail, so make it load last
+                Assembly plazma = Assembly.Load("Plazma");
+                Assemblies.Add(plazma);
+                foreach (Type t in plazma.GetTypes())
+                    allTypes.Add(t);
+                
+            }
+            catch (Exception ex)
+            {
+                // Plazma assembly could not be loaded
+            }
+
+            #endregion
+
+            #region Find all the tracking types
+            /*
+            Every Entity and Component marked with the [Tracked] or [Tracked(true)] attribute is an class of interest for the tracker.
+            The first one marks the instance as tracked without it's children classes, and the second one marks all the classes inheriting
+            this class as tracked. 
+            If you want some of the child classes not to be tracked, use the [UntrackFromInheritance] or [UntrackFromInheritance(true)]
+            attribute. The first one untracks only the marked class, while the latter one untracks all classes inheriting from the marked.
+            You can mix and match the given attributes to track/untrack multiple and specific classes with a single command.
+            */
+
+            Dictionary<Type,List<Type>> untracked = new Dictionary<Type, List<Type>>(); // Dictionary of all the untracked types
+            List<Type> removeFromUntrackedList = new List<Type>();
+            // First track items
+            foreach (var type in allTypes)
             {
                 var attrs = type.GetCustomAttributes(typeof(Tracked), false);
                 if (attrs.Length > 0)
@@ -52,7 +106,36 @@ namespace Plazma
                         {
                             foreach (var subclass in GetSubclasses(type))
                             {
-                                if (!subclass.IsAbstract)
+                                // Check if we should untrack the items
+                                var untrackObj = subclass.GetCustomAttributes(typeof(UntrackFromInheritance), false);
+                                bool shouldTrack = true;
+                                if (untrackObj.Length > 0)
+                                {
+                                    shouldTrack = false;
+                                    bool untrackChildren = (untrackObj[0] as UntrackFromInheritance).UntrackChildren;
+                                    if (untrackChildren)
+                                    {
+                                        List<Type> lst = new List<Type>();
+                                        foreach (Type tp in GetSubclasses(subclass))
+                                        {
+                                            var atr = tp.GetCustomAttributes(typeof(Tracked), false);
+                                            // If child is tracked, dont add it to the untrack list 
+                                            if (atr.Length > 0)
+                                            {
+                                                if ((atr[0] as Tracked).Inherited) // If the we are also tracking the children of the class
+                                                    foreach (var tmptp in GetSubclasses(tp))
+                                                        if (!removeFromUntrackedList.Contains(tmptp)) // If it is not in the removeFromUntrackedList
+                                                            removeFromUntrackedList.Add(tmptp); // Add it, so it can be removed from the untracked list
+                                            }
+                                            else // Else, we can add the child to the untracked list
+                                                lst.Add(tp); 
+                                        }
+                                            
+                                        untracked.Add(subclass, lst);
+                                    }
+                                }
+                                
+                                if (!subclass.IsAbstract && shouldTrack)
                                 {
                                     if (!TrackedEntityTypes.ContainsKey(subclass))
                                         TrackedEntityTypes.Add(subclass, new List<Type>());
@@ -76,7 +159,36 @@ namespace Plazma
                         {
                             foreach (var subclass in GetSubclasses(type))
                             {
-                                if (!subclass.IsAbstract)
+                                // Check if we should untrack the items
+                                var untrackObj = subclass.GetCustomAttributes(typeof(UntrackFromInheritance), false);
+                                bool shouldTrack = true;
+                                if (untrackObj.Length > 0)
+                                {
+                                    shouldTrack = false;
+                                    bool untrackChildren = (untrackObj[0] as UntrackFromInheritance).UntrackChildren;
+                                    if (untrackChildren)
+                                    {
+                                        List<Type> lst = new List<Type>();
+                                        foreach (Type tp in GetSubclasses(subclass))
+                                        {
+                                            var atr = tp.GetCustomAttributes(typeof(Tracked), false);
+                                            // If child is tracked, dont add it to the untrack list 
+                                            if (atr.Length > 0)
+                                            {
+                                                if ((atr[0] as Tracked).Inherited) // If the we are also tracking the children of the class
+                                                    foreach (var tmptp in GetSubclasses(tp))
+                                                        if (!removeFromUntrackedList.Contains(tmptp)) // If it is not in the removeFromUntrackedList
+                                                            removeFromUntrackedList.Add(tmptp); // Add it, so it can be removed from the untracked list
+                                            }
+                                            else // Else, we can add the child to the untracked list
+                                                lst.Add(tp);
+                                        }
+
+                                        untracked.Add(subclass, lst);
+                                    }
+                                }
+
+                                if (!subclass.IsAbstract && shouldTrack)
                                 {
                                     if (!TrackedComponentTypes.ContainsKey(subclass))
                                         TrackedComponentTypes.Add(subclass, new List<Type>());
@@ -100,7 +212,36 @@ namespace Plazma
                             {
                                 foreach (var subclass in GetSubclasses(type))
                                 {
-                                    if (!subclass.IsAbstract)
+                                    // Check if we should untrack the items
+                                    var untrackObj = subclass.GetCustomAttributes(typeof(UntrackFromInheritance), false);
+                                    bool shouldTrack = true;
+                                    if (untrackObj.Length > 0)
+                                    {
+                                        shouldTrack = false;
+                                        bool untrackChildren = (untrackObj[0] as UntrackFromInheritance).UntrackChildren;
+                                        if (untrackChildren)
+                                        {
+                                            List<Type> lst = new List<Type>();
+                                            foreach (Type tp in GetSubclasses(subclass))
+                                            {
+                                                var atr = tp.GetCustomAttributes(typeof(Tracked), false);
+                                                // If child is tracked, dont add it to the untrack list 
+                                                if (atr.Length > 0)
+                                                {
+                                                    if ((atr[0] as Tracked).Inherited) // If the we are also tracking the children of the class
+                                                        foreach (var tmptp in GetSubclasses(tp))
+                                                            if (!removeFromUntrackedList.Contains(tmptp)) // If it is not in the removeFromUntrackedList
+                                                                removeFromUntrackedList.Add(tmptp); // Add it, so it can be removed from the untracked list
+                                                }
+                                                else // Else, we can add the child to the untracked list
+                                                    lst.Add(tp);
+                                            }
+
+                                            untracked.Add(subclass, lst);
+                                        }
+                                    }
+
+                                    if (!subclass.IsAbstract && shouldTrack)
                                     {
                                         if (!TrackedCollidableComponentTypes.ContainsKey(subclass))
                                             TrackedCollidableComponentTypes.Add(subclass, new List<Type>());
@@ -112,18 +253,57 @@ namespace Plazma
                     }
                     else
                         throw new Exception("Type '" + type.Name + "' cannot be Tracked because it does not derive from Entity or Components.Component");
+
+
                 }
             }
+
+            // First remove later added items from the untracked list
+            if (removeFromUntrackedList.Count > 0)
+            {
+                List<Type> toRemove = new List<Type>();
+                foreach (var kv in untracked)
+                {
+                    toRemove.Clear();
+                    foreach (Type tp in kv.Value)
+                        if (removeFromUntrackedList.Contains(tp))
+                            toRemove.Add(tp);
+                    foreach (Type tp in toRemove)
+                        kv.Value.Remove(tp);
+                }
+            }
+
+            // Now untrack items
+            if (untracked.Count > 0)
+            {
+                foreach (var tmp in untracked)
+                {
+                    foreach (Type tp in tmp.Value)
+                    {
+                        if (TrackedEntityTypes.ContainsKey(tp))
+                        {
+                            TrackedEntityTypes[tp].Clear();
+                            TrackedEntityTypes.Remove(tp);
+                        }
+                    }
+                }
+            }
+
+            #endregion
+
         }
 
         private static List<Type> GetSubclasses(Type type)
         {
             List<Type> matches = new List<Type>();
 
-            foreach (var check in Assembly.GetEntryAssembly().GetTypes())
-                if (type != check && type.IsAssignableFrom(check))
-                    matches.Add(check);
-
+            foreach (Assembly a in Assemblies)
+            {
+                foreach (var check in a.GetTypes())
+                    if (type != check && type.IsAssignableFrom(check))
+                        matches.Add(check);
+            }
+            
             return matches;
         }
 
@@ -409,6 +589,8 @@ namespace Plazma
 
     }
 
+    /// Attributes
+
     public class Tracked : Attribute
     {
         public bool Inherited;
@@ -417,6 +599,17 @@ namespace Plazma
         {
             Inherited = inherited;
         }
+    }
+
+    public class UntrackFromInheritance: Attribute
+    {
+        public bool UntrackChildren;
+
+        public UntrackFromInheritance(bool untrackChildren = false)
+        {
+            UntrackChildren = untrackChildren;
+        }
+
     }
 
 }

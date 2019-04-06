@@ -47,6 +47,9 @@ namespace Plazma
         
         public void MoveX(float amount, Action onCollide)
         {
+            if (Level == null)
+                return;
+
             xRemainder += amount;
             int move = (int)Math.Round(amount);
             if (move != 0)
@@ -64,8 +67,7 @@ namespace Plazma
                     }
                     else
                     {
-                        if (onCollide != null)
-                            onCollide();
+                        onCollide?.Invoke();
                         break;
                     }
                 }
@@ -73,6 +75,9 @@ namespace Plazma
         }
         public void MoveY(float amount, Action onCollide)
         {
+            if (Level == null)
+                return;
+
             yRemainder += amount;
             int move = (int)Math.Round(amount);
             if (move != 0)
@@ -90,8 +95,7 @@ namespace Plazma
                     }
                     else
                     {
-                        if (onCollide != null)
-                            onCollide();
+                        onCollide?.Invoke();
                         break;
                     }
                 }

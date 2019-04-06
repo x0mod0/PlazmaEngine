@@ -48,6 +48,14 @@ namespace Plazma
             return byName[name];
         }
 
+        public static BitTag Get(int id)
+        {
+            if (id < TotalTags)
+                return byID[id];
+            else
+                return null;
+        }
+
         public static implicit operator int(BitTag tag)
         {
             return tag.Value;

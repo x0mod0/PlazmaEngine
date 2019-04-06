@@ -11,7 +11,11 @@ namespace Plazma
         Up,
         Down,
         Left,
-        Right
+        Right,
+        TopLeft,
+        TopRight,
+        BottomLeft,
+        BottomRight
     }
 
 

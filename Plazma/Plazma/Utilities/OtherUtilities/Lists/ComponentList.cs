@@ -244,6 +244,14 @@ namespace Plazma.Utilities.Other
             return null;
         }
 
+        public bool Has<T>() where T: Component
+        {
+            foreach (var component in components)
+                if (component is T)
+                    return true;
+            return false;
+        }
+
         public IEnumerable<T> GetAll<T>() where T : Component
         {
             foreach (var component in components)

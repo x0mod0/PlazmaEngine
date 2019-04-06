@@ -40,10 +40,23 @@ namespace Plazma
 
         public void LateUpdate()
         {
+            
             foreach (var ent in attached)
             {
                 int index = attached.IndexOf(ent);
-                ent.Position = Entity.Position + distances[index];
+                if (ent is Solid || ent is Actor)
+                {
+                    var mov = Entity.Position + distances[index] - ent.Position;
+                    if (ent is Actor)
+                    {
+                        (ent as Actor).MoveX(mov.X, null);
+                        (ent as Actor).MoveY(mov.Y, null);
+                    }
+                    else
+                        (ent as Solid).Move(mov.X,mov.Y);
+                }
+                else
+                    ent.Position = Entity.Position + distances[index];
             }
         }
 

@@ -12,6 +12,7 @@ namespace Plazma
     /// <summary>
     /// When attached to an Entity it enables basic gravity behaviour
     /// </summary>
+    [Tracked]
     public class GravityBody : UpdatableComponent, Interfaces.ILateUpdatable
     {
 
@@ -63,6 +64,7 @@ namespace Plazma
         #endregion
 
         private Vector2 CurrentVelocity = Vector2.Zero;
+        public Vector2 PreviousPosition = Vector2.Zero;
         public GravityBodyConfig Config { get; protected set; }
         public CollisionData CollisionInfo { get; internal set; }
 
@@ -315,6 +317,8 @@ namespace Plazma
 
         #endregion
 
+        #region Other
+
         private void PerformMovement(Vector2 movement)
         {
             CollisionInfo.Reset();
@@ -323,12 +327,27 @@ namespace Plazma
             vx = movement.X;
             vy = movement.Y;
 
+            PreviousPosition = Entity.Position;
             MoveX(vx);
             MoveY(vy);
 
             ResetPassedInputs();
         }
 
+        private Vector2 GetMovementModifierVelocity()
+        {
+            Vector2 res = Vector2.Zero;
+
+            var mmobj = Entity.CheckCollision.CollideFirstByEntityWithComponent<Entity, MovementModifier>();
+            if (mmobj != null)
+            {
+                var mm = mmobj.Get<MovementModifier>();
+                res = mm.GetStrengthVector();
+            }
+            
+            return res;
+        }
+        
         private void ResetPassedInputs()
         {
             userInput = Vector2.Zero;
@@ -338,6 +357,8 @@ namespace Plazma
             customGravity = null;
             needsGround = true;
         }
+    
+        #endregion
 
         #endregion
 
@@ -406,6 +427,12 @@ namespace Plazma
 
         #region Overriden
 
+        public override void Added(Entity entity)
+        {
+            base.Added(entity);
+            PreviousPosition = Entity.Position;
+        }
+
         public void LateBeforeUpdate()
         {
         }
@@ -420,12 +447,17 @@ namespace Plazma
             // If we are on the ground, and can do a jump, change the vertical velocity
             if (performJump && ((CollisionInfo.Below && needsGround) || !needsGround))
                 CurrentVelocity.Y = -1 * ((int)Config.GravityDirection) * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
-            
+
+            var specVelocity = GetMovementModifierVelocity();
 
             // Recalculate the new values
             float targetVelocityX = userInput.X * Config.MoveSpeed;
             CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime);
             CurrentVelocity.Y += ((int)Config.GravityDirection) * (customGravity!=null? (float)customGravity:gravity) * Base.DeltaTime;
+            
+            // Add special velocity (induced by movement modifiers)
+            CurrentVelocity.X += specVelocity.X;
+            CurrentVelocity.Y += specVelocity.Y;
 
             CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
 

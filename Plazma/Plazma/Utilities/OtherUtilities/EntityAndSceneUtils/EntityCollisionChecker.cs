@@ -128,6 +128,53 @@ namespace Plazma.Utilities.Other
             return ret;
         }
 
+        public bool CollideCheckByEntityWithComponent<E, C>() where E: Entity where C: Component
+        {
+#if DEBUG
+            if (Parent.Scene == null)
+                throw new Exception("Can't collide check an Entity against tracked Entities when it is not a member of a Scene");
+            else if (!Parent.Scene.Tracker.Entities.ContainsKey(typeof(E)))
+                throw new Exception("Can't collide check an Entity against an untracked Entity type");
+#endif
+            bool found = false;
+
+            foreach (E ent in Parent.Scene.Tracker.Entities[typeof(E)])
+            {
+                if (ent.Has<C>() && Collide.Check(Parent, ent) )
+                {
+                    found = true;
+                    break;
+                }
+            }
+            
+            return found;
+        }
+
+        public bool CollideCheckByEntityWithComponent<E, C>(Vector2 at) where E:Entity where C: Component
+        {
+            Vector2 old = Parent.Position;
+            Parent.Position = at;
+            bool ret = CollideCheckByEntityWithComponent<E,C>();
+            Parent.Position = old;
+            return ret;
+        }
+
+        public bool CollideCheckByEntityWithComponent<C>(Entity ent) where C : Component
+        {
+            if (ent.Has<C>() && Collide.Check(Parent, ent))
+                return true;
+            return false;
+        }
+
+        public bool CollideCheckByEntityWithComponent<C>(Entity ent, Vector2 at) where C : Component
+        {
+            Vector2 old = Parent.Position;
+            Parent.Position = at;
+            bool ret = CollideCheckByEntityWithComponent<C>(ent);
+            Parent.Position = old;
+            return ret;
+        }
+
         #endregion
 
         #region Collide CheckOutside
@@ -254,6 +301,56 @@ namespace Plazma.Utilities.Other
                     return component as T;
             return null;
         }
+
+        public E CollideFirstByEntityWithComponent<E, C>() where E:Entity where C:Component
+        {
+
+#if DEBUG
+            if (Parent.Scene == null)
+                throw new Exception("Can't collide check an Entity against tracked Entities when it is not a member of a Scene");
+            else if (!Parent.Scene.Tracker.Entities.ContainsKey(typeof(E)))
+                throw new Exception("Can't collide check an Entity against an untracked Entity type");
+#endif
+            E found = null;
+
+            var ls = Parent.Scene.Tracker.Entities[typeof(E)];
+            foreach (E ent in ls)
+            {
+                if (ent.Has<C>() && Collide.Check(Parent, ent))
+                {
+                    found = ent;
+                    break;
+                }
+            }
+
+            return found;
+        }
+
+        public E CollideFirstByEntityWithComponent<E, C>(Vector2 at) where E : Entity where C : Component
+        {
+
+#if DEBUG
+            if (Parent.Scene == null)
+                throw new Exception("Can't collide check an Entity against tracked Entities when it is not a member of a Scene");
+            else if (!Parent.Scene.Tracker.Entities.ContainsKey(typeof(E)))
+                throw new Exception("Can't collide check an Entity against an untracked Entity type");
+#endif
+            E found = null;
+
+            var ls = Parent.Scene.Tracker.Entities[typeof(E)];
+            foreach (E ent in ls)
+            {
+                if (ent.Has<C>() && Collide.Check(Parent, ent, at))
+                {
+                    found = ent;
+                    break;
+                }
+            }
+
+            return found;
+
+        }
+
 
         #endregion
 

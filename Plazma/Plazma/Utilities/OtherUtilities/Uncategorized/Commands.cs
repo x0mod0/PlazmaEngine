@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using System.Text;
 
@@ -548,6 +549,8 @@ namespace Plazma.Utilities.Other
                 {
                     CommandInfo info = new CommandInfo();
                     info.Help = attr.Help;
+                    info.Description = attr.Description;
+                    info.IsListed = attr.isListed;
 
                     var parameters = method.GetParameters();
                     var defaults = new object[parameters.Length];
@@ -669,6 +672,8 @@ namespace Plazma.Utilities.Other
             public Action<string[]> Action;
             public string Help;
             public string Usage;
+            public string Description;
+            public bool IsListed;
         }
 
         #region Parsing Arguments
@@ -721,20 +726,21 @@ namespace Plazma.Utilities.Other
 
         #region Built-In Commands
 #if !CONSOLE
+
         #region Main commands
-        [Command("clear", "Clears the terminal")]
+        [Command("clear", "Clears the terminal","",false)]
         public static void Clear()
         {
             Base.Commands.drawCommands.Clear();
         }
 
-        [Command("exit", "Exits the game")]
+        [Command("exit", "Exits the game","",false)]
         private static void Exit()
         {
             Base.Instance.Exit();
         }
 
-        [Command("vsync", "Enables or disables vertical sync")]
+        [Command("vsync", "Enables or disables vertical sync","",false)]
         private static void Vsync(bool enabled = true)
         {
             Base.Graphics.SynchronizeWithVerticalRetrace = enabled;
@@ -742,21 +748,21 @@ namespace Plazma.Utilities.Other
             Base.Commands.Log("Vertical Sync " + (enabled ? "Enabled" : "Disabled"));
         }
 
-        [Command("fixed", "Enables or disables fixed time step")]
-        private static void Fixed(bool enabled = true)
+        [Command("fixed-timetep", "Enables or disables fixed time step","",false)]
+        private static void Fixed(bool enabled = false)
         {
             Base.Instance.IsFixedTimeStep = enabled;
             Base.Commands.Log("Fixed Time Step " + (enabled ? "Enabled" : "Disabled"));
         }
 
-        [Command("framerate", "Sets the target framerate")]
+        [Command("framerate", "Sets the target framerate","",false)]
         private static void Framerate(float target)
         {
             if (target>0)
                 Base.Instance.TargetElapsedTime = TimeSpan.FromSeconds(1.0 / target);
         }
 
-        [Command("count", "Logs amount of Entities in the Scene. Pass a tagIndex to count only Entities with that tag")]
+        [Command("count", "Logs amount of Entities in the Scene. Pass a tagIndex to count only Entities with that tag","",false)]
         private static void Count(int tagIndex = -1)
         {
             if (Base.Scene == null)
@@ -767,11 +773,11 @@ namespace Plazma.Utilities.Other
 
             if (tagIndex < 0)
                 Base.Commands.Log(Base.Scene.Entities.Count.ToString());
-            //else
-              //  Base.Commands.Log(Base.Scene.TagLists[tagIndex].Count.ToString());
+            else if (tagIndex < BitTag.TotalTags)
+                Base.Commands.Log(BitTag.Get(tagIndex).Name+ " : " + Base.Scene.TagLists[tagIndex].Count.ToString());
         }
 
-        [Command("tracker", "Logs all tracked objects in the scene. Set mode to 'e' for just entities, 'c' for just components, or 'cc' for just collidable components")]
+        [Command("tracker", "Logs all tracked objects in the scene. Set mode to 'e' for just entities, 'c' for just components, or 'cc' for just collidable components","",false)]
         private static void Tracker(string mode)
         {
             if (Base.Scene == null)
@@ -805,24 +811,24 @@ namespace Plazma.Utilities.Other
             }
         }
         
-        [Command("fullscreen", "Switches to fullscreen mode")]
+        [Command("fullscreen", "Switches to fullscreen mode", "", false)]
         private static void Fullscreen()
         {
             Base.SetFullscreen();
         }
 
-        [Command("window", "Switches to window mode")]
-        private static void Window(int scale = 1)
+        [Command("window", "Switches to window mode","",false)]
+        private static void Window(float scale = 2.5f)
         {
-            Base.SetWindowed(Base.Width * scale, Base.Height * scale);
+            Base.SetWindowed((int)(Base.Width * scale), (int)(Base.Height * scale));
         }
 
-        [Command("help", "Shows usage help for a given command")]
+        [Command("help", "Shows usage help for a given command","",false)]
         private static void Help(string command)
         {
             if (Base.Commands.sorted.Contains(command))
             {
-                var c = Base.Commands.commands[command];
+                CommandInfo c = Base.Commands.commands[command];
                 StringBuilder str = new StringBuilder();
 
                 //Title
@@ -842,18 +848,26 @@ namespace Plazma.Utilities.Other
                     Base.Commands.Log("No help info set");
                 else
                     Base.Commands.Log(c.Help);
+
+                if (!string.IsNullOrWhiteSpace(c.Description))
+                    Base.Commands.Log(c.Description);
             }
             else
             {
                 StringBuilder str = new StringBuilder();
                 str.Append("Commands list: ");
-                str.Append(string.Join(", ", Base.Commands.sorted));
+                var lst = new List<string>();
+                foreach (var kv in Base.Commands.commands)
+                    if (kv.Value.IsListed)
+                        lst.Add(kv.Key);
+                lst.Sort();
+                str.Append(string.Join(", ", lst));
                 Base.Commands.Log(str.ToString());
                 Base.Commands.Log("Type 'help command' for more info on that command!");
             }
         }
 
-        [Command("debug","Sets the debug state on/off.")]
+        [Command("debug","Sets the debug state on/off.","",false)]
         private static void ToggleDebug()
         {
             Base.Instance.IsDebugOn = !Base.Instance.IsDebugOn;
@@ -861,6 +875,150 @@ namespace Plazma.Utilities.Other
 
         #endregion
 
+        #region Helper Commands
+
+        private const string consDesc = "help - Shows usage help for a given command\n" +
+                                        "clear - Clears the console display\n" +
+                                        "exit - Exits the game\n" +
+                                        "debug - Toggles the debug state\n" +
+                                        "count - Counts the number of Entities in the scene\n"+
+                                        "tracker - Logs all tracked objects in the scene\n";
+        [Command("console","Try entering one of the following commands when dealing with the console:\n",consDesc)]
+        private static void ConsoleCommandData()
+        {
+            Help("console");
+        }
+
+        private const string setingDesc = "fullscreen - Switches to fullscreen mode\n" +
+                                        "window - Switches to window mode\n" +
+                                        "vsync - Toggles vertical sync\n" +
+                                        "framerate - Sets the target framerate\n" +
+                                        "fixed-timestep - Enables\\Disables fixed time step\n";
+        [Command("settings", "Try entering one of the following commands when dealing with game settings:\n", setingDesc)]
+        private static void SettingsCommandData()
+        {
+            Help("settings");
+        }
+
+        private const string instDesc = "instance-position id - Gets the position of the instance with given id\n" +
+                                        "instance-teleport id xpos ypos - Moves instance with given id to a new position\n" +
+                                        "instance-list page instance_type - Lists instaces by a given type \n";
+        [Command("instance", "Try entering one of the following commands when dealing with instances:\n", instDesc)]
+        private static void InstanceCommandData()
+        {
+            Help("instance");
+        }
+
+
+        #endregion
+
+        #region Instance Commands
+
+        [Command("instance-position", "Gets the position of the instance with the given id.","",false)]
+        private static void GetInstancePosition(int id)
+        {
+            if (Base.Scene == null || id<0)
+            {
+                Base.Commands.Log("An error occured trying to execute the command.");
+                return;
+            }
+            
+            foreach (Entity ent in Base.Scene.Entities)
+            {
+                if (ent.ObjID==id)
+                {
+                    Base.Commands.Log("Instance with id = "+id + " is at position : ("+ent.Position.X+","+ent.Position.Y+").");
+                    break;
+                }
+            }
+        }
+
+        [Command("instance-teleport", "Moves the instance with the given id to a new position.", "", false)]
+        private static void SetInstancePosition(int id, int xpos, int ypos)
+        {
+            if (Base.Scene == null || id < 0)
+            {
+                Base.Commands.Log("An error occured trying to execute the command.");
+                return;
+            }
+
+            foreach (Entity ent in Base.Scene.Entities)
+            {
+                if (ent.ObjID == id)
+                {
+                    ent.Position = new Vector2(xpos, ypos);
+                }
+            }
+        }
+
+        [Command("instance-list","Displays the list of instances, their IDs and positions.","",false)]
+        private static void ListInstances(int page = 1, string instanceType="all")
+        {
+            List<Entity> showThese = new List<Entity>();
+            int itemsPerPage = 10;
+            if (instanceType == "all")
+            {
+                foreach (var kv in Base.Scene.Tracker.Entities)
+                    showThese.AddRange(kv.Value);
+                if (showThese.Count > 0)
+                {
+                    int numOfPages = ((showThese.Count - 1) / itemsPerPage) + 1;
+                    if (page>numOfPages || page<1)
+                    {
+                        Base.Commands.Log("Invalid page. Check that you entered the correct page number before pressing Enter.");
+                        return;
+                    }
+
+                    Base.Commands.Log("Page " + page + " of " + numOfPages+" of All Instances\n", Color.LawnGreen);
+                    int ipp = (showThese.Count - (page - 1) * itemsPerPage >= 10) ? itemsPerPage : showThese.Count - (page-1) * itemsPerPage;
+                    showThese = showThese.GetRange((page - 1) * itemsPerPage, ipp);
+                    for (int i = 0; i < showThese.Count; i++)
+                    {
+                        Base.Commands.Log("" + showThese[i].GetType().Name + " with ID "+ showThese[i].ObjID + " at Position (" + showThese[i].Position.X + "," + showThese[i].Position.Y + ")");
+                    }
+                }
+                else
+                    Base.Commands.Log("Could not find any trackable instance.");
+            }
+            else
+            {
+                foreach (var kv in Base.Scene.Tracker.Entities)
+                {
+                    if (instanceType == kv.Key.Name)
+                        showThese.AddRange(kv.Value);
+                }
+                // If we didn't find anything, try again but with searching through the lists
+                if (showThese.Count == 0)
+                    foreach (var kv in Base.Scene.Tracker.Entities)
+                        foreach (var ent in kv.Value)
+                        {
+                            if (instanceType == ent.GetType().Name)
+                                showThese.Add(ent);
+                        }
+
+                if (showThese.Count >0)
+                {
+                    int numOfPages = ((showThese.Count - 1) / itemsPerPage) + 1;
+                    if (page > numOfPages || page < 1)
+                    {
+                        Base.Commands.Log("Invalid page. Check that you entered the correct page number before pressing Enter.");
+                        return;
+                    }
+
+                    Base.Commands.Log("Page " + page + " of " + numOfPages + " of " + instanceType + "\n", Color.LawnGreen);
+                    int ipp = (showThese.Count - (page - 1) * itemsPerPage >= 10) ? itemsPerPage : showThese.Count - (page - 1) * itemsPerPage;
+                    showThese = showThese.GetRange((page - 1) * itemsPerPage, ipp);
+                    for (int i = 0; i < showThese.Count; i++)
+                    {
+                        Base.Commands.Log("" + showThese[i].GetType().Name + " with ID " + showThese[i].ObjID + " at Position (" + showThese[i].Position.X + "," + showThese[i].Position.Y + ")");
+                    }
+                }
+                else
+                    Base.Commands.Log("Could not find trackable instances of the given type.");
+            }
+        }
+
+        #endregion
 
 
 #endif
@@ -872,11 +1030,15 @@ namespace Plazma.Utilities.Other
     {
         public string Name;
         public string Help;
+        public string Description;
+        public bool isListed;
 
-        public Command(string name, string help)
+        public Command(string name, string help, string description="", bool listed=true)
         {
             Name = name;
             Help = help;
+            Description = description;
+            isListed = listed;
         }
     }
 

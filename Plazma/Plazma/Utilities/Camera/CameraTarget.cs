@@ -11,6 +11,7 @@ namespace Plazma.Utilities
     /// <summary>
     /// Holds the information on the object that is being followed by the currently active camera.
     /// </summary>
+    [UntrackFromInheritance]
     public class CameraTarget: Entity
     {
 

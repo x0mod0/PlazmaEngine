@@ -67,6 +67,7 @@
     <Compile Include="Components\Logic\StateMachine.cs" />
     <Compile Include="Components\Logic\Tween.cs" />
     <Compile Include="Components\Platformer\Abstract\Attacher.cs" />
+    <Compile Include="Components\Platformer\Abstract\MovementModifier.cs" />
     <Compile Include="Components\Platformer\Abstract\PathFollower.cs" />
     <Compile Include="Components\Platformer\GravityBody.cs" />
     <Compile Include="Components\Platformer\JumpThrough.cs" />
@@ -97,7 +98,7 @@
     <Compile Include="Utilities\Universal\Easing\EaseType.cs" />
     <Compile Include="Utilities\MathUtils\Lerps.cs" />
     <Compile Include="Utilities\MathUtils\Extensions.cs" />
-    <Compile Include="Utilities\MTexture.cs" />
+    <Compile Include="Utilities\PTexture.cs" />
     <Compile Include="Utilities\Draw.cs" />
     <Compile Include="Interfaces\CoroutinesAndTimers\ITimer.cs" />
     <Compile Include="Interfaces\IUpdatable.cs" />

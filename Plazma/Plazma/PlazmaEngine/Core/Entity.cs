@@ -12,12 +12,14 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
+    [Tracked(true)]
     public class Entity : IUpdatable, ITriggerable, IEnumerable, IEnumerable<Component>
     {
 
         #region Fields
 
         #region Entity vars
+        public int ObjID { get; private set; } = GAccess.ObjectID++;
         public bool Active;
         public bool Visible;
         public bool Collidable;
@@ -657,6 +659,11 @@ namespace Plazma
             return Components.Get<T>();
         }
 
+        public bool Has<T>() where T: Component
+        {
+            return Components.Has<T>();
+        }
+
         #endregion
 
         #region Tags
@@ -740,6 +747,11 @@ namespace Plazma
         #endregion
 
         #region Misc
+
+        public override string ToString()
+        {
+            return "Ent:{ID=" + ObjID + ";Pos=(" + Position.X + "," + Position.Y + ")}";
+        }
 
         public Entity Closest(params Entity[] entities)
         {

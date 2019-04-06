@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace Plazma
 {
+    [UntrackFromInheritance]
     public class Solid : Entity
     {
         #region Fields
@@ -41,6 +42,9 @@ namespace Plazma
 
         public void Move(float x, float y)
         {
+            if (Level == null)
+                return;
+
             xRemainder += x;
             yRemainder += y;
             int moveX = (int)Math.Round(x);
@@ -64,8 +68,9 @@ namespace Plazma
 
                     foreach (Actor actor in LevelActors)
                     {
-                        
-                        if (CheckCollision.CollideCheck(actor))
+
+                        if ((!Has<JumpThrough>() && CheckCollision.CollideCheck(actor)) ||
+                            (Has<JumpThrough>() && CheckCollision.CollideCheckOutside(actor, Position + new Vector2(Math.Sign(moveX), 0))))
                         { // Squish the actor
                             if (moveX > 0)
                                 actor.MoveX(this.Right - actor.Left, actor.Squish);
@@ -85,7 +90,9 @@ namespace Plazma
 
                     foreach (Actor actor in LevelActors)
                     {
-                        if (CheckCollision.CollideCheck(actor))
+                        //if (CheckCollision.CollideCheck(actor))
+                        if ((!Has<JumpThrough>() && CheckCollision.CollideCheck(actor)) ||
+                            (Has<JumpThrough>() && CheckCollision.CollideCheckOutside(actor, Position + new Vector2(0, Math.Sign(moveY)))))
                         { // Squish the actor
                             if (moveY > 0)
                                 actor.MoveY(this.Bottom - actor.Top, actor.Squish);

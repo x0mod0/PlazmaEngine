@@ -20,5 +20,11 @@ namespace Plazma
 
         #endregion
 
+        #region Static Vars
+
+        public static int ObjectID = 0;
+
+        #endregion
+
     }
 }
