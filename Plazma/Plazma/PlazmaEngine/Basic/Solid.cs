@@ -64,7 +64,8 @@ namespace Plazma
 
                     foreach (Actor actor in LevelActors)
                     {
-                        if (CheckCollision.CollideRect(actor.ColliderToRect()))
+                        
+                        if (CheckCollision.CollideCheck(actor))
                         { // Squish the actor
                             if (moveX > 0)
                                 actor.MoveX(this.Right - actor.Left, actor.Squish);
@@ -84,7 +85,7 @@ namespace Plazma
 
                     foreach (Actor actor in LevelActors)
                     {
-                        if (CheckCollision.CollideRect(actor.ColliderToRect()))
+                        if (CheckCollision.CollideCheck(actor))
                         { // Squish the actor
                             if (moveY > 0)
                                 actor.MoveY(this.Bottom - actor.Top, actor.Squish);

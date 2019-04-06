@@ -789,7 +789,7 @@ namespace Plazma
             if (this.Collider == null)
                 throw new Exception("The entity does not have a collider!");
 
-            return new Rectangle((int)Collider.AbsoluteLeft, (int)Collider.AbsoluteTop, (int)(Collider.AbsoluteLeft + Collider.Width), (int)(Collider.AbsoluteTop + Collider.Height));
+            return new Rectangle((int)Collider.AbsoluteLeft, (int)Collider.AbsoluteTop, (int)(Collider.AbsoluteRight), (int)(Collider.AbsoluteBottom));
         }
 
         public bool InsideCameraView()
