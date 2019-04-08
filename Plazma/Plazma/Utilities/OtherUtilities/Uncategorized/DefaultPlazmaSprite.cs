@@ -32,6 +32,11 @@ namespace Plazma
                 CenterOrigin();
         }
 
+        public DefaultPlazmaSprite(int width, int height, Color color): this(width,height,false)
+        {
+            this.SetColor(color);
+        }
+
         public DefaultPlazmaSprite(int width = 16, int height = 16, int originX = 0, int originY = 0):base(null)
         {
             Width = width;

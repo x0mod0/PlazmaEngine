@@ -72,6 +72,11 @@ namespace Plazma
         /// Flat that tells whether we are in the debug mode in app.
         /// </summary>
         internal bool IsDebugOn = false;
+        /// <summary>
+        /// Flag that tells wherer we are in the ui debug mode in app.
+        /// </summary>
+        internal bool IsUIDebugOn = false;
+
         #endregion
 
         #region References
@@ -608,7 +613,6 @@ namespace Plazma
         #endregion
 
         #endregion
-
 
     }
 

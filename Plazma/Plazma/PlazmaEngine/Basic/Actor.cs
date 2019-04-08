@@ -87,7 +87,7 @@ namespace Plazma
 
                 while (move != 0)
                 {
-                    if (!CheckCollision.CollideCheck(GAccess.SolidTag, Position + new Vector2(0, sign)))
+                    if (!CheckCollision.CollideCheck(GAccess.SolidTag, Position + new Vector2(0, sign)) )
                     {
                         // No solid in our way
                         Position.Y += sign;

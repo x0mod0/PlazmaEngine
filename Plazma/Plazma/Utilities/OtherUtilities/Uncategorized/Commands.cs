@@ -873,6 +873,12 @@ namespace Plazma.Utilities.Other
             Base.Instance.IsDebugOn = !Base.Instance.IsDebugOn;
         }
 
+        [Command("debug-ui", "Sets the ui debug state on/off.", "", false)]
+        private static void ToggleUIDebug()
+        {
+            Base.Instance.IsUIDebugOn = !Base.Instance.IsUIDebugOn;
+        }
+        
         #endregion
 
         #region Helper Commands
@@ -881,6 +887,7 @@ namespace Plazma.Utilities.Other
                                         "clear - Clears the console display\n" +
                                         "exit - Exits the game\n" +
                                         "debug - Toggles the debug state\n" +
+                                        "debug-ui - Toggles the ui debug state\n" +
                                         "count - Counts the number of Entities in the scene\n"+
                                         "tracker - Logs all tracked objects in the scene\n";
         [Command("console","Try entering one of the following commands when dealing with the console:\n",consDesc)]

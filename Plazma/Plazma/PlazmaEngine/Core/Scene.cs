@@ -157,6 +157,13 @@ namespace Plazma
             IntervalCheck = null;
         }
 
+        /// <summary>
+        /// Called when the current scene is reset. Note that this function is called first and then all the instance functions.
+        /// </summary>
+        public virtual void OnReset()
+        {
+        }
+
         #endregion
 
         #region Updatable
@@ -442,6 +449,23 @@ namespace Plazma
         }
 
         #endregion
+
+        #endregion
+
+        #region Other
+
+        /// <summary>
+        /// Resets the current scene
+        /// </summary>
+        public void ResetScene()
+        {
+            // Call first the scene reset function
+            OnReset();
+
+            // Then call the reset function for each entity in the scene
+            foreach (var ent in Entities)
+                ent.OnSceneReset();
+        }
 
         #endregion
 

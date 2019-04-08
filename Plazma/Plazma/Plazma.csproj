@@ -80,6 +80,7 @@
     <Compile Include="PlazmaEngine\Basic\Solid.cs" />
     <Compile Include="Renderers\AllRenderer.cs" />
     <Compile Include="Renderers\Renderer.cs" />
+    <Compile Include="Renderers\UIRenderer.cs" />
     <Compile Include="Utilities\BitTag.cs" />
     <Compile Include="Utilities\Camera\Camera.cs" />
     <Compile Include="Utilities\Camera\CameraModifier.cs" />

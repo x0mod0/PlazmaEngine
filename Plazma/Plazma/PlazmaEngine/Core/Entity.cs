@@ -439,6 +439,14 @@ namespace Plazma
                     c.SceneEnd(Scene);
         }
 
+        /// <summary>
+        /// Called when the containing scene calls it's reset function
+        /// </summary>
+        public virtual void OnSceneReset()
+        {
+            Position = StartPosition;
+        }
+
         #endregion
 
         #region Basic Behaviours
@@ -578,7 +586,7 @@ namespace Plazma
         /// </summary>
         public virtual void DebugRender(Camera camera)
         {
-            if (Collider != null && Base.Instance.IsDebugOn)
+            if (Collider != null)
                 Collider.Render(camera, Collidable ? Color.Red : Color.DarkRed);
 
             Components.DebugRender(camera);
