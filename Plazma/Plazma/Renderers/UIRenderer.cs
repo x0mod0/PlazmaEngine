@@ -27,12 +27,13 @@ namespace Plazma
 
         #region Constructors
 
-        public UIRenderer()
+        public UIRenderer(int layerDepth = 10000)
         {
             BlendState = BlendState.AlphaBlend;
             SamplerState = SamplerState.LinearClamp;
             Camera = new Camera();
             entities = new List<Entity>();
+            depthLayer = layerDepth;
         }
 
         #endregion
@@ -118,7 +119,10 @@ namespace Plazma
         {
             if (!entities.Contains(ent))
             {
-                ent.actualDepth += 10000;
+                var prevScene = ent.Scene;
+                ent.SetScene(Base.Scene);
+                ent.Depth += depthLayer;
+                ent.SetScene(prevScene);
                 entities.Add(ent);
             }
         }

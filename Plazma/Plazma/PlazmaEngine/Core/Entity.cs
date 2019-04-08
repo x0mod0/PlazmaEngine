@@ -106,6 +106,10 @@ namespace Plazma
             return Scene as T;
         }
 
+        /// <summary>
+        /// The depth of the entity. Negative numbers mean the Entity is closer to the screen, and positive 
+        /// mean farther from the screen (easier obstructed by other instances with smaller depth).
+        /// </summary>
         public int Depth
         {
             get { return depth; }
@@ -413,12 +417,22 @@ namespace Plazma
 
         #endregion
 
+        #region Internal functions
+
+        // Used to fix depth rendering in UIRenderer
+        internal void SetScene(Scene scene)
+        {
+            this.Scene = scene;
+        }
+
+        #endregion
+
         #endregion
 
         #endregion
 
         #region Virtual
-        
+
         #region On Scene Behaviours
 
         /// <summary>
