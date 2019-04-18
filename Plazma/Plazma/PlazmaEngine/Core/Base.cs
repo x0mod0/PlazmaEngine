@@ -10,6 +10,7 @@ using Plazma.Utilities.Other;
 using Plazma.Utilities.Universal;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime;
@@ -140,6 +141,7 @@ namespace Plazma
             get { return Instance.curScene; }
             set { Instance.nextScene = value; }
         }
+        private static Stack<Scene> sceneStack;
 
         #endregion
 
@@ -227,7 +229,7 @@ namespace Plazma
             GlobalControllerManager.AddController(timerManager);
             GlobalControllerManager.AddController(coroutineManager);
 
-
+            sceneStack = new Stack<Scene>();
             Content.RootDirectory = @"Content";
 
             IsMouseVisible = false;
@@ -576,10 +578,39 @@ namespace Plazma
 
         #region Base utility functions
 
+        #region Scene functions
+
         public void SetScene(Scene scene)
         {
             Scene = scene;
         }
+
+        public void PushScene(Scene scene)
+        {
+            sceneStack.Push(scene);
+        }
+
+        public Scene PopScene()
+        {
+            return sceneStack.Pop();
+        }
+
+        public Scene PeekScene()
+        {
+            return sceneStack.Peek();
+        }
+
+        public bool ContainsScene(Scene scene)
+        {
+            return sceneStack.Contains(scene);
+        }
+
+        public int SceneCount()
+        {
+            return sceneStack.Count;
+        }
+
+        #endregion
 
         #region Scheduling and coroutines
 
@@ -609,6 +640,22 @@ namespace Plazma
         }
 
         #endregion
+
+        /// <summary>
+        /// Checks whether we are in debug mode or not
+        /// </summary>
+        public bool GetDebugState()
+        {
+            return IsDebugOn;
+        }
+
+        /// <summary>
+        /// Checks whether we are in UI debug mode or not
+        /// </summary>
+        public bool GetDebugUIState()
+        {
+            return IsUIDebugOn;
+        }
 
         #endregion
 

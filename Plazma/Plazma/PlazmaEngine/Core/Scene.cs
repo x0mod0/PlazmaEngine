@@ -467,6 +467,14 @@ namespace Plazma
                 ent.OnSceneReset();
         }
 
+        public T GetAs<T>() where T: Scene
+        {
+            if (this is T)
+                return this as T;
+            else
+                return null;
+        }
+
         #endregion
 
         #endregion

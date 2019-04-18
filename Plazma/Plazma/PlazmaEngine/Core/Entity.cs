@@ -634,6 +634,30 @@ namespace Plazma
 
         #endregion
 
+        #region Other behaviours
+
+        /// <summary>
+        /// Sets the current entity active status to true
+        /// </summary>
+        public virtual void Enable()
+        {
+            Active = true;
+        }
+
+        /// <summary>
+        /// Sets the current entity active status to false
+        /// </summary>
+        public virtual void Disable()
+        {
+            var attrs = GetType().GetCustomAttributes(typeof(UndisablableEntity), false);
+            if (attrs.Length > 0)
+                return;
+
+            Active = false;
+        }
+
+        #endregion
+
         #endregion
 
         #region Functions
@@ -846,7 +870,7 @@ namespace Plazma
             Collider.EnableTriggers(true);
             return true;
         }
-
+        
         #endregion
 
 

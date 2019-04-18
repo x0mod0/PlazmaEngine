@@ -439,22 +439,31 @@ namespace Plazma
 
         public void LateUpdate()
         {
+            if (!Entity.Active)
+                return;
 
             // If we hit the wall above or below, stop the vertical movement
             if (CollisionInfo.Above || CollisionInfo.Below)
                 CurrentVelocity.Y = 0;
 
+            int gravityDir = (int)Config.GravityDirection;
+
             // If we are on the ground, and can do a jump, change the vertical velocity
             if (performJump && ((CollisionInfo.Below && needsGround) || !needsGround))
-                CurrentVelocity.Y = -1 * ((int)Config.GravityDirection) * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
+                CurrentVelocity.Y = -1 * gravityDir * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
 
             var specVelocity = GetMovementModifierVelocity();
 
             // Recalculate the new values
+            float finalGravity = customGravity != null ? (float)customGravity : gravity;
+            float verticalAffector = Config.VerticalSpeedAmplifier;
+            if (CurrentVelocity.Y != 0 && Math.Sign(CurrentVelocity.Y) != gravityDir)
+                verticalAffector = Config.VerticalSpeedAgainstAmplifier;
+
             float targetVelocityX = userInput.X * Config.MoveSpeed;
             CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime);
-            CurrentVelocity.Y += ((int)Config.GravityDirection) * (customGravity!=null? (float)customGravity:gravity) * Base.DeltaTime;
-            
+            CurrentVelocity.Y += gravityDir * finalGravity * Base.DeltaTime * verticalAffector;
+
             // Add special velocity (induced by movement modifiers)
             CurrentVelocity.X += specVelocity.X;
             CurrentVelocity.Y += specVelocity.Y;
@@ -517,6 +526,15 @@ namespace Plazma
         /// How much is the object accelerating when on ground
         /// </summary>
         public float GroundAccelerationTime { get; protected set; } = 0.125f;
+
+        /// <summary>
+        /// How much of the actual gravity is converted into velocity when falling in gravity direction
+        /// </summary>
+        public float VerticalSpeedAmplifier { get; protected set; } = 1f;
+        /// <summary>
+        /// How much of the actual gravity is converted into velocity when falling against gravity direction
+        /// </summary>
+        public float VerticalSpeedAgainstAmplifier { get; protected set; } = 1f;
 
         /// <summary>
         /// The maximum vertical speed of the object
@@ -583,6 +601,24 @@ namespace Plazma
             MaxFallSpeed = speed;
         }
 
+        public void SetVerticalSpeedAmplification(int amount)
+        {
+            VerticalSpeedAmplifier = amount;
+        }
+        public void SetVerticalSpeedAmplification(float amount)
+        {
+            VerticalSpeedAmplifier = amount;
+        }
+
+        public void SetVerticalSpeedAgainstAmplification(int amount)
+        {
+            VerticalSpeedAgainstAmplifier = amount;
+        }
+        public void SetVerticalSpeedAgainstAmplification(float amount)
+        {
+            VerticalSpeedAgainstAmplifier = amount;
+        }
+        
         #endregion
 
     }

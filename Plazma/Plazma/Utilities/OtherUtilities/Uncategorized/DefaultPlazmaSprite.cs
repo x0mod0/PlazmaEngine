@@ -12,9 +12,9 @@ namespace Plazma
 
         #region Fields
 
-        Color Color;
-        int Width;
-        int Height;
+        new Color Color;
+        new int Width;
+        new int Height;
         int originX;
         int originY;
 
@@ -82,7 +82,7 @@ namespace Plazma
             SetOrigin(new Vector2(xorigin, yorigin));
         }
 
-        public void CenterOrigin()
+        public new void CenterOrigin()
         {
             Origin = new Vector2(-Width, -Height) / 2;
         }

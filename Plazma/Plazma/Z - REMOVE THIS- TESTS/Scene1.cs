@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
-    public class Scene1 : Scene
+    internal class Scene1 : Scene
     {
 
         public override void Begin()

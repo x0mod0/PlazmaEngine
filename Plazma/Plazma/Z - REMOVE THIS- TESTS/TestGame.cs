@@ -6,7 +6,7 @@ using System;
 namespace Plazma
 {
 
-    public class TestGame : Base
+    internal class TestGame : Base
     {
         public TestGame()
         {

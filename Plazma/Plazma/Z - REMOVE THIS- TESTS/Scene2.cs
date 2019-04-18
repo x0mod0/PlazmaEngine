@@ -13,10 +13,9 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
-    public class Scene2: Level
+    internal class Scene2: Level
     {
         Player player;
-        int ang = 1;
 
         public override void Begin()
         {

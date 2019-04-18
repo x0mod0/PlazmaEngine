@@ -10,6 +10,7 @@ namespace Plazma
     /// <summary>
     /// Locks the camera view if the camera target is inside it's range.
     /// </summary>
+    [UndisablableEntity]
     public class CameraViewLocker : Entity
     {
         #region Fields

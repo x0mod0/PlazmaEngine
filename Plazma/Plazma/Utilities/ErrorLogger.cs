@@ -77,5 +77,14 @@ namespace Plazma
             Open();
         }
 
+        public static void WriteAndOpen(Exception ex)
+        {
+            Write("An error occured: "+ex.Message);
+            if (ex.InnerException != null)
+                Write("\nAdditional details: " + ex.InnerException.Message);
+            Write("\n\n");
+            Open();
+        }
+
     }
 }

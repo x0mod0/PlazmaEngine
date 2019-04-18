@@ -1430,6 +1430,15 @@ namespace Plazma.Utilities.MathUtils
 
         #region XML
 
+        public static XmlDocument LoadContentXMLFromAbsolutePath(string filename)
+        {
+            XmlDocument xml = new XmlDocument();
+            FileStream fs = File.OpenRead(filename);
+            xml.Load(fs);
+            fs.Close();
+            return xml;
+        }
+
         public static XmlDocument LoadContentXML(string filename)
         {
             XmlDocument xml = new XmlDocument();

@@ -11,6 +11,7 @@ namespace Plazma.Utilities
     /// <summary>
     /// Holds the information on the object that is being followed by the currently active camera.
     /// </summary>
+    [UndisablableEntity]
     [UntrackFromInheritance]
     public class CameraTarget: Entity
     {
@@ -44,6 +45,7 @@ namespace Plazma.Utilities
         private float approachTime = 1f; // The time we need to go to the target
         EaseHelper.EaseType easer = EaseHelper.EaseType.Linear; // The easing method applied while approaching
         internal Vector2 CameraShakeAmount = Vector2.Zero;
+        public Action OnGetToDestination;
 
         /// <summary>
         /// Should the view be locked inside the room dimensions. Enabled by default.
@@ -85,7 +87,8 @@ namespace Plazma.Utilities
                 if (spawnAtPlace)
                 {
                     Position = Destination;
-                    PlaceAtCenter();
+                    //PlaceAtCenter();
+                    CheckDestinationPosition();
                     Camera.Position = Position;
                     awakePositionSet = true;
                 }
@@ -252,10 +255,26 @@ namespace Plazma.Utilities
                 CheckDestinationPosition();
             
         }
-        
+
+        public override void DebugRender(Camera camera)
+        {
+            base.DebugRender(camera);
+
+            int rectSize = 8;
+            Draw.HollowRect(Camera.Position - new Vector2(rectSize / 2), rectSize, rectSize, Color.Yellow);
+            if (!AtDestination())
+                Draw.HollowRect(Destination - new Vector2(rectSize / 2), rectSize, rectSize, Color.DarkOrange);
+
+        }
+
         #endregion
 
         #region Functions
+
+        public bool AtDestination()
+        {
+            return Camera.Position == Destination;
+        }
 
         private void StartApproachTowardsDestination(float time=1f, EaseHelper.EaseType easeType = EaseHelper.EaseType.QuadInOut)
         {
@@ -294,12 +313,19 @@ namespace Plazma.Utilities
                 yield return null;
             }
             Position = endPos;
+
+            if (Camera.Position == Destination)
+            {
+                OnGetToDestination?.Invoke();
+                OnGetToDestination = null;
+            }
+
             CancelApproach = false;
             isApproachingDestination = false;
         }
 
         /// <summary>
-        /// Check that is performed to secure that we the view is inside the room.
+        /// Check that is performed to secure that the view is inside the room.
         /// </summary>
         private void CheckDestinationPosition()
         {
@@ -317,6 +343,7 @@ namespace Plazma.Utilities
         internal void InstantPosition()
         {
             Camera.Position = Destination;
+            Position = Destination;
             CancelApproach = true;
         }
 
@@ -333,7 +360,7 @@ namespace Plazma.Utilities
             Position = Destination;
 
             // Restore the destination
-            Destination = Position;
+            Destination = d1;
         }
 
         #endregion

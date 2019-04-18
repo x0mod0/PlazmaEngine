@@ -81,6 +81,7 @@
     <Compile Include="Renderers\AllRenderer.cs" />
     <Compile Include="Renderers\Renderer.cs" />
     <Compile Include="Renderers\UIRenderer.cs" />
+    <Compile Include="Utilities\Attributes.cs" />
     <Compile Include="Utilities\BitTag.cs" />
     <Compile Include="Utilities\Camera\Camera.cs" />
     <Compile Include="Utilities\Camera\CameraModifier.cs" />
@@ -116,6 +117,7 @@
     <Compile Include="Utilities\OtherUtilities\Uncategorized\VirtualMap.cs" />
     <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\Tracker.cs" />
     <Compile Include="Utilities\Universal\RandomChooser.cs" />
+    <Compile Include="Utilities\Universal\RectBounds.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Player.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Scene1.cs" />
     <Compile Include="Z - REMOVE THIS- TESTS\Scene2.cs" />

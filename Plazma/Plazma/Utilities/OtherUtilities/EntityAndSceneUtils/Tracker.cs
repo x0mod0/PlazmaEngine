@@ -67,6 +67,7 @@ namespace Plazma
             catch (Exception ex)
             {
                 // Plazma assembly could not be loaded
+                ErrorLogger.WriteAndOpen(ex);
             }
 
             #endregion
@@ -588,28 +589,5 @@ namespace Plazma
         #endregion
 
     }
-
-    /// Attributes
-
-    public class Tracked : Attribute
-    {
-        public bool Inherited;
-
-        public Tracked(bool inherited = false)
-        {
-            Inherited = inherited;
-        }
-    }
-
-    public class UntrackFromInheritance: Attribute
-    {
-        public bool UntrackChildren;
-
-        public UntrackFromInheritance(bool untrackChildren = false)
-        {
-            UntrackChildren = untrackChildren;
-        }
-
-    }
-
+    
 }

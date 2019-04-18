@@ -94,6 +94,22 @@ namespace Plazma
             return Entities.FindAll<Actor>();
         }
 
+        public void SetWorldSize(int width, int height)
+        {
+            SetWorldSize(new Vector2(width, height));
+        }
+
+        public void SetWorldSize(Vector2 size)
+        {
+            RoomWidth = (int)size.X;
+            RoomHeight = (int)size.Y;
+        }
+
+        public void SetTopLeftCorner(Vector2 point)
+        {
+            TopLeft = point;
+        }
+
         #endregion
 
         #region Camera functions
@@ -141,7 +157,7 @@ namespace Plazma
         #endregion
 
         #endregion
-        
+
     }
 
 }
@@ -150,10 +166,8 @@ namespace Plazma
 
 Test particle systems and make some texture prefabs to use (8 and/or 16 px)
 
-Add single renderers
 Add transition system (and learn to use it)
 Add DataStores (Nez.Persistence) - name it: DataVault
-Add GUI Layers and GUI renderer
 Add effects (and learn to use them)
     
 */

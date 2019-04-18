@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
-    public class Player : Actor
+    internal class Player : Actor
     {
 
         enum Animations { Starting = 1, Flashing };

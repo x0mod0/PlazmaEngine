@@ -4,6 +4,7 @@ using System.Collections.Generic;
 
 namespace Plazma
 {
+    [UndisablableEntity]
     [UntrackFromInheritance]
     public class Solid : Entity
     {

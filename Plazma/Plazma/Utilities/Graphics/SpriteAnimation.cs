@@ -81,7 +81,7 @@ namespace Plazma
 
         internal float delay = 0f;
         internal float totalDuration;
-        internal AnimationCompletionBehavior completionBehavior;
+        internal AnimationCompletionBehavior completionBehavior = AnimationCompletionBehavior.RemainOnFinalFrame;
         internal List<PTexture> frames = new List<PTexture>();
 
         // calculated values used by SpriteT
@@ -136,6 +136,11 @@ namespace Plazma
                 totalDuration = iterationDuration;
 
             _isDirty = false;
+        }
+
+        internal void SetCompletitionBehaviour( AnimationCompletionBehavior behavior)
+        {
+            completionBehavior = behavior;
         }
 
         #endregion
