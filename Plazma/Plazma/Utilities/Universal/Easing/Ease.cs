@@ -5,7 +5,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace Plazma.Utilities.Universal.Easing
+namespace Plazma.Utilities
 {
     /// <summary>
     /// Collection of Ease functions that are used with the Tween class.

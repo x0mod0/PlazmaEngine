@@ -94,6 +94,16 @@ namespace Plazma
             return Entities.FindAll<Actor>();
         }
 
+        public T GetFirstActorAs<T>() where T : Actor
+        {
+            foreach (Actor a in GetAllActors())
+            {
+                if (a is T)
+                    return (a as T);
+            }
+            return null;
+        }
+
         public void SetWorldSize(int width, int height)
         {
             SetWorldSize(new Vector2(width, height));
@@ -114,7 +124,7 @@ namespace Plazma
 
         #region Camera functions
 
-        public void AddNamedCamera(string name, Camera camera)
+        public Camera AddNamedCamera(string name, Camera camera)
         {
             if (Cameras.ContainsKey(name))
             {
@@ -125,9 +135,11 @@ namespace Plazma
             }
             else
                 Cameras.Add(name, camera);
+
+            return camera;
         }
 
-        public void AddNamedCamera(string name, Vector2 size, Vector2 position, float zoom = 1f, float angle = 0f, bool centerOrigin = false)
+        public Camera AddNamedCamera(string name, Vector2 size, Vector2 position, float zoom = 1f, float angle = 0f, bool centerOrigin = false)
         {
             Camera cam = new Camera((int)size.X, (int)size.Y);
             cam.Position = position;
@@ -136,6 +148,7 @@ namespace Plazma
             if (centerOrigin)
                 cam.CenterOrigin();
             AddNamedCamera(name, cam);
+            return cam;
         }
 
         public void SetCamera(string name)
@@ -152,6 +165,17 @@ namespace Plazma
         {
             if (camera != null)
                 Camera = camera;
+        }
+
+        public Camera GetCamera(string name)
+        {
+            if (Cameras.ContainsKey(name))
+            {
+                Cameras.TryGetValue(name, out Camera c);
+                if (c != null)
+                    return c;
+            }
+            return null;
         }
 
         #endregion

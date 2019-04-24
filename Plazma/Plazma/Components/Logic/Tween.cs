@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Plazma.Components;
-using Plazma.Utilities.Universal.Easing;
+using Plazma.Utilities;
 using System;
 using System.Collections;
 using System.Collections.Generic;

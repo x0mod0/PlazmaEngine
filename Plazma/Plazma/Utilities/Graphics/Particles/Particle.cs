@@ -1,7 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Plazma.Utilities.MathUtils;
-using Plazma.Utilities.Universal.Easing;
 using System;
 
 namespace Plazma.Utilities

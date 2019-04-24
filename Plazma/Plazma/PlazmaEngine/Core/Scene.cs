@@ -448,6 +448,16 @@ namespace Plazma
             return list;
         }
 
+        public T GetFirstEntityAs<T>() where T : Entity
+        {
+            foreach (Entity e in Entities)
+            {
+                if (e is T)
+                    return (e as T);
+            }
+            return null;
+        }
+
         #endregion
 
         #endregion

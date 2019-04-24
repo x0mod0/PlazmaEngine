@@ -3,7 +3,6 @@ using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Plazma.Colliders;
 using Plazma.Utilities.MathUtils;
-using Plazma.Utilities.Universal.Easing;
 using System;
 using System.Collections;
 using System.Collections.Generic;
