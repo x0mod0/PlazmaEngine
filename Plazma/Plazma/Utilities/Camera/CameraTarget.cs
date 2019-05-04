@@ -255,18 +255,7 @@ namespace Plazma.Utilities
                 CheckDestinationPosition();
             
         }
-
-        public override void DebugRender(Camera camera)
-        {
-            base.DebugRender(camera);
-
-            int rectSize = 8;
-            Draw.HollowRect(Camera.Position - new Vector2(rectSize / 2), rectSize, rectSize, Color.Yellow);
-            if (!AtDestination())
-                Draw.HollowRect(Destination - new Vector2(rectSize / 2), rectSize, rectSize, Color.DarkOrange);
-
-        }
-
+        
         #endregion
 
         #region Functions

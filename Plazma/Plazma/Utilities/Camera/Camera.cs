@@ -338,6 +338,17 @@ namespace Plazma
             return CameraBox.IsInsideRectangle(position);
         }
 
+        public bool InsideCameraView(Vector2 position, int edgeTolerance)
+        {
+            Rectangle rect = CameraBox;
+            rect.X -= edgeTolerance;
+            rect.Width += edgeTolerance;
+            rect.Y -= edgeTolerance;
+            rect.Height += edgeTolerance;
+
+            return rect.IsInsideRectangle(position);
+        }
+
         #endregion
 
         #endregion

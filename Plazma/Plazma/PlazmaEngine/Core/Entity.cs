@@ -642,6 +642,7 @@ namespace Plazma
         public virtual void Enable()
         {
             Active = true;
+            Collidable = true;
         }
 
         /// <summary>
@@ -654,6 +655,7 @@ namespace Plazma
                 return;
 
             Active = false;
+            Collidable = false;
         }
 
         #endregion
@@ -858,6 +860,19 @@ namespace Plazma
             {
                 Level lvl = Scene as Level;
                 isInside = lvl.Camera.InsideCameraView(Position);
+            }
+
+            return isInside;
+        }
+
+        public bool InsideCameraView(int tolerance)
+        {
+            bool isInside = false;
+
+            if (Scene != null && Scene is Level)
+            {
+                Level lvl = Scene as Level;
+                isInside = lvl.Camera.InsideCameraView(Position, tolerance);
             }
 
             return isInside;

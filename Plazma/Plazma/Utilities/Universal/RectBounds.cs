@@ -106,6 +106,22 @@ namespace Plazma
             return Expand(bnds);
         }
 
+        public Rectangle ToRectangle()
+        {
+            return new Rectangle(Left, Up, Width, Height);
+        }
+
+        public RectBounds Clone()
+        {
+            RectBounds tmp = new RectBounds();
+            tmp.SetBounds(this.ToRectangle());
+            return tmp;
+        }
+
+        #endregion
+
+        #region Checks
+
         /// <summary>
         /// Checks if a point is inside the bound
         /// </summary>
@@ -121,16 +137,72 @@ namespace Plazma
             return false;
         }
 
-        public Rectangle ToRectangle()
+        /// <summary>
+        /// Checks whether the point is above the bounds but not inside.
+        /// </summary>
+        public bool IsAboveBounds(Vector2 point)
         {
-            return new Rectangle(Left, Up, Width, Height);
+            if (y > point.Y)
+                return true;
+
+            return false;
         }
 
-        public RectBounds Clone()
+        /// <summary>
+        /// Checks whether the point is below the bounds but not inside.
+        /// </summary>
+        public bool IsBelowBounds(Vector2 point)
         {
-            RectBounds tmp = new RectBounds();
-            tmp.SetBounds(this.ToRectangle());
-            return tmp;
+            if (y2 < point.Y)
+                return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the point is left of the bounds but not inside.
+        /// </summary>
+        public bool IsLeftOfBounds(Vector2 point)
+        {
+            if (x > point.X)
+                return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the point is right of the bounds but not inside.
+        /// </summary>
+        public bool IsRightOfBounds(Vector2 point)
+        {
+            if (x2 < point.X)
+                return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Returns a 2D vector that tells whether the point is on/inside the bounds on an axis (the component has a value of 0).
+        /// If the component has a value of -1, it means the point is above or left, depending on the axis. If the value is 1,
+        /// depending on the axis, it means that the point is right or below the bounds.
+        /// </summary>
+        /// <param name="point">The point to be checked</param>
+        /// <returns>The check vector containing 0, -1 or 1 values.</returns>
+        public Vector2 GetCheckVector(Vector2 point)
+        {
+            Vector2 check = Vector2.Zero;
+
+            if (IsLeftOfBounds(point))
+                check.X = -1;
+            else if (IsRightOfBounds(point))
+                check.X = 1;
+
+            if (IsAboveBounds(point))
+                check.Y = -1;
+            else if (IsBelowBounds(point))
+                check.Y = 1;
+
+            return check;
         }
 
         #endregion

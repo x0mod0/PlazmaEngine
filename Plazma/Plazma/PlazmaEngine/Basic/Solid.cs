@@ -60,6 +60,7 @@ namespace Plazma
                         AllActorsRiding.Add(a);
 
                 // Make sure that Actors dont get stuck inside this
+                bool lastCollideState = Collidable;
                 Collidable = false;
 
                 if (moveX != 0)
@@ -106,7 +107,7 @@ namespace Plazma
                 }
 
                 // Re-enable collision for this solid
-                Collidable = true;
+                Collidable = lastCollideState;
             }
         }
 
