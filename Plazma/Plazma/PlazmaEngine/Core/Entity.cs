@@ -521,6 +521,14 @@ namespace Plazma
                 Scene.Entities.Remove(this);
         }
 
+        /// <summary>
+        /// Returns a list of strings for displaying additional specific data.
+        /// </summary>
+        public virtual List<string> GetAdditionalInfo()
+        {
+            return new List<string>();
+        }
+
         #endregion
 
         #region Updatable
@@ -641,8 +649,8 @@ namespace Plazma
         /// </summary>
         public virtual void Enable()
         {
-            Active = true;
             Collidable = true;
+            Active = true;
         }
 
         /// <summary>
@@ -654,8 +662,8 @@ namespace Plazma
             if (attrs.Length > 0)
                 return;
 
-            Active = false;
             Collidable = false;
+            Active = false;
         }
 
         #endregion

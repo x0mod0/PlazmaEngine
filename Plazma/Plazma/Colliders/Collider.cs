@@ -344,6 +344,14 @@ namespace Plazma.Colliders
             }
         }
 
+        public RectBounds ColliderToRectBounds
+        {
+            get
+            {
+                return new RectBounds(Bounds);
+            }
+        }
+
         #endregion
 
         #endregion

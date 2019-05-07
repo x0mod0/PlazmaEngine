@@ -19,6 +19,14 @@ namespace Plazma
             x = y = x2 = y2 = 0;
         }
 
+        public RectBounds(int x1, int y1, int x2, int y2) : this(new Rectangle(x1, y1, x2 - x1, y2 - y1))
+        {
+        }
+
+        public RectBounds(float x1, float y1, float x2, float y2) : this(new Rectangle((int)x1, (int)y1, (int)(x2 - x1), (int)(y2 - y1)))
+        {
+        }
+
         public RectBounds(Rectangle rect)
         {
             SetBounds(rect);
@@ -121,6 +129,34 @@ namespace Plazma
         #endregion
 
         #region Checks
+
+        /// <summary>
+        /// Checks if a rectangle bounds is inside another bounds
+        /// </summary>
+        /// <param name="bounds">The RectBounds to be checked</param>
+        /// <param name="includeBorders">Should the borders be included in the check</param>
+        /// <returns>Whether the bounds is inside the current bounds</returns>
+        public bool Contains(RectBounds bounds, bool includeBorders=true)
+        {
+            bool has = false;
+            Vector2 pos = Vector2.Zero;
+            for (int i = Left; i < Right && !has; i++)
+            {
+                if (includeBorders && (i == Left || i == Right))
+                    continue;
+                pos.X = i;
+                for (int j = Up; j < Down && !has; j++)
+                {
+                    if (includeBorders && (j==Up || j==Down))
+                        continue;
+                    pos.Y = j;
+                    if (Contains(pos, includeBorders))
+                        has = true;
+                }
+            }
+
+            return has;
+        }
 
         /// <summary>
         /// Checks if a point is inside the bound

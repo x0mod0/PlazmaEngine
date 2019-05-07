@@ -171,6 +171,28 @@ namespace Plazma.Utilities.MathUtils
             return num;
         }
 
+        public static string IsTrue(bool active, bool capitalLetterBig=false)
+        {
+            string res = "";
+
+            if (active)
+            {
+                if (capitalLetterBig)
+                    res = "True";
+                else
+                    res = "true";
+            }
+            else
+            {
+                if (capitalLetterBig)
+                    res = "False";
+                else
+                    res = "false";
+            }
+
+            return res;
+        }
+
         public static int Count<T>(T target, T a, T b, T c, T d, T e, T f)
         {
             int num = 0;

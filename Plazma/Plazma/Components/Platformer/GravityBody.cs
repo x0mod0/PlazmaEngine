@@ -63,6 +63,7 @@ namespace Plazma
 
         #endregion
 
+        public bool UpdateSelf { get; set; } = true;
         private Vector2 CurrentVelocity = Vector2.Zero;
         public Vector2 PreviousPosition = Vector2.Zero;
         public GravityBodyConfig Config { get; protected set; }
@@ -319,6 +320,11 @@ namespace Plazma
 
         #region Other
 
+        public void ResetVelocity()
+        {
+            CurrentVelocity = Vector2.Zero;
+        }
+
         private void PerformMovement(Vector2 movement)
         {
             CollisionInfo.Reset();
@@ -439,7 +445,7 @@ namespace Plazma
 
         public void LateUpdate()
         {
-            if (!Entity.Active)
+            if (!Entity.Active || !UpdateSelf)
                 return;
 
             // If we hit the wall above or below, stop the vertical movement
