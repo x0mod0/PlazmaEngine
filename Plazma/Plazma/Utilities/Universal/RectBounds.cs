@@ -140,14 +140,14 @@ namespace Plazma
         {
             bool has = false;
             Vector2 pos = Vector2.Zero;
-            for (int i = Left; i < Right && !has; i++)
+            for (int i = bounds.Left; i <= bounds.Right && !has; i++)
             {
-                if (includeBorders && (i == Left || i == Right))
+                if (includeBorders && (i == bounds.Left || i == bounds.Right))
                     continue;
                 pos.X = i;
-                for (int j = Up; j < Down && !has; j++)
+                for (int j = bounds.Up; j <= bounds.Down && !has; j++)
                 {
-                    if (includeBorders && (j==Up || j==Down))
+                    if (includeBorders && (j== bounds.Up || j== bounds.Down))
                         continue;
                     pos.Y = j;
                     if (Contains(pos, includeBorders))

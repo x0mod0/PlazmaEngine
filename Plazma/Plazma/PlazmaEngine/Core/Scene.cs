@@ -460,6 +460,37 @@ namespace Plazma
 
         #endregion
 
+        #region Get Entities inside Bounds
+        
+        public List<T> GetEntitiesInsideBounds<T>(RectBounds bounds, bool includeBounds = true) where T: Entity
+        {
+            List<T> ents = new List<T>();
+
+            var allTs = GetEntitiesOfType<T>().Where(ob=>ob.Active).ToList();
+
+            foreach (T oneT in allTs)
+                if (bounds.Contains(oneT.Collider.ColliderToRectBounds, includeBounds))
+                    ents.Add(oneT);
+                
+            return ents;
+        }
+
+        public List<T> GetEntitiesInsideBounds<T>(int x1,int y1, int x2, int y2, bool includeBounds = true) where T: Entity
+        {
+            return GetEntitiesInsideBounds<T>(new RectBounds(x1, y1, x2, y2), includeBounds);
+        }
+        
+        public List<Entity> GetEntitiesInsideBounds(RectBounds bounds, bool includeBounds=true)
+        {
+            return GetEntitiesInsideBounds<Entity>(bounds, includeBounds);
+        }
+
+        public List<Entity> GetEntitiesInsideBounds(int x1, int y1, int x2, int y2, bool includeBounds = true)
+        {
+            return GetEntitiesInsideBounds<Entity>(new RectBounds(x1, y1, x2, y2), includeBounds);
+        }
+        #endregion
+
         #endregion
 
         #region Other
