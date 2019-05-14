@@ -60,6 +60,8 @@ namespace Plazma
         bool needsGround = true;
         float customJumpVelocity = 0f;
         float? customGravity = null;
+        bool onGround = false;
+        bool sideTouchingWall = false;
 
         #endregion
 
@@ -216,9 +218,13 @@ namespace Plazma
                     {
                         Entity.Position.X += sign;
                         move -= sign;
+                        sideTouchingWall = false;
                     }
                     else
+                    {
+                        sideTouchingWall = true;
                         break;
+                    }
                 }
             }
         }
@@ -309,9 +315,13 @@ namespace Plazma
                     {
                         Entity.Position.Y += sign;
                         move -= sign;
+                        onGround = false;
                     }
                     else
+                    {
+                        onGround = true;
                         break;
+                    }
                 }
             }
         }
@@ -425,6 +435,20 @@ namespace Plazma
                 Config.SetGravitySide(gravityDirection == 1 ? GravityBodyConfig.GravitySide.Down : GravityBodyConfig.GravitySide.Up);
             else
                 Config.SwitchGravitySide();
+        }
+
+        #endregion
+
+        #region Other
+
+        public bool IsOnGround()
+        {
+            return onGround;
+        }
+
+        public bool IsSideTouchingWall()
+        {
+            return sideTouchingWall;
         }
 
         #endregion
