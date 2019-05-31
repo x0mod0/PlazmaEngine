@@ -62,7 +62,8 @@ namespace Plazma
         float? customGravity = null;
         bool onGround = false;
         bool sideTouchingWall = false;
-
+        Vector2? customSpecialVelocity = null;
+        
         #endregion
 
         public bool UpdateSelf { get; set; } = true;
@@ -372,6 +373,7 @@ namespace Plazma
             customJumpVelocity = 0;
             customGravity = null;
             needsGround = true;
+            customSpecialVelocity = null;
         }
     
         #endregion
@@ -384,6 +386,26 @@ namespace Plazma
         {
             gravity = (2 * Config.JumpHeight) / Mathf.Pow(Config.TimeToReachApex, 2);
             jumpVelocity = Math.Abs(gravity) * Config.TimeToReachApex;
+        }
+
+        /// <summary>
+        /// Returns the velocity of the gravity body.
+        /// </summary>
+        public Vector2 GetCurrentVelocity()
+        {
+            return CurrentVelocity;
+        }
+        /// <summary>
+        /// Sets the current velocity to the specified value.
+        /// </summary>
+        public void ForceSetVelocity(Vector2 veloc)
+        {
+            CurrentVelocity = veloc;
+        }
+
+        public void ForceSetSpecialVelocity(Vector2 velocity)
+        {
+            customSpecialVelocity = velocity;
         }
 
         /// <summary>
@@ -489,14 +511,23 @@ namespace Plazma
             float verticalAffector = Config.VerticalSpeedAmplifier;
             if (CurrentVelocity.Y != 0 && Math.Sign(CurrentVelocity.Y) != gravityDir)
                 verticalAffector = Config.VerticalSpeedAgainstAmplifier;
-
+            float smoothFactor = (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime;
+            
+            // Calculate the X and Y
             float targetVelocityX = userInput.X * Config.MoveSpeed;
-            CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, (CollisionInfo.Below) ? Config.AirAccelerationTime : Config.GroundAccelerationTime);
+            CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, smoothFactor);
             CurrentVelocity.Y += gravityDir * finalGravity * Base.DeltaTime * verticalAffector;
 
             // Add special velocity (induced by movement modifiers)
             CurrentVelocity.X += specVelocity.X;
             CurrentVelocity.Y += specVelocity.Y;
+
+            // Prepare special velocity (induced by other factors)
+            if (customSpecialVelocity != null )
+            {
+                CurrentVelocity.X += ((Vector2)customSpecialVelocity).X;
+                CurrentVelocity.Y += ((Vector2)customSpecialVelocity).Y;
+            }
 
             CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
 
