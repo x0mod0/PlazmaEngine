@@ -67,6 +67,9 @@ namespace Plazma
         #endregion
 
         public bool UpdateSelf { get; set; } = true;
+        public bool UpdateVerticalSpeed { get; set; } = true;
+        public bool UpdateHorizontalSpeed { get; set; } = true;
+
         private Vector2 CurrentVelocity = Vector2.Zero;
         public Vector2 PreviousPosition = Vector2.Zero;
         public GravityBodyConfig Config { get; protected set; }
@@ -345,8 +348,10 @@ namespace Plazma
             vy = movement.Y;
 
             PreviousPosition = Entity.Position;
-            MoveX(vx);
-            MoveY(vy);
+            if (UpdateHorizontalSpeed)
+                MoveX(vx);
+            if (UpdateVerticalSpeed)
+                MoveY(vy);
 
             ResetPassedInputs();
         }
@@ -495,15 +500,19 @@ namespace Plazma
                 return;
 
             // If we hit the wall above or below, stop the vertical movement
-            if (CollisionInfo.Above || CollisionInfo.Below)
-                CurrentVelocity.Y = 0;
-
+            if (UpdateVerticalSpeed)
+            {
+                if (CollisionInfo.Above || CollisionInfo.Below)
+                    CurrentVelocity.Y = 0;
+            }
             int gravityDir = (int)Config.GravityDirection;
 
             // If we are on the ground, and can do a jump, change the vertical velocity
-            if (performJump && ((CollisionInfo.Below && needsGround) || !needsGround))
-                CurrentVelocity.Y = -1 * gravityDir * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
-
+            if (UpdateVerticalSpeed)
+            {
+                if (performJump && ((CollisionInfo.Below && needsGround) || !needsGround))
+                    CurrentVelocity.Y = -1 * gravityDir * (customJumpVelocity == 0 ? jumpVelocity : customJumpVelocity);
+            }
             var specVelocity = GetMovementModifierVelocity();
 
             // Recalculate the new values
@@ -515,29 +524,36 @@ namespace Plazma
             
             // Calculate the X and Y
             float targetVelocityX = userInput.X * Config.MoveSpeed;
-            CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, smoothFactor);
-            CurrentVelocity.Y += gravityDir * finalGravity * Base.DeltaTime * verticalAffector;
-
+            if (UpdateHorizontalSpeed)
+                CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, smoothFactor);
+            if (UpdateVerticalSpeed)
+                CurrentVelocity.Y += gravityDir * finalGravity * Base.DeltaTime * verticalAffector;
             // Add special velocity (induced by movement modifiers)
-            CurrentVelocity.X += specVelocity.X;
-            CurrentVelocity.Y += specVelocity.Y;
+            if (UpdateHorizontalSpeed)
+                CurrentVelocity.X += specVelocity.X;
+            if (UpdateVerticalSpeed)
+                CurrentVelocity.Y += specVelocity.Y;
 
             // Prepare special velocity (induced by other factors)
             if (customSpecialVelocity != null )
             {
-                CurrentVelocity.X += ((Vector2)customSpecialVelocity).X;
-                CurrentVelocity.Y += ((Vector2)customSpecialVelocity).Y;
+                if (UpdateHorizontalSpeed)
+                    CurrentVelocity.X += ((Vector2)customSpecialVelocity).X;
+                if (UpdateVerticalSpeed)
+                    CurrentVelocity.Y += ((Vector2)customSpecialVelocity).Y;
             }
 
-            CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
-
+            if (UpdateVerticalSpeed)
+                CurrentVelocity.Y = Math.Sign(CurrentVelocity.Y) * Math.Min(Math.Abs(CurrentVelocity.Y), Math.Abs(Config.MaxFallSpeed));
+            
             // Finally, perform the movement of the object
             PerformMovement(CurrentVelocity * Base.DeltaTime);
         }
 
         public void LateAfterUpdate()
         {
-            timeInThisGravity += Base.DeltaTime;
+            if (UpdateSelf)
+                timeInThisGravity += Base.DeltaTime;
         }
 
         #endregion
