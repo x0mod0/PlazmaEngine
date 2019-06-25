@@ -82,6 +82,7 @@
     <Compile Include="Renderers\AllRenderer.cs" />
     <Compile Include="Renderers\Renderer.cs" />
     <Compile Include="Renderers\UIRenderer.cs" />
+    <Compile Include="UI\UIButton.cs" />
     <Compile Include="UI\UIElement.cs" />
     <Compile Include="UI\UILabel.cs" />
     <Compile Include="UI\UILabelList.cs" />
@@ -148,6 +149,7 @@
     <Compile Include="Utilities\Universal\Emitter.cs" />
     <Compile Include="Utilities\Universal\FastList.cs" />
     <Compile Include="Utilities\Universal\Pool.cs" />
+    <Compile Include="Utilities\Universal\TriState.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="MonoGame.Framework">

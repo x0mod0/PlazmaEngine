@@ -527,7 +527,10 @@ namespace Plazma
             if (UpdateHorizontalSpeed)
                 CurrentVelocity.X = Lerps.lerpDamp(CurrentVelocity.X, targetVelocityX, smoothFactor);
             if (UpdateVerticalSpeed)
+            {
                 CurrentVelocity.Y += gravityDir * finalGravity * Base.DeltaTime * verticalAffector;
+               //CurrentVelocity.Y = Calc.Approach(CurrentVelocity.Y, gravityDir*Config.MaxFallSpeed, finalGravity * Base.DeltaTime * verticalAffector) ;
+            }
             // Add special velocity (induced by movement modifiers)
             if (UpdateHorizontalSpeed)
                 CurrentVelocity.X += specVelocity.X;

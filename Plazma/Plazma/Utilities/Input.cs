@@ -6,6 +6,7 @@ using System.Runtime.CompilerServices;
 using Plazma.Utilities.MathUtils;
 using Plazma.Utilities.InputUtils;
 using Plazma.Utilities.InputUtils.Virtual;
+using System;
 #if !FNA
 using Microsoft.Xna.Framework.Input.Touch;
 #endif
@@ -36,8 +37,7 @@ namespace Plazma
         static int _maxSupportedGamePads;
 
         public static TouchInput touch;
-
-
+        
         public static int maxSupportedGamePads
         {
             get { return _maxSupportedGamePads; }
@@ -49,8 +49,7 @@ namespace Plazma
                     gamePads[i] = new GamePadData((PlayerIndex)i);
             }
         }
-
-
+        
         static Input()
         {
             emitter = new Emitter<InputEventType, InputEvent>();
@@ -64,8 +63,7 @@ namespace Plazma
 
             maxSupportedGamePads = 1;
         }
-
-
+        
         public static void update()
         {
             touch.update();
@@ -82,24 +80,7 @@ namespace Plazma
             for (var i = 0; i < _virtualInputs.length; i++)
                 _virtualInputs.buffer[i].update();
         }
-
-        /// <summary>
-        /// this takes into account the SceneResolutionPolicy and returns the value scaled to the RenderTargets coordinates
-        /// </summary>
-        /// <value>The scaled position.</value>
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector2 scaledPosition(Vector2 position)
-        {
-            var scaledPos = new Vector2(position.X - _resolutionOffset.X, position.Y - _resolutionOffset.Y);
-            return scaledPos * _resolutionScale;
-        }
-
-        [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static Vector2 scaledPosition(Point position)
-        {
-            return scaledPosition(new Vector2(position.X, position.Y));
-        }
-
+        
         #region Keyboard
 
         public static KeyboardState previousKeyboardState { get { return _previousKbState; } }
@@ -576,58 +557,85 @@ namespace Plazma
         }
 
         /// <summary>
-        /// gets the raw ScrollWheelValue
+        /// Gets the raw ScrollWheelValue
         /// </summary>
         /// <value>The mouse wheel.</value>
-        public static int mouseWheel
+        public static int MouseWheel
         {
             get { return _currentMouseState.ScrollWheelValue; }
         }
 
         /// <summary>
-        /// gets the delta ScrollWheelValue
+        /// Gets the delta (difference from previous) ScrollWheelValue
         /// </summary>
         /// <value>The mouse wheel delta.</value>
-        public static int mouseWheelDelta
+        public static int MouseWheelDelta
         {
             get { return _currentMouseState.ScrollWheelValue - _previousMouseState.ScrollWheelValue; }
         }
 
         /// <summary>
-        /// unscaled mouse position. This is the actual screen space value
+        /// Unscaled mouse position. This is the actual screen space value
         /// </summary>
         /// <value>The raw mouse position.</value>
-        public static Point rawMousePosition
+        public static Point RawMousePosition
         {
             get { return new Point(_currentMouseState.X, _currentMouseState.Y); }
         }
 
         /// <summary>
-        /// alias for scaledMousePosition
+        /// Gets the delta (difference from previous) of the mouse position
         /// </summary>
-        /// <value>The mouse position.</value>
-        public static Vector2 mousePosition { get { return scaledMousePosition; } }
-
-        /// <summary>
-        /// this takes into account the SceneResolutionPolicy and returns the value scaled to the RenderTargets coordinates
-        /// </summary>
-        /// <value>The scaled mouse position.</value>
-        public static Vector2 scaledMousePosition { get { return scaledPosition(new Vector2(_currentMouseState.X, _currentMouseState.Y)); } }
-
-        public static Point mousePositionDelta
+        public static Point MousePositionDelta
         {
             get { return new Point(_currentMouseState.X, _currentMouseState.Y) - new Point(_previousMouseState.X, _previousMouseState.Y); }
         }
 
-        public static Vector2 scaledMousePositionDelta
+        public static Point ScaledMousePosition
         {
             get
             {
-                var pastPos = new Vector2(_previousMouseState.X - _resolutionOffset.X, _previousMouseState.Y - _resolutionOffset.Y);
-                pastPos *= _resolutionScale;
-                return scaledMousePosition - pastPos;
+
+                var ms = Mouse.GetState();
+                var mp = ms.Position.ToVector2();
+                var pt = (Vector2.Transform(mp, Matrix.Invert(Base.ScreenMatrix))).ToPoint();
+
+                return pt;
             }
         }
+        
+        /// <summary>
+        /// Tells whether any of the mouse buttons is pressed this frame.
+        /// </summary>
+        public static bool MouseButtonPressed()
+        {
+            return leftMouseButtonPressed || rightMouseButtonPressed || middleMouseButtonPressed;
+        }
+
+        /// <summary>
+        /// Tells whether any of the mouse buttons is being held.
+        /// </summary>
+        public static bool MouseButtonDown()
+        {
+            return leftMouseButtonDown || rightMouseButtonDown || middleMouseButtonDown;
+        }
+
+        /// <summary>
+        /// Tells whether any of the mouse buttons is pressed or held down.
+        /// </summary>
+        public static bool AnyMouseKeyPressed()
+        {
+            return MouseButtonPressed() || MouseButtonDown();
+        }
+
+        /// <summary>
+        /// Tells whether any of the mouse buttons is released.
+        /// </summary>
+        public static bool MouseButtonReleased()
+        {
+            return leftMouseButtonReleased || rightMouseButtonReleased || middleMouseButtonReleased;
+        }
+
 
         #endregion
 

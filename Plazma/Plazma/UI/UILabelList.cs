@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 
 namespace Plazma.UI
@@ -9,12 +10,15 @@ namespace Plazma.UI
 
         #region Fields
 
-        UIRenderer rend;
         Color _color = Color.White;
         Vector2 _scale = Vector2.One;
         Plazma.Text.HorizontalAlign _halign = Text.HorizontalAlign.Center;
         Plazma.Text.VerticalAlign _valign = Text.VerticalAlign.Center;
         List<UILabel> labels;
+        List<UILabel> toAdd;
+
+        public new int Width { get; private set; } = 0;
+        public new int Height { get; private set; } = 0;
 
         public int VerticalSpacing { get; set; } = 5;
         public int HorizontalSpacing { get; set; } = 5;
@@ -23,13 +27,13 @@ namespace Plazma.UI
 
         #region Constructors
 
-        public UILabelList(UIRenderer renderer, int x, int y) : this(renderer, new Vector2(x, y))
+        public UILabelList(int x, int y) : this(new Vector2(x, y))
         {
         }
-        public UILabelList(UIRenderer renderer, Vector2 position) : base(position)
+        public UILabelList(Vector2 position) : base(position)
         {
             labels = new List<UILabel>();
-            rend = renderer;
+            toAdd = new List<UILabel>();
         }
 
         public override void Added(Scene scene)
@@ -53,6 +57,11 @@ namespace Plazma.UI
             Add(lbl);
         }
 
+        public void Add(string label, int x, int y)
+        {
+            Add(label, new Vector2(x, y));
+        }
+
         public void Add(UILabel lbl)
         {
             lbl.Scale = _scale;
@@ -60,9 +69,14 @@ namespace Plazma.UI
             lbl.VAlign = _valign;
             lbl.Color = _color;
             labels.Add(lbl);
-            rend.Add(lbl);
-            if (Scene != null)
-                Scene.Add(lbl);
+            if (renderer != null)
+            {
+                renderer.Add(lbl);
+                RecalculateSize();
+            }
+            else
+                toAdd.Add(lbl);
+            
         }
 
         public void Update(int index, string label)
@@ -70,25 +84,28 @@ namespace Plazma.UI
             if (this[index] == null)
                 return;
             this[index].Text = label;
+            RecalculateSize();
         }
 
         public void Remove(int index)
         {
             if (this[index] == null || Scene == null)
                 return;
-            rend.Remove(this[index]);
+            renderer.Remove(this[index]);
             Scene.Remove(this[index]);
             labels.RemoveAt(index);
+            RecalculateSize();
         }
 
         public void ClearAll()
         {
             foreach (UILabel lbl in labels)
             {
-                rend.Remove(lbl);
+                renderer.Remove(lbl);
                 Scene.Remove(lbl);
             }
             labels.Clear();
+            RecalculateSize();
         }
 
         public UILabel this[int position]
@@ -110,7 +127,7 @@ namespace Plazma.UI
             Vector2 pos = Vector2.Zero;
             if (labels.Count < 1)
             {
-                pos = Position;
+                pos = Position + new Vector2(HorizontalSpacing, VerticalSpacing);
                 pos.Y -= VerticalSpacing;
             }
             else
@@ -119,6 +136,7 @@ namespace Plazma.UI
             UILabel lbl = new UILabel(pos, label);
             lbl.Position.Y += VerticalSpacing;
             Add(lbl);
+            
         }
 
         public void StackVertically(UILabel lbl)
@@ -140,11 +158,11 @@ namespace Plazma.UI
             Vector2 pos = Vector2.Zero;
             if (labels.Count < 1)
             {
-                pos = Position;
+                pos = Position + new Vector2(HorizontalSpacing, VerticalSpacing);
                 pos.X -= HorizontalSpacing;
             }
             else
-                pos = labels[labels.Count - 1].Position;
+                pos = labels[labels.Count - 1].Position + new Vector2(labels[labels.Count-1].TextWidth, 0);
 
             UILabel lbl = new UILabel(pos, label);
             lbl.Position.X += HorizontalSpacing;
@@ -159,7 +177,7 @@ namespace Plazma.UI
                 return;
             }
 
-            Vector2 pos = labels[labels.Count - 1].Position;
+            Vector2 pos = labels[labels.Count - 1].Position + new Vector2(labels[labels.Count - 1].TextWidth, 0);
             pos.X += HorizontalSpacing;
             lbl.Position = pos;
             Add(lbl);
@@ -174,6 +192,8 @@ namespace Plazma.UI
             _scale = scale;
             foreach (UILabel lbl in labels)
                 lbl.Scale = scale;
+
+            RecalculateSize();
         }
 
         public void UpdateHAligns(Plazma.Text.HorizontalAlign halign)
@@ -181,6 +201,8 @@ namespace Plazma.UI
             _halign = halign;
             foreach (UILabel lbl in labels)
                 lbl.HAlign = halign;
+
+            RecalculateSize();
         }
 
         public void UpdateVAligns(Plazma.Text.VerticalAlign valign)
@@ -188,6 +210,8 @@ namespace Plazma.UI
             _valign = valign;
             foreach (UILabel lbl in labels)
                 lbl.VAlign = valign;
+
+            RecalculateSize();
         }
 
         public void UpdateColors(Color color)
@@ -198,6 +222,76 @@ namespace Plazma.UI
         }
 
         #endregion
+
+        #region Private functions
+
+        private void RecalculateSize()
+        {
+            Width = 0;
+            Height = 0;
+
+            if (labels.Count > 1)
+            {
+                float maxWid = 0;
+                float maxHei = 0;
+
+                foreach (UILabel lbl in labels)
+                {
+                    if (Position.X + maxWid < lbl.X + lbl.TextWidth)
+                        maxWid = (lbl.X + lbl.TextWidth) - Position.X;
+
+                    if (Position.Y + maxHei < lbl.Y + lbl.TextHeight)
+                        maxHei = (lbl.Y + lbl.TextHeight) - Position.Y;
+                }
+
+                Width = (int)maxWid;
+                Height = (int)maxHei;
+            }
+            else if (labels.Count == 1)
+            {
+                Width = labels[0].TextWidth;
+                Height = labels[0].TextHeight;
+            }
+
+            Width += 2*HorizontalSpacing;
+            Height += 2*VerticalSpacing;
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Overriden
+
+        public override void Update()
+        {
+            base.Update();
+            
+            if (renderer != null && toAdd.Count > 0)
+            {
+                foreach (UILabel lbl in toAdd)
+                    renderer.Add(lbl);
+                toAdd.Clear();
+                RecalculateSize();
+            }
+        }
+
+        public override void DebugRender(Camera camera)
+        {
+            base.DebugRender(camera);
+
+            if (!Base.Instance.IsUIDebugOn)
+                return;
+
+            Draw.HollowRect(Position, Width - HorizontalSpacing, Height - VerticalSpacing, Color.IndianRed);
+        }
+
+        internal override void RemoveChildrenFromRenderer(UIRenderer rend)
+        {
+            // Remove all labels first
+            foreach (UILabel lbl in labels)
+                rend.Remove(lbl);
+        }
 
         #endregion
 

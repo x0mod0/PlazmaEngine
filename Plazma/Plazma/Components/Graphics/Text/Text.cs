@@ -98,8 +98,8 @@ namespace Plazma
 
         private void UpdateSize()
         {
-            size = font.MeasureString(text);
             UpdateCentering();
+            size = font.MeasureString(text);
         }
 
         private void UpdateCentering()
@@ -110,6 +110,7 @@ namespace Plazma
                 Origin.X = size.X / 2;
             else
                 Origin.X = size.X;
+
 
             if (verticalOrigin == VerticalAlign.Top)
                 Origin.Y = 0;
@@ -123,8 +124,19 @@ namespace Plazma
 
         public override void Render()
         {
-            Draw.SpriteBatch.DrawString(font, text, RenderPosition, Color, Rotation, Origin, Scale, Effects, 0);
+            Draw.SpriteBatch.DrawString(font, text, Position, Color, Rotation, Origin, Scale, Effects, 0);
         }
 
+        public float GetCharacterWidth(char c)
+        {
+            foreach (var ch in font.GetGlyphs())
+            {
+                if (ch.Value.Character == c)
+                {
+                    return ch.Value.Width;
+                }
+            }
+            return 0f;
+        }
     }
 }

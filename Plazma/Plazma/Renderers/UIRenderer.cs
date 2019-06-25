@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Plazma.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +10,8 @@ using System.Threading.Tasks;
 namespace Plazma
 {
     /// <summary>
-    /// Add this to the scene to add view independent entites (entities remain in the same position of the screen)
+    /// Add this to the scene to add view independent entites (entities remain in the same position of the screen).
+    /// (Handles adding and removing entities from scene.)
     /// </summary>
     public class UIRenderer : Renderer
     {
@@ -50,7 +52,7 @@ namespace Plazma
         public override void Render(Scene scene)
         {
             Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState, SamplerState, DepthStencilState.None, RasterizerState.CullNone, Effect, Camera.Matrix * Base.ScreenMatrix);
-
+            
             foreach (var entity in entities)
                 if (entity.Visible)
                     entity.Render();
@@ -131,7 +133,30 @@ namespace Plazma
             if (entities.Contains(ent))
                 entities.Remove(ent);
         }
-        
+
+        // UI Elements
+        public void Add(UIElement elem)
+        {
+            if (!entities.Contains(elem))
+            {
+                //var prevScene = elem.Scene;
+                Base.Scene.Add(elem);
+                elem.SetScene(Base.Scene);
+                elem.Depth += depthLayer;
+                Base.Schedule(0.0001f, false, t => { elem.SetRenderer(this); });
+                //elem.SetScene(prevScene);
+                entities.Add(elem);
+            }
+        }
+        public void Remove(UIElement elem)
+        {
+            if (entities.Contains(elem))
+            {
+                elem.RemoveChildrenFromRenderer(this);
+                entities.Remove(elem);
+            }
+        }
+
         #endregion
 
     }

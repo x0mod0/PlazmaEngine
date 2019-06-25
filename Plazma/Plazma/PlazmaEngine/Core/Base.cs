@@ -19,7 +19,7 @@ namespace Plazma
 {
     public class Base : Game
     {
-
+        
         #region Fields
 
         #region Internal enums
@@ -241,11 +241,17 @@ namespace Plazma
         public void SetWindowTitle(string title)
         {
             WindowTitle = Window.Title = title;
+            
         }
 
         public void SetClearColor(Color color)
         {
             ClearColor = color;
+        }
+
+        public void SetMouseVisibility(bool visible = true)
+        {
+            IsMouseVisible = visible;
         }
 
         /// <summary>
@@ -317,6 +323,7 @@ namespace Plazma
 
             // Update screen matrix
             ScreenMatrix = Matrix.CreateScale(ViewWidth / (float)Width);
+            //ScreenMatrix = Matrix.CreateScale(ViewWidth / (float)Width, ViewHeight / (float)Height, 1.0f);
 
             // Update the viewport
             Viewport = new Viewport
@@ -376,6 +383,16 @@ namespace Plazma
             TouchPanel.DisplayHeight = Instance.GraphicsDevice.Viewport.Height;
             TouchPanel.DisplayOrientation = Instance.GraphicsDevice.PresentationParameters.DisplayOrientation;
 #endif
+        }
+
+        public static Vector2 TargetResolutionScale
+        {
+            get
+            {
+                float tx = (Graphics.PreferredBackBufferWidth * 1.0f) / (Width * 1f);
+                float ty = (Graphics.PreferredBackBufferHeight * 1.0f) / (Height * 1f);
+                return new Vector2(tx, ty);
+            }
         }
 
         #region View

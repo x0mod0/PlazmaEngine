@@ -7,7 +7,7 @@ using Microsoft.Xna.Framework;
 
 namespace Plazma
 {
-    public class DefaultPlazmaSprite : Image
+    public class DefaultPlazmaSprite : Sprite
     {
 
         #region Fields
@@ -37,7 +37,7 @@ namespace Plazma
             this.SetColor(color);
         }
 
-        public DefaultPlazmaSprite(int width = 16, int height = 16, int originX = 0, int originY = 0):base(null)
+        public DefaultPlazmaSprite(int width = 16, int height = 16, int originX = 0, int originY = 0):base(null as PTexture)
         {
             Width = width;
             Height = height;

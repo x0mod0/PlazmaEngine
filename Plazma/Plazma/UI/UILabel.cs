@@ -28,11 +28,10 @@ namespace Plazma.UI
 
         #region Constructors
 
-        public UILabel(int x, int y, string text=""): this(new Vector2(x, y), text)
+        public UILabel(int x, int y, string text = "") : this(new Vector2(x, y), text)
         {
         }
-
-        public UILabel(Vector2 position, string text=""): base(position)
+        public UILabel(Vector2 position, string text = "") : base(position)
         {
             _degAngle = 0;
             _text = text;
@@ -42,12 +41,14 @@ namespace Plazma.UI
             fnt = Draw.DefaultFont;
             halig = Plazma.Text.HorizontalAlign.Center;
             valig = Plazma.Text.VerticalAlign.Center;
-            textRef = new Text(Font, _text, Position, Color, HAlign, VAlign);
+            textRef = new Text(Font, _text, position, Color, HAlign, VAlign);
+            textRef.Scale = _scale;
         }
 
         public override void Awake(Scene scene)
         {
             base.Awake(scene);
+            textRef.Position = Position;
             Add(textRef);
         }
 
@@ -63,6 +64,45 @@ namespace Plazma.UI
         public Vector2 Scale { get { return _scale; } set { _scale = value; textRef.Scale = _scale; } }
         public Vector2 Offset { get { return _offset; } set { _offset = value; textRef.Origin = _offset; } }
         public int Angle { get { return _degAngle; } set { _degAngle = value; textRef.Rotation = Calc.DegToRad * _degAngle; } }
+
+        public int TextWidth { get { return getTextWidth(); } }
+        public int TextHeight { get { return getTextHeight(); } }
+
+        #endregion
+
+        #region Overriden
+
+        public override void DebugRender(Camera camera)
+        {
+            base.DebugRender(camera);
+
+            if (!Base.Instance.IsUIDebugOn)
+                return;
+            Draw.HollowRect(Position-textRef.Origin, TextWidth, TextHeight, Color.IndianRed);
+        }
+        protected override void SetRendererForChildren(UIRenderer rend)
+        {
+            base.SetRendererForChildren(rend);
+
+
+        }
+
+        #endregion
+
+        #region Private Functions
+
+        int getTextWidth()
+        {
+            int wid = (int)( (textRef.Width) * textRef.Scale.X);
+            return wid;
+        }
+
+        int getTextHeight()
+        {
+            int hei = (int)(textRef.Height * textRef.Scale.Y);
+
+            return hei;
+        }
 
         #endregion
 
