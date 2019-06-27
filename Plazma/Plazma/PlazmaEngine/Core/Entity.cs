@@ -886,6 +886,9 @@ namespace Plazma
             return isInside;
         }
 
+        /// <summary>
+        /// Enables OnTrigger events. Should be called after a collider has been assigned to the entity.
+        /// </summary>
         public bool EnableTriggering()
         {
             if (Collider == null)

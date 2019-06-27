@@ -470,7 +470,7 @@ namespace Plazma
         {
             RawDeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             DeltaTime = RawDeltaTime * TimeRate;
-
+            
             Input.update();
 
             if (CheckExitCondition())

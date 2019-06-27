@@ -294,14 +294,16 @@ namespace Plazma.Utilities
             float elapsed = 0;
             var startPos = Camera.Position;
             var endPos = Destination;
-            while (elapsed <= time && !CancelApproach)
+            while (elapsed <= time && !CancelApproach && !endPos.AreSame(Camera.Position))
             {
                 elapsed += Base.DeltaTime;
                 var easedPosition = Lerps.ease(easeType, startPos, Destination, elapsed / time, 1);
                 Camera.Position = new Vector2((int)easedPosition.X, (int)easedPosition.Y) + CameraShakeAmount;
                 yield return null;
             }
-            Position = endPos;
+
+            Position = Camera.Position;
+            //Position = endPos;
 
             if (Camera.Position == Destination)
             {

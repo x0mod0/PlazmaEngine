@@ -12,8 +12,8 @@ namespace Plazma.UI
 
         Color _color = Color.White;
         Vector2 _scale = Vector2.One;
-        Plazma.Text.HorizontalAlign _halign = Text.HorizontalAlign.Center;
-        Plazma.Text.VerticalAlign _valign = Text.VerticalAlign.Center;
+        Plazma.Text.HorizontalAlign _halign = Text.HorizontalAlign.Left;
+        Plazma.Text.VerticalAlign _valign = Text.VerticalAlign.Top;
         List<UILabel> labels;
         List<UILabel> toAdd;
 

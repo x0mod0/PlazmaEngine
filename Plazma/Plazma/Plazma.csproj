@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<Project ToolsVersion="4.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Common.props')" />
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
@@ -13,7 +13,8 @@
     <AssemblyName>Plazma</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MonoGamePlatform>DesktopGL</MonoGamePlatform>
-    <TargetFrameworkVersion>v4.5</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.6</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
@@ -24,6 +25,7 @@
     <ErrorReport>prompt</ErrorReport>
     <Prefer32Bit>false</Prefer32Bit>
     <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
     <OutputPath>bin\$(MonoGamePlatform)\$(Platform)\$(Configuration)\</OutputPath>
@@ -100,6 +102,30 @@
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
+    <Compile Include="Utilities\Persistence\Binary\FileDataStore.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\BinaryPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\BinaryPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\IPersistableReaderExtensions.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\IPersistableWriterExtensions.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\ReuseableBinaryReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\ReuseableBinaryWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\TextPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\TextPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistable.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\KeyValueDataStore.cs" />
+    <Compile Include="Utilities\Persistence\JSON\CacheResolver.cs" />
+    <Compile Include="Utilities\Persistence\JSON\Json.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JSONAttributes.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonConstants.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonDecoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonEncoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonSettings.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\IJsonEncoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\JsonObjectFactory.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\JsonTypeConverter.cs" />
+    <Compile Include="Utilities\Universal\DataBundle.cs" />
     <Compile Include="Utilities\Universal\Easing\Ease.cs" />
     <Compile Include="Utilities\Universal\Easing\Easing.cs" />
     <Compile Include="Utilities\Universal\Easing\EaseType.cs" />
@@ -167,6 +193,9 @@
   </ItemGroup>
   <ItemGroup>
     <Content Include="ReadMe.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\Binary_Readme.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\JSON_Readme.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\Persistence_Readme.txt" />
     <MonoGameContentReference Include="Content\Content.mgcb" />
     <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\SDL2.dll">
       <Link>x86\SDL2.dll</Link>
@@ -323,6 +352,10 @@
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Content.Builder.targets" />
+  <PropertyGroup>
+    <PreBuildEvent>
+    </PreBuildEvent>
+  </PropertyGroup>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

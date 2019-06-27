@@ -43,8 +43,11 @@ namespace Plazma
 
         #endregion
 
-        #region Functions
+        #region Movement Functions
         
+        /// <summary>
+        /// Moves Actor by specified amount along X axis. Stops if an entity with solid tag was hit.
+        /// </summary>
         public void MoveX(float amount, Action onCollide)
         {
             if (Level == null)
@@ -73,6 +76,9 @@ namespace Plazma
                 }
             }
         }
+        /// <summary>
+        /// Moves Actor by specified amount along Y axis. Stops if an entity with solid tag was hit.
+        /// </summary>
         public void MoveY(float amount, Action onCollide)
         {
             if (Level == null)
@@ -99,6 +105,54 @@ namespace Plazma
                         break;
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// Moves towards the speified X position with a given speed. Stops if an entity with solid tag was hit.
+        /// </summary>
+        public void MoveToX(float xdest, float speed, Action onCollide)
+        {
+            float dist = xdest - X;
+            float amnt = Math.Min(Math.Abs(speed), Math.Abs(dist));
+            if (amnt > 0)
+                MoveX(amnt * Math.Sign(dist), onCollide);
+        }
+        /// <summary>
+        /// Moves towards the speified Y position with a given speed. Stops if an entity with solid tag was hit.
+        /// </summary>
+        public void MoveToY(float ydest, float speed, Action onCollide)
+        {
+            float dist = ydest - Y;
+            float amnt = Math.Min(Math.Abs(speed), Math.Abs(dist));
+            if (amnt > 0)
+                MoveY(amnt * Math.Sign(dist), onCollide);
+        }
+
+        /// <summary>
+        /// Moves Actor by specified amount along X axis ignoring any solids.
+        /// </summary>
+        public void MoveXExact(float amount)
+        {
+            xRemainder += amount;
+            int move = (int)Math.Round(amount);
+            if (move != 0)
+            {
+                xRemainder -= move;
+                X += move;
+            }
+        }
+        /// <summary>
+        /// Moves Actor by specified amount along Y axis ignoring any solids.
+        /// </summary>
+        public void MoveYExact(float amount)
+        {
+            yRemainder += amount;
+            int move = (int)Math.Round(amount);
+            if (move != 0)
+            {
+                yRemainder -= move;
+                Y += move;
             }
         }
 

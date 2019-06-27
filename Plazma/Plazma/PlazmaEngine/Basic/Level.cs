@@ -185,13 +185,3 @@ namespace Plazma
     }
 
 }
-
-/*
-
-Test particle systems and make some texture prefabs to use (8 and/or 16 px)
-
-Add transition system (and learn to use it)
-Add DataStores (Nez.Persistence) - name it: DataVault
-Add effects (and learn to use them)
-    
-*/

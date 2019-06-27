@@ -69,6 +69,25 @@ namespace Plazma
             return (float)Math.Sqrt((v.X - vec.X) * (v.X - vec.X) + (v.Y - vec.Y) * (v.Y - vec.Y));
         }
 
+        public static Vector2 Round(this Vector2 v)
+        {
+            Vector2 vek = new Vector2((float)Math.Round(v.X), (float)Math.Round(v.Y));
+            return vek;
+        }
+
+        public static bool AreSame(this Vector2 v, Vector2 vec)
+        {
+            bool same = false;
+
+            var v1 = v.Round();
+            var v2 = vec.Round();
+
+            if (v1.X == v2.X && v1.Y == v2.Y)
+                same = true;
+
+            return same;
+        }
+
         #endregion
 
 
