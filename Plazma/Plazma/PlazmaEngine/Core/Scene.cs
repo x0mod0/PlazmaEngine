@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Plazma.Components;
 using Plazma.Interfaces;
 using Plazma.Utilities;
 using Plazma.Utilities.Other;
@@ -17,6 +18,9 @@ namespace Plazma
         #region Fields
 
         #region Scene vars
+
+        internal bool hasBegun = false; // Used to tell whether the scene has called the Begin() method only once.
+        internal bool DestroySelf; // Used to tell whether the scene is being destroyed (when the End() method is called)
 
         public bool Paused;
         public bool Focused { get; protected set; }
@@ -81,6 +85,7 @@ namespace Plazma
 
         public Scene()
         {
+            DestroySelf = true;
             Paused = false;
             Focused = false;
             TimeActive = 0f;
@@ -142,16 +147,32 @@ namespace Plazma
             Focused = true;
             foreach (Entity entity in Entities)
                 entity.OnSceneBegin();
+            hasBegun = true;
         }
 
         public virtual void End()
         {
-            Focused = false;
-            Content.Dispose();
+            if (DestroySelf)
+            {
+                Focused = false;
+                Content.Dispose();
 
-            foreach (Entity entity in Entities)
-                entity.OnSceneEnd();
+                foreach (Entity entity in Entities)
+                {
+                    entity.OnSceneEnd();
+                }
 
+                CleanUp();
+            }
+        }
+
+        /// <summary>
+        /// Clean all resources
+        /// </summary>
+        private void CleanUp()
+        {
+            Entities.ForceRemoveAll();
+            Entities = null;
             // Null the references
             IntervalCheck.SetScene(null);
             IntervalCheck = null;
@@ -194,7 +215,8 @@ namespace Plazma
 
         public virtual void Update()
         {
-           if (!Paused)
+
+            if (!Paused)
             {
                 Entities.Update();
                 Renderers.Update();

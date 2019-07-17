@@ -170,6 +170,53 @@ namespace Plazma.Utilities.Other
                 Remove(entities[i]);
         }
 
+        /// <summary>
+        /// Used when poping a scene and removing all the instances from the previous scene.
+        /// </summary>
+        internal void ForceRemoveAll()
+        {
+            if (Entities.Count > 0)
+            {
+                for (int i = 0; i < Entities.Count; i++)
+                {
+                    var entity = Entities[i];
+                    if (Entities.Contains(entity))
+                    {
+                        if (current.Contains(entity))
+                            current.Remove(entity);
+                        Entities.Remove(entity);
+
+                        if (Scene != null)
+                        {
+                            entity.Removed(Scene);
+                            Scene.Tracker.EntityRemoved(entity);
+                            Scene.TagLists.EntityRemoved(entity);
+                            //Base.Pooler.EntityRemoved(entity);
+                        }
+                    }
+                }
+
+                Entities.Clear();
+            }
+
+            if (current.Count > 0)
+            {
+                foreach(var entity in current)
+                {
+                    if (Scene != null)
+                    {
+                        entity.Removed(Scene);
+                        Scene.Tracker.EntityRemoved(entity);
+                        Scene.TagLists.EntityRemoved(entity);
+                        //Base.Pooler.EntityRemoved(entity);
+                    }
+                }
+
+                current.Clear();
+            }
+
+        }
+
         #endregion
 
         #region Useful functions

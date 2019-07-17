@@ -164,7 +164,7 @@ namespace Plazma
             {
                 xRemainder -= move;
                 int sign = Math.Sign(move);
-                Entity ent, ent2; // This is so we dont reallocate memory in each itteration
+                Entity ent, ent2; // This is so we dont reallocate memory in each iteration
 
                 while (move != 0)
                 {
@@ -192,15 +192,69 @@ namespace Plazma
 
                                 var ow = ent.Get<OneWayer>();
                                 int dir = (int)ow.Direction;
-                                if (dir==1 || dir==2) // If we are moving through the left or right one-wayer
+                                if (dir == 1 || dir == 2) // If we are moving through the left or right one-wayer
                                 {
+
                                     if (dir == 2) // dir==2 means that the one-wayer is left blocking
                                         dir = -1; // So we fix the direction to -1 (meaning left)
-                                    if (sign == dir || ent2!=null)
+
+                                    bool goThrough = true;
+
+                                    // Fix for entity getting stuck in ground when falling from height and entering a solid while inside a one-wayer
+                                    // Still, it is possible to get stuck for only one pixel if done very quickly
+                                    if (ent2 == null)
+                                    {
+                                        var pos = Entity.Position;
+
+                                        if (sign == 1)
+                                            pos.X = Entity.Right;
+                                        else if (sign == -1)
+                                            pos.X = Entity.Left;
+
+                                        pos.Y = Entity.Top + 1;
+                                        var e = Entity.CheckCollision.CollideFirstByEntityWithComponent<Entity, OneWayer>(pos);
+                                        bool c1 = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && ((e != null) ? !e.Collider.ColliderToRectBounds.Contains(pos) : true);
+                                        pos.Y = Entity.Bottom - 1;
+                                        e = Entity.CheckCollision.CollideFirstByEntityWithComponent<Entity, OneWayer>(pos);
+                                        bool c2 = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && ((e != null) ? !e.Collider.ColliderToRectBounds.Contains(pos) : true);
+
+                                        if (c1 || c2)
+                                            goThrough = false;
+                                    }
+
+                                    if (goThrough && (sign == dir || ent2 != null))
                                         continue;
                                 }
-                                else if (ent2 != null) // if we are inside the up or down one-wayer
-                                    continue; // move freely until we exit that object
+                                else // We are moving through the up or down one-wayer
+                                {
+                                    if (ent2 != null) // if we are inside the up or down one-wayer
+                                    {
+                                        bool hitSolid = false;
+                                        
+                                        // Dont let the entity enter solids horizontally when inside one-wayer
+                                        if ((sign == 1 && Entity.X < ent.Collider.AbsoluteRight) || (sign == -1 && Entity.X > ent.Collider.AbsoluteLeft))
+                                        {
+                                            var pos = Entity.Position;
+                                            if (sign == 1)
+                                                pos.X = Entity.Right;
+                                            else if (sign == -1)
+                                                pos.X = Entity.Left;
+
+                                            pos.Y = Entity.Top;
+                                            bool ts = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && !Entity.CheckCollision.CollideCheckByEntityWithComponent<Entity, OneWayer>(pos);
+                                            pos.Y = Entity.Bottom;
+                                            bool bs = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && !Entity.CheckCollision.CollideCheckByEntityWithComponent<Entity, OneWayer>(pos);
+
+                                            if (ts || bs)
+                                                hitSolid = true;
+                                        }
+                                        else
+                                            hitSolid = true;
+
+                                        if (!hitSolid)
+                                            continue; // move freely until we exit that object
+                                    }
+                                }
                             }
                             
                             #endregion
@@ -280,14 +334,64 @@ namespace Plazma
                                 var ow = ent.Get<OneWayer>();
                                 int dir = (int)ow.Direction;
 
-                                if (dir==3 || dir == 4) // If we are interacting with a up or down one-wayer
+                                if (dir == 3 || dir == 4) // If we are interacting with a up or down one-wayer
                                 {
+                                    bool canGoThrough = true;
+
+                                    // If partialy on solid ground and one-wayer, dont fall through
+                                    if (ent2 == null)
+                                    {
+                                        var pos = Entity.Position + new Vector2(0, sign);
+                                        pos.X = Entity.Left;
+                                        bool ls = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && !Entity.CheckCollision.CollideCheckByEntityWithComponent<Entity, OneWayer>(pos);
+                                        pos.X = Entity.Right;
+                                        bool rs = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && !Entity.CheckCollision.CollideCheckByEntityWithComponent<Entity, OneWayer>(pos);
+
+                                        if (ls || rs)
+                                            canGoThrough = false;
+                                    }
+
                                     dir = (dir == 3) ? dir = -1 : dir = 1; // 3 is up, 4 is down
-                                    if (sign == dir || ent2 != null)
+                                    if (canGoThrough && (sign == dir || ent2 != null))
                                         continue;
                                 }
-                                else if (ent2 != null) // If we are inside a left or right one-wayer
-                                    continue; // Move freely until we exit that object
+                                else // We are interacting with a left or right one-wayer
+                                {
+                                    bool goThrough = true;
+
+                                    if (ent2 != null)
+                                    {
+                                        if ((sign == 1 && Entity.Y < ent.Collider.AbsoluteBottom) || (sign == -1 && Entity.Y > ent.Collider.AbsoluteTop))
+                                        {
+                                            // If we are inside a left or right one-wayer
+                                            var pos = Entity.Position;
+
+                                            // Check the left/right side that is inside the block (if we are peeking out a bit)
+                                            if (dir == 1) // If right-blocking
+                                                pos.X = Entity.Left; // Take the most left position
+                                            else if (dir == 2) // if left-blocking
+                                                pos.X = Entity.Right; // take the most right position
+
+                                            if (sign == 1)
+                                                pos.Y = Entity.Bottom;
+                                            else if (sign == -1)
+                                                pos.Y = Entity.Top;
+
+                                            bool chk = Entity.CheckCollision.CollideCheck(BitTag.Get(tag), pos) && !Entity.CheckCollision.CollideCheckByEntityWithComponent<Entity, OneWayer>(pos);
+                                            // Check position to see if there is a solid, but no one-wayer
+                                            if (chk)
+                                                goThrough = false;
+                                        }
+                                        else
+                                            goThrough = false;
+
+                                    }
+                                    else
+                                        goThrough = false;
+
+                                    if (goThrough)
+                                        continue; // Move freely until we exit that object
+                                }
                             }
 
                             #endregion

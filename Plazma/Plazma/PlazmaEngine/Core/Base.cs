@@ -102,6 +102,10 @@ namespace Plazma
         /// Command Console
         /// </summary>
         public static Commands Commands { get; private set; }
+        /// <summary>
+        /// Reference towards the currently active scene transition
+        /// </summary>
+        
         #endregion
 
         #region Screen
@@ -277,6 +281,22 @@ namespace Plazma
             ExitCondition = condition;
         }
 
+        public int WindowWidth
+        {
+            get
+            {
+                return Base.Instance.Window.ClientBounds.Width;
+            }
+        }
+
+        public int WindowHeight
+        {
+            get
+            {
+                return Base.Instance.Window.ClientBounds.Height;
+            }
+        }
+
         #endregion
 
         #region Functions
@@ -362,6 +382,7 @@ namespace Plazma
 
         protected virtual void RenderCore()
         {
+            
             if (curScene != null)
                 curScene.BeforeRender();
 
@@ -374,6 +395,7 @@ namespace Plazma
                 curScene.Render();
                 curScene.AfterRender();
             }
+            
         }
 
         internal void onResetTouchInputReset()
@@ -489,9 +511,11 @@ namespace Plazma
                 FreezeTimer = Math.Max(FreezeTimer - RawDeltaTime, 0);
             else if (curScene != null)
             {
+
                 curScene.BeforeUpdate();
                 curScene.Update();
                 curScene.AfterUpdate();
+
             }
 
             //Debug Console
@@ -508,7 +532,7 @@ namespace Plazma
                     curScene.End();
                 curScene = nextScene;
                 OnSceneTransition(lastScene, nextScene);
-                if (curScene != null)
+                if (curScene != null && !curScene.hasBegun)
                     curScene.Begin();
             }
             
@@ -596,7 +620,7 @@ namespace Plazma
         #region Base utility functions
 
         #region Scene functions
-
+        
         public void SetScene(Scene scene)
         {
             Scene = scene;
@@ -604,17 +628,27 @@ namespace Plazma
 
         public void PushScene(Scene scene)
         {
+            scene.DestroySelf = false;
             sceneStack.Push(scene);
         }
 
         public Scene PopScene()
         {
-            return sceneStack.Pop();
+            if (SceneCount() > 0)
+            {
+                var scene = sceneStack.Pop();
+                scene.DestroySelf = true;
+                return scene;
+            }
+
+            return null;
         }
 
         public Scene PeekScene()
         {
-            return sceneStack.Peek();
+            var ps =  sceneStack.Peek();
+            ps.DestroySelf = true;
+            return ps;
         }
 
         public bool ContainsScene(Scene scene)
@@ -805,7 +839,7 @@ namespace Plazma
         #endregion
 
         #endregion
-
+        
     }
 
 }
