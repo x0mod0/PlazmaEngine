@@ -104,6 +104,19 @@ namespace Plazma
             return tsval != val;
         }
 
+        public override bool Equals(object obj)
+        {
+            if (obj is TriState)
+                return (obj as TriState) == this;
+
+            return false;
+        }
+
+        public override int GetHashCode()
+        {
+            return base.GetHashCode();
+        }
+
         #endregion
 
     }

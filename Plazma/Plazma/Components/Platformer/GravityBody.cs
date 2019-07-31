@@ -504,6 +504,7 @@ namespace Plazma
         {
             return CurrentVelocity;
         }
+
         /// <summary>
         /// Sets the current velocity to the specified value.
         /// </summary>
@@ -511,10 +512,33 @@ namespace Plazma
         {
             CurrentVelocity = veloc;
         }
-
+        /// <summary>
+        /// Sets the special velocity that influences the calculations of the current velocity
+        /// </summary>
+        /// <param name="velocity"></param>
         public void ForceSetSpecialVelocity(Vector2 velocity)
         {
             customSpecialVelocity = velocity;
+        }
+        /// <summary>
+        /// Adds amount to the current velocity
+        /// </summary>
+        /// <param name="amount">The amount to add</param>
+        public void AddToVelocity(Vector2 amount)
+        {
+            if (CurrentVelocity == null)
+                CurrentVelocity = new Vector2(0, 0);
+            CurrentVelocity += amount;
+        }
+        /// <summary>
+        /// Adds amount to the special velocity
+        /// </summary>
+        /// <param name="amount">The amount to add</param>
+        public void AddToSpecialVelocity(Vector2 amount)
+        {
+            if (customSpecialVelocity == null)
+                customSpecialVelocity = new Vector2(0, 0);
+            customSpecialVelocity += amount;
         }
 
         /// <summary>

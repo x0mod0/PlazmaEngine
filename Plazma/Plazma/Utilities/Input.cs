@@ -49,9 +49,13 @@ namespace Plazma
                     gamePads[i] = new GamePadData((PlayerIndex)i);
             }
         }
-        
+
         static Input()
         {
+            _resolutionOffset = Point.Zero;
+            _resolutionScale = Vector2.One;
+
+
             emitter = new Emitter<InputEventType, InputEvent>();
             touch = new TouchInput();
 

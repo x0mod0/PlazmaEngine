@@ -116,7 +116,7 @@ namespace Plazma.Components.Graphics.Text
 
         private void CalculateOrigin()
         {
-            Origin = (font.MeasureString(Text) * justify).Floor();
+            Origin = Vector2.Floor(font.MeasureString(Text) * justify);
         }
 
         public override void Update()

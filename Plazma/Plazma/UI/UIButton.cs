@@ -20,7 +20,6 @@ namespace Plazma.UI
         int defaultWid, defaultHei; // Default width and height when there is no sprite
         Sprite onNormalSprite, onMouseOverSprite, onMouseClickSprite; // Sprites that represent different states of the button
         DefaultPlazmaSprite defaultSprite; // Shown when no sprite is added
-        UIRenderer renderer;
         TriState btnHeld; // Tells whether the button is pressed/released okay or outside it's bounds (none-not held, false - pressed, true- held)
         float timeBtnHeld;
 
@@ -75,10 +74,12 @@ namespace Plazma.UI
             btnHeld = new TriState();
 
             // Set the button text
-            ButtonText = new UILabel(new Vector2(x+width/2, y+height/2), text);
-            ButtonText.HAlign = Text.HorizontalAlign.Center;
-            ButtonText.VAlign = Text.VerticalAlign.Center;
-            ButtonText.Color = Color.Black;
+            ButtonText = new UILabel(new Vector2(x + width / 2, y + height / 2), text)
+            {
+                HAlign = Text.HorizontalAlign.Center,
+                VAlign = Text.VerticalAlign.Center,
+                Color = Color.Black
+            };
             ButtonColor = Color.White;
 
             // Set the button images

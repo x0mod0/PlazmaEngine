@@ -119,7 +119,7 @@ namespace Plazma
             else
                 Origin.Y = size.Y;
 
-            Origin = Origin.Floor();
+            Origin = Vector2.Floor(Origin);
         }
 
         public override void Render()

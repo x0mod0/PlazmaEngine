@@ -79,8 +79,8 @@ namespace Plazma
         {
             bool same = false;
 
-            var v1 = v.Round();
-            var v2 = vec.Round();
+            var v1 = Round(v);// v.Round();
+            var v2 = Round(vec);// vec.Round();
 
             if (v1.X == v2.X && v1.Y == v2.Y)
                 same = true;
