@@ -118,8 +118,8 @@ namespace Plazma
                 Origin.Y = size.Y / 2;
             else
                 Origin.Y = size.Y;
-
-            Origin = Vector2.Floor(Origin);
+            
+            Origin = Calc.Floor(Origin);
         }
 
         public override void Render()
