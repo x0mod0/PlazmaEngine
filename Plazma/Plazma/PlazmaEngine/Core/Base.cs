@@ -103,9 +103,10 @@ namespace Plazma
         /// </summary>
         public static Commands Commands { get; private set; }
         /// <summary>
-        /// Reference towards the currently active scene transition
+        /// Manager of scenes
         /// </summary>
-        
+        public static SceneManager SceneManager { get; private set; }
+
         #endregion
 
         #region Screen
@@ -114,7 +115,7 @@ namespace Plazma
         public static int ViewWidth { get; private set; }
         public static int ViewHeight { get; private set; }
         private static bool IsResizing;
-        private static Color ClearColor;
+        internal static Color ClearColor;
         #endregion
 
         #region View
@@ -134,8 +135,16 @@ namespace Plazma
 
         #region Scenes
 
-        private Scene curScene;
-        private Scene nextScene;
+        private Scene curScene
+        {
+            get { return SceneManager.CurrentScene; }
+            set { SceneManager.CurrentScene = value; }
+        }
+        private Scene nextScene
+        {
+            get { return SceneManager.NextScene; }
+            set { SceneManager.NextScene = value; }
+        }
         /// <summary>
         /// Returns the current active scene. If a new scene is assigned, the scene
         /// won't be changed until the end of the current update.
@@ -177,6 +186,7 @@ namespace Plazma
         public Base(int width = 320, int height = 180, int windowWidth = 1280, int windowHeight = 720, bool fullscreen = false)
         {
             Instance = this;
+            SceneManager = new SceneManager();
 
             // Setting variables
             ClearColor = Color.Black;
@@ -314,6 +324,8 @@ namespace Plazma
                 Graphics.PreferredBackBufferHeight = Window.ClientBounds.Height;
                 UpdateView();
 
+                SceneManager.UpdateSceneSizes();
+
                 IsResizing = false;
             }
         }
@@ -361,41 +373,23 @@ namespace Plazma
         {
             UpdateView();
 
-            if (curScene != null)
-                curScene.HandleGraphicsCreate();
-            if (nextScene != null && nextScene != curScene)
-                nextScene.HandleGraphicsCreate();
+            if (SceneManager.CurrentScene != null)
+                SceneManager.CurrentScene.HandleGraphicsCreate();
+            if (SceneManager.NextScene != null && SceneManager.NextScene != SceneManager.CurrentScene)
+                SceneManager.NextScene.HandleGraphicsCreate();
         }
 
         protected virtual void OnGraphicsReset(object sender, EventArgs e)
         {
             UpdateView();
 
-            if (curScene != null)
-                curScene.HandleGraphicsReset();
-            if (nextScene != null && nextScene != curScene)
-                nextScene.HandleGraphicsReset();
+            if (SceneManager.CurrentScene != null)
+                SceneManager.CurrentScene.HandleGraphicsReset();
+            if (SceneManager.NextScene != null && SceneManager.NextScene != SceneManager.CurrentScene)
+                SceneManager.NextScene.HandleGraphicsReset();
 
             if (TouchSupportEnabled)
                 onResetTouchInputReset();
-        }
-
-        protected virtual void RenderCore()
-        {
-            
-            if (curScene != null)
-                curScene.BeforeRender();
-
-            GraphicsDevice.SetRenderTarget(null);
-            GraphicsDevice.Viewport = Viewport;
-            GraphicsDevice.Clear(ClearColor);
-
-            if (curScene != null)
-            {
-                curScene.Render();
-                curScene.AfterRender();
-            }
-            
         }
 
         internal void onResetTouchInputReset()
@@ -444,6 +438,7 @@ namespace Plazma
             Graphics.IsFullScreen = true;
             Graphics.ApplyChanges();
             Console.WriteLine("FULLSCREEN");
+            SceneManager.UpdateSceneSizes();
             IsResizing = false;
 #endif
         }
@@ -458,16 +453,16 @@ namespace Plazma
         {
             base.OnActivated(sender, args);
 
-            if (curScene != null)
-                curScene.GainFocus();
+            if (SceneManager.CurrentScene != null)
+                SceneManager.CurrentScene.GainFocus();
         }
 
         protected override void OnDeactivated(object sender, EventArgs args)
         {
             base.OnDeactivated(sender, args);
 
-            if (curScene != null)
-                curScene.LoseFocus();
+            if (SceneManager.CurrentScene != null)
+                SceneManager.CurrentScene.LoseFocus();
         }
 
         protected override void Initialize()
@@ -504,40 +499,9 @@ namespace Plazma
             // Update the global controllers
             GlobalControllerManager.UpdateAll();
 
-            #region Scenes
-
-            //Update current scene
-            if (FreezeTimer > 0)
-                FreezeTimer = Math.Max(FreezeTimer - RawDeltaTime, 0);
-            else if (curScene != null)
-            {
-
-                curScene.BeforeUpdate();
-                curScene.Update();
-                curScene.AfterUpdate();
-
-            }
-
-            //Debug Console
-            if (Commands.Open)
-                Commands.UpdateOpen();
-            else if (Commands.Enabled)
-                Commands.UpdateClosed();
-
-            //Changing scenes
-            if (curScene != nextScene)
-            {
-                var lastScene = curScene;
-                if (curScene != null)
-                    curScene.End();
-                curScene = nextScene;
-                OnSceneTransition(lastScene, nextScene);
-                if (curScene != null && !curScene.hasBegun)
-                    curScene.Begin();
-            }
+            // Update all scenes
+            SceneManager.SceneManagerLifeCycle(gameTime);
             
-            #endregion
-
             base.Update(gameTime);
         }
 
@@ -549,7 +513,8 @@ namespace Plazma
 
         protected override void Draw(GameTime gameTime)
         {
-            RenderCore();
+            
+            SceneManager.SceneManagerDrawCycle();
             base.Draw(gameTime);
 
             // Draw the console
@@ -760,7 +725,7 @@ namespace Plazma
         public static IEnumerable<R> DoOverTime<R>(float time, Func<R> action)
         {
             float elapsed = 0f;
-            R result = default(R);
+            R result = default;
             while (elapsed <= time)
             {
                 if (action != null)
@@ -776,7 +741,7 @@ namespace Plazma
         public static IEnumerable<R> DoOverTime<T,R>(float time, Func<T,R> action, T arg)
         {
             float elapsed = 0f;
-            R result = default(R);
+            R result = default;
             while (elapsed <= time)
             {
                 if (action != null)
@@ -792,7 +757,7 @@ namespace Plazma
         public static IEnumerable<R> DoOverTime<T1, T2, R>(float time, Func<T1, T2, R> action, T1 arg1, T2 arg2)
         {
             float elapsed = 0f;
-            R result = default(R);
+            R result = default;
             while (elapsed <= time)
             {
                 if (action != null)
@@ -808,7 +773,7 @@ namespace Plazma
         public static IEnumerable<R> DoOverTime<T1, T2, T3, R>(float time, Func<T1, T2, T3, R> action, T1 arg1, T2 arg2, T3 arg3)
         {
             float elapsed = 0f;
-            R result = default(R);
+            R result = default;
             while (elapsed <= time)
             {
                 if (action != null)

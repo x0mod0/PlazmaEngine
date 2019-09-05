@@ -1,0 +1,530 @@
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Plazma.Interfaces;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Plazma.Utilities.Managers
+{
+
+    /*
+        This class (in a further context: SceneManager) manages scenes working in the background
+        (in a further context: BgScenes) as well the currently active scene (in a further context:
+        CurrentScene). Every frame, first are all the BgScenes updated (all their life cycles are
+        called) in a specific order managed by their priority, after which is the CurrentScene 
+        updated. While updating BgScenes, every phase of their life cycle is executed in a parallel,
+        so all BgScenes are all synched up. For example: For every BgScene is called the BeforeUpdate()
+        and is waited until every scene executes that phase, until they all can call the Update() phase.
+        After every BgScene completes their last phase, the SceneManager moves on to the CurrentScene
+        and executes all the phases of the CurrentScene.
+        Scene lifecycle:
+        GetDataFromBgScenes() -> BeforeUpdate() -> Update() -> AfterUpdate() -> SendDataToBgScenes()
+    */
+
+    /// <summary>
+    /// Handles updating and rendering scenes, stacking them, running in the background, 
+    /// scene input, transitioning, communication between scenes, ...
+    /// </summary>
+    public class SceneManager
+    {
+
+        #region Fields and Constructors
+
+        /// <summary>
+        /// The position where the texture on the screen should be rendered
+        /// </summary>
+        public Vector2 RenderPosition = Vector2.Zero;
+        internal Scene CurrentScene;
+        internal Scene NextScene;
+
+        Stack<Scene> sceneStack;
+
+        #region Background Scene management
+
+        // PriorityList already has a list of priorities, but to ensure that every
+        // priority has one record (one background scene), we keep them in this list
+        List<int> bgPriorities;
+        PriorityList<Scene> backgroundScenes;
+        List<(int, Scene)> toAddToBg, toRemoveFromBg;
+
+        #endregion
+
+        #region Scene Updating
+
+        /*
+         For every scene there is a byte that remembers whether the scene executed it or not.
+         Each bit of that byte represents a phase in the life cycle of the scene:
+         1 - GetDataFromBgScenes()
+         2 - BeforeUpdate()
+         3 - Update()
+         4 - AfterUpdate()
+         5 - SendDataToBgScenes()
+        */
+        Dictionary<Scene, byte> eventUpdatedForScene;
+        Dictionary<Scene, List<DataBundle>> sceneBundles; // Keeps records of every Scene and every bundle it should get
+
+        #endregion
+
+        public SceneManager()
+        {
+            
+            // Instantiate
+            CurrentScene = NextScene = null;
+            sceneStack = new Stack<Scene>();
+
+            // Background scene management
+            bgPriorities = new List<int>();
+            backgroundScenes = new PriorityList<Scene>();
+            toAddToBg = new List<(int, Scene)>();
+            toRemoveFromBg = new List<(int, Scene)>();
+
+            // Scene updating
+            eventUpdatedForScene = new Dictionary<Scene, byte>();
+            sceneBundles = new Dictionary<Scene, List<DataBundle>>();
+        }
+
+        #endregion
+
+        #region Main functions
+
+        internal void SceneManagerLifeCycle(GameTime gameTime)
+        {
+            
+            UpdateBackgroundScenes();
+
+            // If the freeze timer is active, dont update the current scene
+            if (Base.FreezeTimer > 0)
+                Base.FreezeTimer = Math.Max(Base.FreezeTimer - Base.RawDeltaTime, 0);
+            else if (CurrentScene != null)
+                UpdateCurrentScene();
+
+            UpdateDebugConsole();
+            ChangingCurrentScene();
+
+            ResetSceneVars();
+            UpdateBackgroundSceneLists();
+        }
+
+        internal void SceneManagerDrawCycle()
+        {
+            RenderCore();
+        }
+
+        #endregion
+
+        #region Background and Update functions
+
+        #region public Functions
+
+        #region Big functions
+
+        /// <summary>
+        /// Adds a scene to work in the background (with the smallest priority)
+        /// </summary>
+        /// <param name="scene">The scene to add to the background.</param>
+        public void AddBackgroundScene(Scene scene)
+        {
+            AddBackgroundScene(bgPriorities.Count > 0 ? bgPriorities.Min() - 1 : 1, scene);
+        }
+
+        /// <summary>
+        /// Adds a scene to work in the background with a given priority.
+        /// </summary>
+        /// <param name="scene">The scene to add</param>
+        /// <param name="priority">Number indicating the priority of the scene.
+        /// (Note: Scene lifecycle events are executed according to priorities. This means that
+        /// a scene with a bigger priority will execute before a scene with a smaller priority)</param>
+        public void AddBackgroundScene(int priority, Scene scene)
+        {
+            if (!bgPriorities.Contains(priority) && !toAddToBg.Contains( (priority,scene)))
+            {
+                bgPriorities.Add(priority);
+                toAddToBg.Add((priority, scene));
+            }
+        }
+
+        /// <summary>
+        /// Removes a scene from the background, with a given priority.
+        /// </summary>
+        /// <param name="priority">The priority of the scene</param>
+        /// <param name="scene">The scene to remove</param>
+        public void RemoveBackgroundScene(int priority, Scene scene)
+        {
+            if (!bgPriorities.Contains(priority))
+                return;
+
+            if (!toRemoveFromBg.Contains((priority, scene)))
+                toRemoveFromBg.Add((priority, scene));
+        }
+
+        #endregion
+
+        #region Virtual functions
+
+        protected virtual void OnSceneTransition(Scene from, Scene to)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+
+            Base.TimeRate = 1f;
+        }
+
+        #endregion
+
+        #endregion
+
+        #region Internal functions
+
+        #region Small functions
+
+        internal void SetScene(Scene scene)
+        {
+            NextScene = scene;
+        }
+
+        private void SetupSceneVars(Scene scene)
+        {
+            if (eventUpdatedForScene.ContainsKey(scene))
+                return;
+            eventUpdatedForScene.Add(scene, 0);
+        }
+
+        private void RemoveSceneVars(Scene scene)
+        {
+            if (!eventUpdatedForScene.ContainsKey(scene))
+                return;
+            eventUpdatedForScene.Remove(scene);
+        }
+
+        private void ResetSceneVars()
+        {
+            var arr = eventUpdatedForScene.ToArray();
+            foreach (var kv in arr)
+                eventUpdatedForScene[kv.Key] = 0;
+        }
+
+        private void UpdateDebugConsole()
+        {
+            //Debug Console
+            if (Base.Commands.Open)
+                Base.Commands.UpdateOpen();
+            else if (Base.Commands.Enabled)
+                Base.Commands.UpdateClosed();
+        }
+
+        private void UpdateCurrentScene()
+        {
+            if (CurrentScene != null)
+            {
+                // Gather DataBundles from other scenes
+                byte bt = eventUpdatedForScene[CurrentScene];
+                if (!bt.IsBitSet(1))
+                {
+                    bt = bt.ToggleBit(1);
+                    CurrentScene.GetDataFromBgScenes(GatherBundlesFor(CurrentScene));
+                    eventUpdatedForScene[CurrentScene] = bt;
+                }
+
+                // Force the main update phases
+                ForceUpdateScene(CurrentScene);
+
+                // Send DataBundles to other scenes
+                bt = eventUpdatedForScene[CurrentScene];
+                if (!bt.IsBitSet(5))
+                {
+                    bt = bt.ToggleBit(5);
+
+                    // Verify the Data
+                    var ls = CurrentScene.SendDataToBgScenes();
+                    foreach (DataBundle db in ls)
+                        VerifyCollectedDataBundle(db);
+
+                    ProcessDataBundlesFrom(CurrentScene, ls);
+                    eventUpdatedForScene[CurrentScene] = bt;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Calls the lifecycle for the scene
+        /// </summary>
+        /// <param name="scene">The scene to update</param>
+        private void ForceUpdateScene(Scene scene)
+        {
+            byte bt = eventUpdatedForScene[scene];
+
+            if (!bt.IsBitSet(2))
+            {
+                bt = bt.ToggleBit(2);
+                scene.BeforeUpdate();
+            }
+            if (!bt.IsBitSet(3))
+            {
+                bt = bt.ToggleBit(3);
+                scene.Update();
+            }
+            if (!bt.IsBitSet(4))
+            {
+                bt = bt.ToggleBit(4);
+                scene.AfterUpdate();
+            }
+
+            eventUpdatedForScene[scene] = bt;
+
+        }
+
+        private void VerifyCollectedDataBundle(DataBundle db)
+        {
+            string ekey = "toScene";
+            if (!db.Has(ekey))
+            {
+                throw new Exception("The data bundle does not contain any record of type 'Scene' with the provided key '" + ekey + "'.");
+            }
+        }
+
+        #endregion
+
+        #region Updating functions
+
+        /// <summary>
+        /// Removes pending scenes from background and adds new ones
+        /// </summary>
+        private void UpdateBackgroundSceneLists()
+        {
+            // First remove all pending scenes from the background
+            if (toRemoveFromBg.Count > 0)
+            {
+                foreach ((int,Scene) item in toRemoveFromBg)
+                {
+                    bgPriorities.Remove(item.Item1);
+                    backgroundScenes.Remove(item.Item1, item.Item2);
+                    RemoveSceneVars(item.Item2);
+                    if (item.Item2 is IBgSceneEvents)
+                        (item.Item2 as IBgSceneEvents).OnSceneRemovedFromBackground();
+                }
+                toRemoveFromBg.Clear();
+            }
+
+            // Then add new scenes to background
+            if (toAddToBg.Count > 0)
+            {
+                foreach ((int, Scene) item in toAddToBg)
+                {
+                    backgroundScenes.Add(item.Item1, item.Item2);
+                    SetupSceneVars(item.Item2);
+                    if (item.Item2 is IBgSceneEvents)
+                        (item.Item2 as IBgSceneEvents).OnSceneAddedToBackground();
+                }
+                toAddToBg.Clear();
+            }
+        }
+
+        /// <summary>
+        /// Perform scene change
+        /// </summary>
+        private void ChangingCurrentScene()
+        {
+            if (CurrentScene != NextScene)
+            {
+                var lastScene = CurrentScene;
+                if (CurrentScene != null)
+                    CurrentScene.End();
+                CurrentScene = NextScene;
+
+                SetupSceneVars(CurrentScene);
+                OnSceneTransition(lastScene, NextScene);
+
+                if (CurrentScene != null && !CurrentScene.hasBegun)
+                    CurrentScene.Begin();
+            }
+        }
+        
+        /// <summary>
+        /// Updates background scenes.
+        /// </summary>
+        private void UpdateBackgroundScenes()
+        {
+            // Every scene collects data sent from other scenes
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(1))
+                {
+                    bt = bt.ToggleBit(1);
+                    if (bgPriorities.Count > 0)
+                        sc.GetDataFromBgScenes(GatherBundlesFor(sc));
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+            // BeforeUpdate() Phase
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(2))
+                {
+                    bt = bt.ToggleBit(2);
+                    sc.BeforeUpdate();
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+            // Update() Phase
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(3))
+                {
+                    bt = bt.ToggleBit(3);
+                    sc.Update();
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+            // AfterUpdate() Phase
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(4))
+                {
+                    bt = bt.ToggleBit(4);
+                    sc.AfterUpdate();
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+            // Every scene sends data to other scenes
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(5))
+                {
+                    bt = bt.ToggleBit(5);
+                    if (bgPriorities.Count > 0)
+                        ProcessDataBundlesFrom(sc, sc.SendDataToBgScenes());
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+        }
+
+        /// <summary>
+        /// Returns the DataBundles for the current scene which other scenes sent (if any).
+        /// </summary>
+        /// <param name="scene">The scene for which the DataBundles are</param>
+        /// <returns>List of DataBundles or empty list if there are none</returns>
+        private List<DataBundle> GatherBundlesFor(Scene scene)
+        {
+            sceneBundles.TryGetValue(scene, out List<DataBundle> bundles);
+
+            if (bundles != null)
+                sceneBundles.Remove(scene);
+            else
+                bundles = new List<DataBundle>();
+
+            return bundles;
+        }
+
+        /// <summary>
+        /// Gathers and categorizes DataBundles for each scene (if any passed).
+        /// </summary>
+        /// <param name="scene">The scene which sent the data bundles</param>
+        /// <param name="bundles">The list of data bundles</param>
+        private void ProcessDataBundlesFrom(Scene scene, List<DataBundle> bundles)
+        {
+            // If there aren't any bundles, don't process it
+            if (scene == null || bundles == null || bundles.Count == 0)
+                return;
+
+            foreach (DataBundle db in bundles)
+            {
+
+                // If somehow the verification is skipped, this check fixes a null pointer exception below
+                if (!db.Has("toScene"))
+                    continue;
+                
+                // Process the DataBundle data
+                Scene sc = db.Get<Scene>("toScene");
+                db.Remove("toScene");
+                db.Add("fromScene", scene);
+
+                // Set the data bundle
+                if (!sceneBundles.ContainsKey(sc))
+                    sceneBundles.Add(sc, new List<DataBundle>());
+                sceneBundles[sc].Add(db);
+            }
+
+        }
+
+        #endregion
+
+        #endregion
+
+        #endregion
+
+        #region Rendering
+
+        internal void UpdateSceneSizes()
+        {
+            RenderPosition = new Vector2(Base.ViewPadding, Base.ViewPadding/2);
+            int nwid = Base.Viewport.Width;
+            int nhei = Base.Viewport.Height;
+
+            CurrentScene.SceneTexture = new RenderTarget2D(Base.Graphics.GraphicsDevice, nwid, nhei);
+            foreach (Scene sc in backgroundScenes)
+            {
+                sc.SceneTexture = null;
+                sc.SceneTexture = new RenderTarget2D(Base.Graphics.GraphicsDevice, nwid, nhei);
+            }
+
+        }
+
+        public RenderTarget2D RenderSceneToRenderTarget(Scene scene, RenderTarget2D tar)
+        {
+            if (scene == null)
+                return null;
+
+            // Set up the rendering target
+            Base.Graphics.GraphicsDevice.Viewport = Base.Viewport;
+            Base.Graphics.GraphicsDevice.SetRenderTarget(tar);
+            Base.Graphics.GraphicsDevice.Clear(Base.ClearColor);
+
+            // Call the render phases
+            scene.BeforeRender();
+            scene.Render();
+            scene.AfterRender();
+
+            // Restore the render target to screen
+            Base.Graphics.GraphicsDevice.SetRenderTarget(null);
+            return tar;
+        }
+
+        protected virtual void RenderCore()
+        {
+
+            if (CurrentScene == null)
+                return;
+            
+            // Resizing the screen should be applied to all the textures
+
+            RenderSceneToRenderTarget(CurrentScene, CurrentScene.SceneTexture);
+
+            Base.Graphics.GraphicsDevice.SetRenderTarget(null);
+            Base.Graphics.GraphicsDevice.Viewport = Base.Viewport;
+            Base.Graphics.GraphicsDevice.Clear(Base.ClearColor);
+
+            Draw.SpriteBatch.Begin();
+
+            Draw.SpriteBatch.Draw(CurrentScene.SceneTexture, Vector2.Zero-new Vector2(Base.ViewPadding, Base.ViewPadding / 2), Color.White);
+
+            Draw.SpriteBatch.End();
+            
+        }
+
+        #endregion
+
+    }
+}

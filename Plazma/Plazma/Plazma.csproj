@@ -79,6 +79,7 @@
     <Compile Include="Components\Platformer\JumpThrough.cs" />
     <Compile Include="Components\Platformer\OneWayer.cs" />
     <Compile Include="GlobalSuppressions.cs" />
+    <Compile Include="Interfaces\IBgSceneEvents.cs" />
     <Compile Include="Interfaces\ILateUpdatable.cs" />
     <Compile Include="Interfaces\ITriggerable.cs" />
     <Compile Include="PlazmaEngine\Basic\Actor.cs" />
@@ -103,7 +104,10 @@
     <Compile Include="Utilities\Graphics\Particles\ParticleSystem.cs" />
     <Compile Include="Utilities\Graphics\Particles\ParticleType.cs" />
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
+    <Compile Include="Utilities\Managers\SceneManager.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\MiscUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
     <Compile Include="Utilities\Persistence\Binary\FileDataStore.cs" />
@@ -151,6 +155,7 @@
     <Compile Include="Utilities\OtherUtilities\Lists\TagLists.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\VirtualMap.cs" />
     <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\Tracker.cs" />
+    <Compile Include="Utilities\Universal\PriorityList.cs" />
     <Compile Include="Utilities\Universal\RandomChooser.cs" />
     <Compile Include="Utilities\Universal\RectBounds.cs" />
     <Compile Include="Utilities\OtherUtilities\CoroutinesAndTimers\Coroutine.cs" />

@@ -19,6 +19,8 @@ namespace Plazma
 
         #region Scene vars
 
+        public RenderTarget2D SceneTexture; // Scene is drawn to this texture
+
         internal bool hasBegun = false; // Used to tell whether the scene has called the Begin() method only once.
         internal bool DestroySelf; // Used to tell whether the scene is being destroyed (when the End() method is called)
 
@@ -103,6 +105,7 @@ namespace Plazma
             HelperEntity = new Entity();
             Add(HelperEntity);
 
+            SceneTexture = new RenderTarget2D(Base.Graphics.GraphicsDevice, Base.ViewWidth, Base.ViewHeight);
         }
 
         public void SetActualDepth(Entity entity)
@@ -189,6 +192,19 @@ namespace Plazma
 
         #region Updatable
 
+        /// <summary>
+        /// Method that is called before the BeforeUpdate() to consume the data sent
+        /// from different scenes working in the background, if any.
+        /// </summary>
+        /// <param name="data">List of data bundles from different background scenes.
+        /// (Note: To get from which scene was the DataBundle sent, check the key 'fromScene')</param>
+        public virtual void GetDataFromBgScenes(List<DataBundle> data)
+        {
+        }
+
+        /// <summary>
+        /// Method that is called before Update() used mainly for early preparations.
+        /// </summary>
         public virtual void BeforeUpdate()
         {
             if (!Paused)
@@ -213,6 +229,9 @@ namespace Plazma
             }
         }
 
+        /// <summary>
+        /// The main scene loop goes here.
+        /// </summary>
         public virtual void Update()
         {
 
@@ -233,6 +252,10 @@ namespace Plazma
             }
         }
 
+        /// <summary>
+        /// Method that is called after the Update() used for all kinds of stuff before the
+        /// scene is drawn.
+        /// </summary>
         public virtual void AfterUpdate()
         {
             // Call the assigned action on the end of after update
@@ -255,6 +278,19 @@ namespace Plazma
                 OnEndOfFrame();
                 OnEndOfFrame = null;
             }
+        }
+
+        /// <summary>
+        /// Method that is called just before the frame ends. Used to send data to different
+        /// background scenes.
+        /// </summary>
+        /// <returns>A list of data bundles for every scene. (Note: The destination scene in
+        /// the DataBundle should be marked with the key 'toScene'.)</returns>
+        public virtual List<DataBundle> SendDataToBgScenes()
+        {
+            List<DataBundle> data = new List<DataBundle>();
+
+            return data;
         }
 
         #endregion

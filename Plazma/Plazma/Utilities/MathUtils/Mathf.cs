@@ -651,6 +651,19 @@ namespace Plazma.Utilities.MathUtils
 
         #region Other fuctions
 
+        public static int CountAppearances<T>(T[] arr, T el)
+        {
+            int num = 0;
+
+            foreach (T item in arr)
+            {
+                if (item.Equals(el))
+                    num++;
+            }
+
+            return num;
+        }
+
         /// <summary>
         /// returns sqrt( x * x + y * y )
         /// </summary>

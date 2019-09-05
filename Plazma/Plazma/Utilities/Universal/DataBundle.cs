@@ -94,6 +94,15 @@ namespace Plazma
             }
         }
 
+        /// <summary>
+        /// Removes a record with the given key.
+        /// </summary>
+        public void Remove(object key)
+        {
+            if (data.ContainsKey(key))
+                data.Remove(key);
+        }
+
         #endregion
 
     }

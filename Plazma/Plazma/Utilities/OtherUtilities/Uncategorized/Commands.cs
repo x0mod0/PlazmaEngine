@@ -821,6 +821,7 @@ namespace Plazma.Utilities.Other
         private static void Window(float scale = 2.5f)
         {
             Base.SetWindowed((int)(Base.Width * scale), (int)(Base.Height * scale));
+            Base.SceneManager.UpdateSceneSizes();
         }
 
         [Command("help", "Shows usage help for a given command","",false)]
