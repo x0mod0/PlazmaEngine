@@ -9,10 +9,12 @@ using System.Threading.Tasks;
 
 namespace Plazma
 {
+    /*
     /// <summary>
     /// Add this to the scene to add view independent entites (entities remain in the same position of the screen).
     /// (Handles adding and removing entities from scene.)
     /// </summary>
+    [Obsolete]
     public class UIRenderer : Renderer
     {
 
@@ -160,4 +162,5 @@ namespace Plazma
         #endregion
 
     }
+    */
 }

@@ -1,10 +1,12 @@
-﻿using System;
+﻿using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
 
 namespace Plazma.UI
 {
-    [UndisablableEntity]
     public class UILabelList : UIElement
     {
 
@@ -36,13 +38,15 @@ namespace Plazma.UI
             toAdd = new List<UILabel>();
         }
 
-        public override void Added(Scene scene)
+        public override void Awake(Scene scene)
         {
-            base.Added(scene);
+            base.Awake(scene);
             // Add all the labels that weren't added when the room started
+
             foreach (UILabel lbl in labels)
                 if (lbl.Scene == null)
-                    scene.Add(lbl);
+                    scene.Add(lbl, renderer.depthLayer);
+
         }
 
         #endregion
@@ -76,7 +80,7 @@ namespace Plazma.UI
             }
             else
                 toAdd.Add(lbl);
-            
+
         }
 
         public void Update(int index, string label)
@@ -119,7 +123,7 @@ namespace Plazma.UI
         }
 
         #endregion
-        
+
         #region Stacking Functions
 
         public void StackVertically(string label)
@@ -136,7 +140,7 @@ namespace Plazma.UI
             UILabel lbl = new UILabel(pos, label);
             lbl.Position.Y += VerticalSpacing;
             Add(lbl);
-            
+
         }
 
         public void StackVertically(UILabel lbl)
@@ -162,7 +166,7 @@ namespace Plazma.UI
                 pos.X -= HorizontalSpacing;
             }
             else
-                pos = labels[labels.Count - 1].Position + new Vector2(labels[labels.Count-1].TextWidth, 0);
+                pos = labels[labels.Count - 1].Position + new Vector2(labels[labels.Count - 1].TextWidth, 0);
 
             UILabel lbl = new UILabel(pos, label);
             lbl.Position.X += HorizontalSpacing;
@@ -253,8 +257,8 @@ namespace Plazma.UI
                 Height = labels[0].TextHeight;
             }
 
-            Width += 2*HorizontalSpacing;
-            Height += 2*VerticalSpacing;
+            Width += 2 * HorizontalSpacing;
+            Height += 2 * VerticalSpacing;
         }
 
         #endregion
@@ -266,7 +270,7 @@ namespace Plazma.UI
         public override void Update()
         {
             base.Update();
-            
+            /*
             if (renderer != null && toAdd.Count > 0)
             {
                 foreach (UILabel lbl in toAdd)
@@ -274,6 +278,7 @@ namespace Plazma.UI
                 toAdd.Clear();
                 RecalculateSize();
             }
+            */
         }
 
         public override void DebugRender(Camera camera)
@@ -284,13 +289,6 @@ namespace Plazma.UI
                 return;
 
             Draw.HollowRect(Position, Width - HorizontalSpacing, Height - VerticalSpacing, Color.IndianRed);
-        }
-
-        internal override void RemoveChildrenFromRenderer(UIRenderer rend)
-        {
-            // Remove all labels first
-            foreach (UILabel lbl in labels)
-                rend.Remove(lbl);
         }
 
         #endregion

@@ -34,10 +34,17 @@ namespace Plazma
         #endregion
 
         #region Content Directory
-#if !CONSOLE
-        private static string AssemblyDirectory = Path.GetDirectoryName(Assembly.GetEntryAssembly().Location);
+        private static string AssemblyDirectory
+        {
+#if ANDROID
+            get { return Path.GetDirectoryName(typeof(Base).GetTypeInfo().Assembly.Location); }
+#elif !CONSOLE
+            get { return Path.GetDirectoryName(Assembly.GetEntryAssembly().Location); }
 #endif
-        public static string ContentDirectory
+    }
+
+
+    public static string ContentDirectory
         {
 #if PS4
             get { return Path.Combine("/app0/", Instance.Content.RootDirectory); }
@@ -45,6 +52,9 @@ namespace Plazma
             get { return Path.Combine("rom:/", Instance.Content.RootDirectory); }
 #elif XBOXONE
             get { return Instance.Content.RootDirectory; }
+#elif ANDROID
+            //get { return Instance.Content.RootDirectory; }
+            get { return Path.Combine(AssemblyDirectory, Instance.Content.RootDirectory); }
 #else
             get { return Path.Combine(AssemblyDirectory, Instance.Content.RootDirectory); }
 #endif

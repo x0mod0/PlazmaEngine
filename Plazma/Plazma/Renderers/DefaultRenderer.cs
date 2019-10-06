@@ -10,14 +10,14 @@ namespace Plazma
     /// <summary>
     /// Used for displaying data from current scene.
     /// </summary>
-    public class AllRenderer : Renderer
+    public class DefaultRenderer : Renderer
     {
         public BlendState BlendState;
         public SamplerState SamplerState;
         public Effect Effect;
         public Camera Camera;
 
-        public AllRenderer()
+        public DefaultRenderer()
         {
             BlendState = BlendState.AlphaBlend;
             SamplerState = SamplerState.LinearClamp;

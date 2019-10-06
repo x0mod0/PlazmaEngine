@@ -21,7 +21,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
     <DebugSymbols>true</DebugSymbols>
     <OutputPath>bin\$(MonoGamePlatform)\$(Platform)\$(Configuration)\</OutputPath>
-    <DefineConstants>DEBUG;TRACE;LINUX</DefineConstants>
+    <DefineConstants>TRACE;DEBUG;LINUX, WINDOWS, ANDROID</DefineConstants>
     <DebugType>full</DebugType>
     <PlatformTarget>AnyCPU</PlatformTarget>
     <ErrorReport>prompt</ErrorReport>
@@ -31,7 +31,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
     <OutputPath>bin\$(MonoGamePlatform)\$(Platform)\$(Configuration)\</OutputPath>
-    <DefineConstants>TRACE;LINUX</DefineConstants>
+    <DefineConstants>TRACE;LINUX, WINDOWS, ANDROID</DefineConstants>
     <Optimize>true</Optimize>
     <DebugType>pdbonly</DebugType>
     <PlatformTarget>AnyCPU</PlatformTarget>
@@ -81,16 +81,20 @@
     <Compile Include="GlobalSuppressions.cs" />
     <Compile Include="Interfaces\IBgSceneEvents.cs" />
     <Compile Include="Interfaces\ILateUpdatable.cs" />
+    <Compile Include="Interfaces\IRenderable.cs" />
     <Compile Include="Interfaces\ITriggerable.cs" />
     <Compile Include="PlazmaEngine\Basic\Actor.cs" />
     <Compile Include="PlazmaEngine\GAccess.cs" />
     <Compile Include="PlazmaEngine\Basic\Level.cs" />
     <Compile Include="PlazmaEngine\Basic\Solid.cs" />
-    <Compile Include="Renderers\AllRenderer.cs" />
+    <Compile Include="Renderers\DefaultRenderer.cs" />
+    <Compile Include="Renderers\GUILayerRender.cs" />
     <Compile Include="Renderers\Renderer.cs" />
+    <Compile Include="Renderers\TypeRenderer.cs" />
     <Compile Include="Renderers\UIRenderer.cs" />
-    <Compile Include="UI\UIButton.cs" />
+    <Compile Include="UI\OLD\UIButtonOLD.cs" />
     <Compile Include="UI\UIElement.cs" />
+    <Compile Include="UI\OLD\UILabelListOLD.cs" />
     <Compile Include="UI\UILabel.cs" />
     <Compile Include="UI\UILabelList.cs" />
     <Compile Include="Utilities\Attributes.cs" />
@@ -104,7 +108,9 @@
     <Compile Include="Utilities\Graphics\Particles\ParticleSystem.cs" />
     <Compile Include="Utilities\Graphics\Particles\ParticleType.cs" />
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
+    <Compile Include="Utilities\Managers\GUIManager.cs" />
     <Compile Include="Utilities\Managers\SceneManager.cs" />
+    <Compile Include="Utilities\OtherUtilities\Lists\UIComponentList.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\MiscUtils.cs" />

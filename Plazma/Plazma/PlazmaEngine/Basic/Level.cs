@@ -21,7 +21,7 @@ namespace Plazma
         #region References
 
         private Camera _camera;
-        public AllRenderer Renderer { get; protected set; }
+        public DefaultRenderer Renderer { get; protected set; }
 
         #endregion
 
@@ -41,7 +41,7 @@ namespace Plazma
         {
             // Initialize with main stuff
             Base.Instance.SetClearColor(Color.Black);
-            Renderer = new AllRenderer();
+            Renderer = new DefaultRenderer();
             Add(Renderer);
             Cameras = new Dictionary<string, Camera>();
 

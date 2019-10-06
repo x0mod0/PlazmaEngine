@@ -473,7 +473,8 @@ namespace Plazma.Utilities.Managers
             int nwid = Base.Viewport.Width;
             int nhei = Base.Viewport.Height;
 
-            CurrentScene.SceneTexture = new RenderTarget2D(Base.Graphics.GraphicsDevice, nwid, nhei);
+            if (CurrentScene != null)
+                CurrentScene.SceneTexture = new RenderTarget2D(Base.Graphics.GraphicsDevice, nwid, nhei);
             foreach (Scene sc in backgroundScenes)
             {
                 sc.SceneTexture = null;
@@ -496,6 +497,9 @@ namespace Plazma.Utilities.Managers
             scene.BeforeRender();
             scene.Render();
             scene.AfterRender();
+            scene.PostProcessing();
+            scene.RenderGUI();
+            scene.PostProcessingFinalize();
 
             // Restore the render target to screen
             Base.Graphics.GraphicsDevice.SetRenderTarget(null);

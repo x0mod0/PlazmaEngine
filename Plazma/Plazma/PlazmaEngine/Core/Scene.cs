@@ -1,7 +1,9 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Plazma.Components;
 using Plazma.Interfaces;
+using Plazma.UI;
 using Plazma.Utilities;
+using Plazma.Utilities.Managers;
 using Plazma.Utilities.Other;
 using System;
 using System.Collections;
@@ -55,7 +57,7 @@ namespace Plazma
         /// </summary>
         public EntityList Entities { get; private set; }
         /// <summary>
-        /// The collection of all renderers.
+        /// The collection of all renderers (not including GUI renderers)
         /// </summary>
         public RendererList Renderers { get; private set; }
         /// <summary>
@@ -75,10 +77,14 @@ namespace Plazma
         /// </summary>
         public SceneCollisionChecker CheckCollision;
         /// <summary>
+        /// The collection of all gui renderers, represented as layers
+        /// </summary>
+        public GUIManager GUI;
+        /// <summary>
         /// Collection of project content
         /// </summary>
         public readonly PContentManager Content;
-        
+
         #endregion
 
         #endregion
@@ -92,13 +98,14 @@ namespace Plazma
             Focused = false;
             TimeActive = 0f;
             RawTimeActive = 0f;
-            
+
             Content = new PContentManager();
             Tracker = new Tracker();
             TagLists = new TagLists();
             IntervalCheck = new SceneIntervals(this);
             Entities = new EntityList(this);
             Renderers = new RendererList(this);
+            GUI = new GUIManager(this);
             CheckCollision = new SceneCollisionChecker(this);
 
             actualDepthLookup = new Dictionary<int, double>();
@@ -210,13 +217,18 @@ namespace Plazma
             if (!Paused)
                 TimeActive += Base.DeltaTime;
             RawTimeActive += Base.RawDeltaTime;
-            
+
+
             Entities.UpdateLists();
             TagLists.UpdateLists();
             Renderers.UpdateLists();
+            GUI.UpdateLists();
 
             if (!Paused)
                 Entities.BeforeUpdate();
+
+            if (!Paused)
+                GUI.BeforeUpdate();
 
             if (!Paused)
                 Entities.LateBeforeUpdate();
@@ -239,6 +251,7 @@ namespace Plazma
             {
                 Entities.Update();
                 Renderers.Update();
+                GUI.Update();
             }
 
             if (!Paused)
@@ -265,9 +278,12 @@ namespace Plazma
                 OnEndOfAfterUpdate = null;
             }
 
-            // If the scene isnt paused, call after update method for active entities
+            // If the scene isn't paused, call after update method for active entities
             if (!Paused)
                 Entities.AfterUpdate();
+
+            if (!Paused)
+                GUI.AfterUpdate();
 
             if (!Paused)
                 Entities.LateAfterUpdate();
@@ -310,6 +326,22 @@ namespace Plazma
         public virtual void AfterRender()
         {
             Renderers.AfterRender();
+        }
+
+        /// <summary>
+        /// Event called at the end of the drawing lifecycle before the GUI is drawn.
+        /// Mainly intended for post-processing effects.
+        /// </summary>
+        public virtual void PostProcessing()
+        {
+        }
+
+        /// <summary>
+        /// Event called at the end of the drawing lifecycle after the GUI is drawn.
+        /// Mainly intended for post-processing effects with GUI elements.
+        /// </summary>
+        public virtual void PostProcessingFinalize()
+        {
         }
 
         #endregion
@@ -369,7 +401,12 @@ namespace Plazma
         #endregion
 
         #region Renderer Functions
-        
+
+        internal void RenderGUI()
+        {
+            GUI.Render();
+        }
+
         /// <summary>
         /// Shortcut function to add a Renderer to the Renderer list
         /// </summary>
@@ -414,6 +451,44 @@ namespace Plazma
         #region Entity Functions
 
         #region Add/Remove functions
+
+        #region UI element adding/removing
+
+        /// <summary>
+        /// Add a UI element to the screen to layer 0
+        /// </summary>
+        public void Add(UIElement uiElement)
+        {
+            Add(uiElement, 0);
+        }
+
+        /// <summary>
+        /// Add a UI element to a specific layer.
+        /// </summary>
+        public void Add(UIElement uiElement, int layer)
+        {
+            GUI.Add(uiElement, layer);
+        }
+
+        /// <summary>
+        /// Tries to find and remove the provided UIElement
+        /// </summary>
+        /// <param name="uiElement"></param>
+        public void Remove(UIElement uiElement)
+        {
+            GUI.Remove(uiElement, null);
+        }
+
+        /// <summary>
+        /// Removes the UIElement from the given layer, if it exists.
+        /// </summary>
+        public void Remove(UIElement uiElement, int layer)
+        {
+            GUI.Remove(uiElement, layer);
+        }
+
+        #endregion
+
 
         /// <summary>
         /// Shortcut function for adding an Entity to the Scene's Entities list

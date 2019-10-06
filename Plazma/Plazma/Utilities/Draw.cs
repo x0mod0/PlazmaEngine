@@ -411,9 +411,9 @@ namespace Plazma
 		/// Method that generates a single color texture of the given dimensions
 		/// </summary>
 		/// <returns>The single color texture.</returns>
-		/// <param name="width">Width.</param>
-		/// <param name="height">Height.</param>
-		/// <param name="color">Color.</param>
+		/// <param name="width">Width of the texture</param>
+		/// <param name="height">Height of the texture</param>
+		/// <param name="color">Color of the new texture</param>
 		public static Texture2D CreateSingleColorTexture(int width, int height, Color color)
         {
             var texture = new Texture2D(Base.Instance.GraphicsDevice, width, height);

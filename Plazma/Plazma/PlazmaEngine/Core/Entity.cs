@@ -13,7 +13,7 @@ using System.Threading.Tasks;
 namespace Plazma
 {
     [Tracked(true)]
-    public class Entity : IUpdatable, ITriggerable, IEnumerable, IEnumerable<Component>
+    public class Entity : IUpdatable, ITriggerable, IRenderable, IEnumerable, IEnumerable<Component>
     {
 
         #region Fields
@@ -799,6 +799,9 @@ namespace Plazma
         {
             return GetEnumerator();
         }
+
+        bool IRenderable.Visible { get => this.Visible; set => this.Visible = value; }
+
 
         #endregion
 

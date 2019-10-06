@@ -1,4 +1,5 @@
-﻿using Microsoft.Xna.Framework; 
+﻿using Microsoft.Xna.Framework;
+using Plazma.Renderers;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -8,8 +9,9 @@ using System.Threading.Tasks;
 
 namespace Plazma.UI
 {
+    /*
     [UndisablableEntity]
-    public class UIButton : UIElement
+    public class UIButtonOLD : UIElement
     {
 
         #region Fields
@@ -26,7 +28,7 @@ namespace Plazma.UI
         public bool IsClickable; // Tells whether or not can the button recieve input
         public new int Width { get; private set; } // Width of the button
         public new int Height { get; private set; } // Height of the button
-        public UILabel ButtonText { get; private set; } // Label containg the text of the button
+        public UILabelOLD ButtonText { get; private set; } // Label containg the text of the button
         public Color ButtonColor { get; private set; } // Button color if the button has no sprites assigned
 
         /// <summary>
@@ -54,14 +56,14 @@ namespace Plazma.UI
         /// <summary>
         /// Creates a button with a given text and sprites at a given position. If no normal sprite is supplied, the default sprite will be drawn.
         /// </summary>
-        public UIButton(Vector2 position, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width = 16, int height = 16) : this((int)position.X, (int)position.Y, text, normalSprite, mouseOverSprite, mouseClickSprite, width, height)
+        public UIButtonOLD(Vector2 position, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width = 16, int height = 16) : this((int)position.X, (int)position.Y, text, normalSprite, mouseOverSprite, mouseClickSprite, width, height)
         {
         }
 
         /// <summary>
         /// Creates a button with a given text and sprites at a given position. If no normal sprite is supplied, the default sprite will be drawn.
         /// </summary>
-        public UIButton(int x, int y, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width=16, int height=16) : base(x,y)
+        public UIButtonOLD(int x, int y, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width=16, int height=16) : base(x,y)
         {
             // Set the initial values
             _dirtySprites = true;
@@ -74,7 +76,7 @@ namespace Plazma.UI
             btnHeld = new TriState();
 
             // Set the button text
-            ButtonText = new UILabel(new Vector2(x + width / 2, y + height / 2), text)
+            ButtonText = new UILabelOLD(new Vector2(x + width / 2, y + height / 2), text)
             {
                 HAlign = Text.HorizontalAlign.Center,
                 VAlign = Text.VerticalAlign.Center,
@@ -96,9 +98,9 @@ namespace Plazma.UI
 
         #region Overriden
 
-        public override void Added(Scene scene)
+        public override void Awake(Scene scene)
         {
-            base.Added(scene);
+            base.Awake(scene);
 
             // Add components after the button has been added to the scenes
             if (onNormalSprite != null)
@@ -253,17 +255,20 @@ namespace Plazma.UI
 
         }
 
-        protected override void SetRendererForChildren(UIRenderer rend)
+        protected override void SetRendererForChildren(GUILayerRenderer rend)
         {
             base.SetRendererForChildren(rend);
-
-            ButtonText.Depth = Depth - 5;           
+            
+            ButtonText.Depth = Depth - 5;          
             rend.Add(ButtonText);
+            
         }
 
-        internal override void RemoveChildrenFromRenderer(UIRenderer rend)
+        internal override void RemoveChildrenFromRenderer(GUILayerRenderer rend)
         {
+            
             rend.Remove(ButtonText);
+            
         }
 
         #endregion
@@ -313,7 +318,7 @@ namespace Plazma.UI
         /// <summary>
         /// Sets the renderer of the button (used to display text. If no text is used, renderer is not needed).
         /// </summary>
-        public void SetUIRenderer(UIRenderer renderer)
+        public void SetUIRenderer(GUILayerRenderer renderer)
         {
             if (this.renderer != null)
                 return;
@@ -334,7 +339,7 @@ namespace Plazma.UI
         /// Sets the current button text via the UILabel adding it to the scene automatically.
         /// </summary>
         /// <param name="label">The UILabel object to be set as the current button text.</param>
-        public void SetText(UILabel label)
+        public void SetText(UILabelOLD label)
         {
             if (ButtonText != null)
             {
@@ -343,7 +348,7 @@ namespace Plazma.UI
                 ButtonText = null;
             }
             ButtonText = label;
-            ButtonText.Depth = Depth - 2;
+            //ButtonText.Depth = Depth - 2;
             Scene.Add(ButtonText);
         }
 
@@ -409,4 +414,5 @@ namespace Plazma.UI
         #endregion
 
     }
+    */
 }

@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 
 namespace Plazma.UI
 {
-    [UndisablableEntity]
+    
     public class UILabel : UIElement
     {
 
@@ -28,14 +28,14 @@ namespace Plazma.UI
 
         #region Constructors
 
-        public UILabel(int x, int y, string text = "") : this(new Vector2(x, y), text)
+        public UILabel(int x, int y, string text = "",float scale=1f) : this(new Vector2(x, y), text,scale)
         {
         }
-        public UILabel(Vector2 position, string text = "") : base(position)
+        public UILabel(Vector2 position, string text = "", float scale=1f) : base(position)
         {
             _degAngle = 0;
             _text = text;
-            _scale = Vector2.One;
+            _scale = new Vector2(scale);
             _offset = Vector2.Zero;
             col = Color.White;
             fnt = Draw.DefaultFont;
@@ -78,13 +78,7 @@ namespace Plazma.UI
 
             if (!Base.Instance.IsUIDebugOn)
                 return;
-            Draw.HollowRect(Position-textRef.Origin, TextWidth, TextHeight, Color.IndianRed);
-        }
-        protected override void SetRendererForChildren(UIRenderer rend)
-        {
-            base.SetRendererForChildren(rend);
-
-
+            Draw.HollowRect(Position - textRef.Origin, TextWidth, TextHeight, Color.IndianRed);
         }
 
         #endregion
@@ -93,7 +87,7 @@ namespace Plazma.UI
 
         int getTextWidth()
         {
-            int wid = (int)( (textRef.Width) * textRef.Scale.X);
+            int wid = (int)((textRef.Width) * textRef.Scale.X);
             return wid;
         }
 
