@@ -57,10 +57,10 @@
     <Compile Include="Components\Base\CollidableComponent.cs" />
     <Compile Include="Components\Base\Component.cs" />
     <Compile Include="Components\Base\UpdatableComponent.cs" />
-    <Compile Include="Components\Graphics\Image.cs" />
+    <Compile Include="Components\Graphics\Bitmaps\Image.cs" />
     <Compile Include="Components\Graphics\ParticleEmitter.cs" />
     <Compile Include="Components\Graphics\RenderableComponent.cs" />
-    <Compile Include="Components\Graphics\Sprite.cs" />
+    <Compile Include="Components\Graphics\Bitmaps\Sprite.cs" />
     <Compile Include="Components\Graphics\Text\NumberText.cs" />
     <Compile Include="Components\Graphics\Text\OutlineText.cs" />
     <Compile Include="Components\Graphics\Text\PixelText.cs" />
@@ -93,8 +93,9 @@
     <Compile Include="Renderers\TypeRenderer.cs" />
     <Compile Include="Renderers\UIRenderer.cs" />
     <Compile Include="UI\OLD\UIButtonOLD.cs" />
+    <Compile Include="UI\UIButton.cs" />
     <Compile Include="UI\UIElement.cs" />
-    <Compile Include="UI\OLD\UILabelListOLD.cs" />
+    <Compile Include="UI\UIImage.cs" />
     <Compile Include="UI\UILabel.cs" />
     <Compile Include="UI\UILabelList.cs" />
     <Compile Include="Utilities\Attributes.cs" />
@@ -110,9 +111,11 @@
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
     <Compile Include="Utilities\Managers\GUIManager.cs" />
     <Compile Include="Utilities\Managers\SceneManager.cs" />
+    <Compile Include="Utilities\Managers\UIElements.cs" />
     <Compile Include="Utilities\OtherUtilities\Lists\UIComponentList.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\DebugUIImage.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\MiscUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />

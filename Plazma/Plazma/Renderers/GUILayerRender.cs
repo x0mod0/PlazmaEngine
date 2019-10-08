@@ -1,4 +1,5 @@
-﻿using Plazma.UI;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Plazma.UI;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,6 +46,40 @@ namespace Plazma.Renderers
 
         #endregion
 
+        #region Overriden
+        public override void Add(UIElement renderable)
+        {
+            if (!renderables.Contains(renderable))
+                renderables.Add(renderable);
+
+        }
+
+        public override void Remove(UIElement renderable)
+        {
+            if (renderables.Contains(renderable))
+            {
+                renderables.Remove(renderable);
+            }
+        }
+
+        public override void Render(Scene scene)
+        {
+            Draw.SpriteBatch.Begin(SpriteSortMode.Deferred, BlendState, SamplerState, DepthStencilState.None, RasterizerState.CullNone, Effect, Camera.Matrix * Base.ScreenMatrix);
+
+            var toRend = renderables.OrderByDescending(x => x.Depth).ToList();
+            foreach (UIElement obj in toRend)
+            {
+                if (obj.Visible)
+                    obj.Render();
+                if (Base.Instance.IsDebugOn)
+                    obj.DebugRender(Camera);
+            }
+
+            Draw.SpriteBatch.End();
+        }
+
+        #endregion
+
         #region Functions
 
         private void UpdateLayerActivitiy()
@@ -61,8 +96,6 @@ namespace Plazma.Renderers
         }
 
         #endregion
-
-        
 
     }
 }

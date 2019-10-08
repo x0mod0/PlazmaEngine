@@ -33,7 +33,6 @@ namespace Plazma.Utilities.Managers
 
         List<(UIElement, int)> toAdd;
         List<UIElement> toAwake, toRemove;
-        HashSet<UIElement> adding, removing;
         #endregion
 
         public GUIManager(Scene scene)
@@ -44,8 +43,6 @@ namespace Plazma.Utilities.Managers
             toAwake = new List<UIElement>();
             toAdd = new List<(UIElement, int)>();
             toRemove = new List<UIElement>();
-            adding = new HashSet<UIElement>();
-            removing = new HashSet<UIElement>();
             elementLayers = new Dictionary<UIElement, int>();
         }
 
@@ -128,19 +125,34 @@ namespace Plazma.Utilities.Managers
 
         internal void UpdateLists()
         {
+            // Create copies of the lists as we might add/remove new data in
+            // the Added/Removed methods of the objects we are adding/removing
+            var toAddCopy = new List<(UIElement,int)>();
+            toAddCopy.AddRange(toAdd);
+            toAdd.Clear();
+
+            var toRemoveCopy = new List<UIElement>();
+            toRemoveCopy.AddRange(toRemove);
+            toRemove.Clear();
 
             #region Adding
-            if (toAdd.Count > 0)
+            if (toAddCopy.Count > 0)
             {
-                for (int i = 0; i < toAdd.Count; i++)
+                for (int i = 0; i < toAddCopy.Count; i++)
                 {
-                    var elem = toAdd[i];
+                    var elem = toAddCopy[i];
                     if (!elementLayers.ContainsKey(elem.Item1))
                     {
                         elementLayers.Add(elem.Item1,elem.Item2);
 
-                        if (!layerData.HasPriority(elem.Item2))
-                            layerData.Add(elem.Item2, new GUILayerRenderer());
+                        if (!layerData.HasPriority(elem.Item2)) {
+                            var rnd = new GUILayerRenderer
+                            {
+                                depthLayer = elem.Item2,
+                                GUI = this
+                            };
+                            layerData.Add(elem.Item2, rnd);
+                        }
                         var rend = layerData.GetElements(elem.Item2)[0];
 
                         // Add the element to the renderer and vice versa
@@ -155,37 +167,36 @@ namespace Plazma.Utilities.Managers
             #endregion
 
             #region Removing
-            if (toRemove.Count > 0)
+            if (toRemoveCopy.Count > 0)
             {
-                for (int i = 0; i < toRemove.Count; i++)
+                
+                for (int i = 0; i < toRemoveCopy.Count; i++)
                 {
-                    var elem = toRemove[i];
+                    var elem = toRemoveCopy[i];
                     if (elementLayers.ContainsKey(elem))
                     {
-
                         int layer = elementLayers[elem];
                         var rend = layerData.GetElements(layer)[0];
-                        rend.Remove(elem);
-                        elem.SetRenderer(null);
                         elementLayers.Remove(elem);
+
                         if (Scene != null)
                             elem.Removed(Scene);
+
+                        rend.Remove(elem);
+                        // Then remove the current object
+                        elem.SetRenderer(null);
                     }
                 }
-
-                toRemove.Clear();
-                removing.Clear();
             }
             #endregion
 
             #region Awaking
 
-            if (toAdd.Count > 0)
+            if (toAddCopy.Count > 0)
             {
-                foreach (var tpl in toAdd)
+                foreach (var tpl in toAddCopy)
                     toAwake.Add(tpl.Item1);
-                toAdd.Clear();
-                adding.Clear();
+                toAddCopy.Clear();
 
                 foreach (var elem in toAwake)
                     if (elem.Scene == Scene)
@@ -214,9 +225,26 @@ namespace Plazma.Utilities.Managers
 
             // Call Before Update for all elements
             foreach (int depth in depths)
-                foreach (var el in layerData.GetElements(depth)[0].GetAll())
+            {
+
+                // Prevent changing of list first
+                var data = new List<UIElement>();
+                var rend = layerData.GetElements(depth);
+                if (rend != null)
+                {
+                    if (rend[0] != null)
+                    {
+                        var origData = rend[0].GetAll();
+                        if (origData != null)
+                            data.AddRange(origData);
+                    }
+                }
+
+                // Then update instances
+                foreach (var el in data)
                     if (el.Active)
                         el.Update();
+            }
         }
 
         internal void AfterUpdate()

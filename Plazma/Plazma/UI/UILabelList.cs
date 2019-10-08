@@ -38,17 +38,6 @@ namespace Plazma.UI
             toAdd = new List<UILabel>();
         }
 
-        public override void Awake(Scene scene)
-        {
-            base.Awake(scene);
-            // Add all the labels that weren't added when the room started
-
-            foreach (UILabel lbl in labels)
-                if (lbl.Scene == null)
-                    scene.Add(lbl, renderer.depthLayer);
-
-        }
-
         #endregion
 
         #region Functions
@@ -75,7 +64,7 @@ namespace Plazma.UI
             labels.Add(lbl);
             if (renderer != null)
             {
-                renderer.Add(lbl);
+                Scene.GUI.Add(lbl,renderer.depthLayer);
                 RecalculateSize();
             }
             else
@@ -95,7 +84,7 @@ namespace Plazma.UI
         {
             if (this[index] == null || Scene == null)
                 return;
-            renderer.Remove(this[index]);
+            //renderer.Remove(this[index]);
             Scene.Remove(this[index]);
             labels.RemoveAt(index);
             RecalculateSize();
@@ -267,10 +256,19 @@ namespace Plazma.UI
 
         #region Overriden
 
+        public override void Awake(Scene scene)
+        {
+            base.Awake(scene);
+            // Add all the labels that weren't added when the room started
+
+            foreach (UILabel lbl in labels)
+                if (lbl.Scene == null)
+                    scene.Add(lbl, renderer.depthLayer);
+
+        }
+
         public override void Update()
         {
-            base.Update();
-            /*
             if (renderer != null && toAdd.Count > 0)
             {
                 foreach (UILabel lbl in toAdd)
@@ -278,7 +276,9 @@ namespace Plazma.UI
                 toAdd.Clear();
                 RecalculateSize();
             }
-            */
+
+            base.Update();
+            
         }
 
         public override void DebugRender(Camera camera)
@@ -289,6 +289,14 @@ namespace Plazma.UI
                 return;
 
             Draw.HollowRect(Position, Width - HorizontalSpacing, Height - VerticalSpacing, Color.IndianRed);
+        }
+
+        public override void Removed(Scene scene)
+        {
+            for (int i = 0; i < labels.Count; i++)
+                Scene.Remove(labels[i]);
+
+            base.Removed(scene);
         }
 
         #endregion

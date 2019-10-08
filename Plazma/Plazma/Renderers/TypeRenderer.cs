@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Plazma.Interfaces;
+using Plazma.Utilities.Managers;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,6 +24,7 @@ namespace Plazma.Renderers
         public Camera Camera;
         public BlendState BlendState;
         public Effect Effect;
+        public GUIManager GUI;
 
         #endregion
 
@@ -54,8 +56,6 @@ namespace Plazma.Renderers
             {
                 if (obj.Visible)
                     obj.Render();
-                if (Base.Instance.IsDebugOn)
-                    scene.Entities.DebugRender(Camera);
             }
 
             Draw.SpriteBatch.End();
@@ -71,13 +71,13 @@ namespace Plazma.Renderers
 
         #region Functions
 
-        public void Add(T renderable)
+        public virtual void Add(T renderable)
         {
             if (!renderables.Contains(renderable))
                 renderables.Add(renderable);
         }
 
-        public void Remove(T renderable)
+        public virtual void Remove(T renderable)
         {
             if (renderables.Contains(renderable))
                 renderables.Remove(renderable);
@@ -92,7 +92,7 @@ namespace Plazma.Renderers
         {
             renderables.Clear();
         }
-
+        
         public List<T> GetAll()
         {
             return renderables;

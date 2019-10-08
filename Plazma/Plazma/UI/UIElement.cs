@@ -11,6 +11,9 @@ using System.Threading.Tasks;
 
 namespace Plazma.UI
 {
+    /// <summary>
+    /// Base UI Element
+    /// </summary>
     public class UIElement : IRenderable
     {
 
@@ -18,6 +21,7 @@ namespace Plazma.UI
 
         #region Main fields
 
+        public UIElement Parent;
         public Scene Scene { get; private set; }
         public Vector2 Position;
         protected GUILayerRenderer renderer;
@@ -32,7 +36,7 @@ namespace Plazma.UI
         public bool Active;
 
         public int Depth {
-            get { return (renderer != null) ? renderer.depthLayer + depth : depth; }
+            get { return (renderer != null) ? renderer.depthLayer + this.depth : this.depth; }
             set { depth = value; }
         }
 
@@ -145,9 +149,6 @@ namespace Plazma.UI
         internal void SetRenderer(GUILayerRenderer rend)
         {
             renderer = rend;
-            
-            if (rend != null)
-                depth = rend.depthLayer;
         }
 
         internal void SetScene(Scene scene)

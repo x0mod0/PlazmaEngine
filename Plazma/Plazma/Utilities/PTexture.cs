@@ -45,7 +45,7 @@ namespace Plazma
 
         #region Constructors
         
-        public PTexture() { }
+        public PTexture() {}
 
         public PTexture(Texture2D texture)
         {
@@ -166,7 +166,12 @@ namespace Plazma
         {
             Texture.Dispose();
         }
-        
+      
+        public void SetOffset(Vector2 offset)
+        {
+            DrawOffset = offset;
+        }
+
         #endregion
         
         #region Helpers

@@ -1,17 +1,10 @@
 ﻿using Microsoft.Xna.Framework;
-using Plazma.Renderers;
 using System;
 using System.Collections;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Plazma.UI
 {
-    /*
-    [UndisablableEntity]
-    public class UIButtonOLD : UIElement
+    public class UIButton : UIElement
     {
 
         #region Fields
@@ -20,16 +13,22 @@ namespace Plazma.UI
 
         bool _dirtySprites; // Refreshes values if flag is true
         int defaultWid, defaultHei; // Default width and height when there is no sprite
-        Sprite onNormalSprite, onMouseOverSprite, onMouseClickSprite; // Sprites that represent different states of the button
-        DefaultPlazmaSprite defaultSprite; // Shown when no sprite is added
+        UIImage onNormalSprite, onMouseOverSprite, onMouseClickSprite; // Sprites that represent different states of the button
+        DebugUIImage defaultSprite; // Shown when no sprite is added
         TriState btnHeld; // Tells whether the button is pressed/released okay or outside it's bounds (none-not held, false - pressed, true- held)
         float timeBtnHeld;
 
+        #region Public fields
+
         public bool IsClickable; // Tells whether or not can the button recieve input
-        public new int Width { get; private set; } // Width of the button
-        public new int Height { get; private set; } // Height of the button
-        public UILabelOLD ButtonText { get; private set; } // Label containg the text of the button
+        public int Width { get; private set; } // Width of the button
+        public int Height { get; private set; } // Height of the button
+        public UILabel ButtonText { get; private set; } // Label containg the text of the button
         public Color ButtonColor { get; private set; } // Button color if the button has no sprites assigned
+
+        #endregion
+
+        #region Actions
 
         /// <summary>
         /// Triggered every frame while the mouse is over button.
@@ -51,19 +50,21 @@ namespace Plazma.UI
 
         #endregion
 
+        #endregion
+
         #region Constructors
 
         /// <summary>
         /// Creates a button with a given text and sprites at a given position. If no normal sprite is supplied, the default sprite will be drawn.
         /// </summary>
-        public UIButtonOLD(Vector2 position, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width = 16, int height = 16) : this((int)position.X, (int)position.Y, text, normalSprite, mouseOverSprite, mouseClickSprite, width, height)
+        public UIButton(Vector2 position, string text, UIImage normalSprite, UIImage mouseOverSprite, UIImage mouseClickSprite, int width = 16, int height = 16) : this((int)position.X, (int)position.Y, text, normalSprite, mouseOverSprite, mouseClickSprite, width, height)
         {
         }
 
         /// <summary>
         /// Creates a button with a given text and sprites at a given position. If no normal sprite is supplied, the default sprite will be drawn.
         /// </summary>
-        public UIButtonOLD(int x, int y, string text, Sprite normalSprite, Sprite mouseOverSprite, Sprite mouseClickSprite, int width=16, int height=16) : base(x,y)
+        public UIButton(int x, int y, string text, UIImage normalSprite, UIImage mouseOverSprite, UIImage mouseClickSprite, int width = 16, int height = 16) : base(x, y)
         {
             // Set the initial values
             _dirtySprites = true;
@@ -75,49 +76,45 @@ namespace Plazma.UI
             timeBtnHeld = 0f;
             btnHeld = new TriState();
 
+            // Set the button images
+            onNormalSprite = normalSprite;
+            if (onNormalSprite != null)
+                onNormalSprite.Parent = this;
+            onMouseOverSprite = mouseOverSprite;
+            if (onMouseOverSprite != null)
+                onMouseOverSprite.Parent = this;
+            onMouseClickSprite = mouseClickSprite;
+            if (onMouseClickSprite != null)
+                onMouseClickSprite.Parent = this;
+
+            // Other initialization
+            defaultSprite = new DebugUIImage(Width, Height, 0, 0)
+            {
+                Position = Position,
+                Parent = this
+            };
+            defaultSprite.SetColor(ButtonColor);
+            
             // Set the button text
-            ButtonText = new UILabelOLD(new Vector2(x + width / 2, y + height / 2), text)
+            ButtonText = new UILabel(new Vector2(x + width / 2, y + height / 2), text)
             {
                 HAlign = Text.HorizontalAlign.Center,
                 VAlign = Text.VerticalAlign.Center,
-                Color = Color.Black
+                Color = Color.Black,
+                Parent = this
             };
             ButtonColor = Color.White;
 
-            // Set the button images
-            onNormalSprite = normalSprite;
-            onMouseOverSprite = mouseOverSprite;
-            onMouseClickSprite = mouseClickSprite;
-
-            // Other initialization
-            defaultSprite = new DefaultPlazmaSprite(Width, Height, 0, 0);
-            defaultSprite.SetColor(ButtonColor);
         }
-        
+
         #endregion
 
         #region Overriden
 
-        public override void Awake(Scene scene)
-        {
-            base.Awake(scene);
-
-            // Add components after the button has been added to the scenes
-            if (onNormalSprite != null)
-                Add(onNormalSprite);
-            if (onMouseOverSprite != null)
-                Add(onMouseOverSprite);
-            if (onMouseClickSprite != null)
-                Add(onMouseClickSprite);
-            if (defaultSprite != null)
-                Add(defaultSprite);
-
-        }
-
         public override void AfterUpdate()
         {
             base.AfterUpdate();
-            
+
             // Check if any change to the sprites was made
             if (_dirtySprites)
             {
@@ -127,26 +124,33 @@ namespace Plazma.UI
                 // Set the button width/height according to the sprite
                 if (onNormalSprite != null)
                 {
+                    onNormalSprite.Parent = this;
                     Width = onNormalSprite.Texture.Width;
                     Height = onNormalSprite.Texture.Height;
                 }
                 else if (onMouseOverSprite != null)
                 {
+                    onMouseOverSprite.Parent = this;
                     Width = onMouseOverSprite.Texture.Width;
                     Height = onMouseOverSprite.Texture.Height;
                 }
                 else if (onMouseClickSprite != null)
                 {
+                    onMouseClickSprite.Parent = this;
                     Width = onMouseClickSprite.Texture.Width;
                     Height = onMouseClickSprite.Texture.Height;
                 }
 
-                if (defaultSprite.Width!=Width || defaultSprite.Height != Height)
+                if (defaultSprite.Width != Width || defaultSprite.Height != Height)
                 {
-                    Remove(defaultSprite);
-                    defaultSprite = new DefaultPlazmaSprite(Width, Height, 0, 0);
+                    Scene.Remove(defaultSprite);
+                    defaultSprite = new DebugUIImage(Width, Height, 0, 0)
+                    {
+                        Position = Position,
+                        Parent = this
+                    };
                     defaultSprite.SetColor(ButtonColor);
-                    Add(defaultSprite);
+                    Scene.Add(defaultSprite);
                 }
 
                 _dirtySprites = false;
@@ -200,7 +204,7 @@ namespace Plazma.UI
                     }
 
 
-                    if (btnHeld.Value == TriState.TSValue.False && Input.leftMouseButtonDown && timeBtnHeld> HOLDING_TIME_CONSTANT)
+                    if (btnHeld.Value == TriState.TSValue.False && Input.leftMouseButtonDown && timeBtnHeld > HOLDING_TIME_CONSTANT)
                         btnHeld.Value = TriState.TSValue.True;
 
                     if (btnHeld.Value == TriState.TSValue.None && Input.leftMouseButtonPressed)
@@ -236,16 +240,16 @@ namespace Plazma.UI
                 else
                     defaultSprite.Visible = Visible;
             }
-            
+
         }
-        
+
         public override void DebugRender(Camera camera)
         {
             base.DebugRender(camera);
 
             if (!Base.Instance.IsUIDebugOn)
                 return;
-           // Console.WriteLine("" + Base.TargetResolutionScale);
+            // Console.WriteLine("" + Base.TargetResolutionScale);
             var np = Position;
             np.X = Position.X;
             np.Y = Position.Y;
@@ -255,20 +259,37 @@ namespace Plazma.UI
 
         }
 
-        protected override void SetRendererForChildren(GUILayerRenderer rend)
+        public override void Added(Scene scene)
         {
-            base.SetRendererForChildren(rend);
-            
-            ButtonText.Depth = Depth - 5;          
-            rend.Add(ButtonText);
-            
+            base.Added(scene);
+
+            // Add components after the button has been added to the scenes
+            if (onNormalSprite != null)
+                Scene.Add(onNormalSprite, renderer.depthLayer);
+            if (onMouseOverSprite != null)
+                Scene.Add(onMouseOverSprite, renderer.depthLayer);
+            if (onMouseClickSprite != null)
+                Scene.Add(onMouseClickSprite, renderer.depthLayer);
+            if (defaultSprite != null)
+                Scene.Add(defaultSprite, renderer.depthLayer);
+
+            ButtonText.Depth = -5;
+            scene.Add(ButtonText, renderer.depthLayer);
         }
 
-        internal override void RemoveChildrenFromRenderer(GUILayerRenderer rend)
+        public override void Removed(Scene scene)
         {
-            
-            rend.Remove(ButtonText);
-            
+            Scene.Remove(ButtonText);
+            if (onNormalSprite != null)
+                Scene.Remove(onNormalSprite);
+            if (onMouseOverSprite != null)
+                Scene.Remove(onMouseOverSprite);
+            if (onMouseClickSprite != null)
+                Scene.Remove(onMouseClickSprite);
+            if (defaultSprite != null)
+                Scene.Remove(defaultSprite);
+
+            base.Removed(scene);
         }
 
         #endregion
@@ -310,22 +331,11 @@ namespace Plazma.UI
             }
 
         }
-        
+
         #endregion
 
         #region Functions
 
-        /// <summary>
-        /// Sets the renderer of the button (used to display text. If no text is used, renderer is not needed).
-        /// </summary>
-        public void SetUIRenderer(GUILayerRenderer renderer)
-        {
-            if (this.renderer != null)
-                return;
-            this.renderer = renderer;
-            this.renderer.Add(ButtonText);
-        }
-        
         /// <summary>
         /// Sets the current button text
         /// </summary>
@@ -339,7 +349,7 @@ namespace Plazma.UI
         /// Sets the current button text via the UILabel adding it to the scene automatically.
         /// </summary>
         /// <param name="label">The UILabel object to be set as the current button text.</param>
-        public void SetText(UILabelOLD label)
+        public void SetText(UILabel label)
         {
             if (ButtonText != null)
             {
@@ -348,8 +358,8 @@ namespace Plazma.UI
                 ButtonText = null;
             }
             ButtonText = label;
-            //ButtonText.Depth = Depth - 2;
-            Scene.Add(ButtonText);
+            //ButtonText.Depth = Depth - 5; // Should be assigned to UILabel automatically
+            Scene.Add(ButtonText, renderer.depthLayer);
         }
 
         /// <summary>
@@ -364,16 +374,17 @@ namespace Plazma.UI
         /// Sets the sprite for normal display. If null is passed the previous sprite is removed.
         /// </summary>
         /// <param name="sprite">The new sprite to be set</param>
-        public void SetSpriteOnNormal(Sprite sprite)
+        public void SetSpriteOnNormal(UIImage sprite)
         {
             if (onNormalSprite != null)
             {
-                Remove(onNormalSprite);
+                Scene.Remove(onNormalSprite);
                 onNormalSprite = null;
             }
             onNormalSprite = sprite;
+            onNormalSprite.Position = Position;
             if (sprite != null)
-                Add(onNormalSprite);
+                Scene.Add(onNormalSprite, renderer.depthLayer);
             _dirtySprites = true;
         }
 
@@ -381,16 +392,17 @@ namespace Plazma.UI
         /// Sets the sprite for when mouse is over button. If null is passed the previous sprite is removed.
         /// </summary>
         /// <param name="sprite">The new sprite to be set</param>
-        public void SetSpriteMouseOver(Sprite sprite)
+        public void SetSpriteMouseOver(UIImage sprite)
         {
             if (onMouseOverSprite != null)
             {
-                Remove(onMouseOverSprite);
+                Scene.Remove(onMouseOverSprite);
                 onMouseOverSprite = null;
             }
             onMouseOverSprite = sprite;
+            onMouseOverSprite.Position = Position;
             if (sprite != null)
-                Add(onMouseOverSprite);
+                Scene.Add(onMouseOverSprite, renderer.depthLayer);
             _dirtySprites = true;
         }
 
@@ -398,21 +410,22 @@ namespace Plazma.UI
         /// Sets the sprite for when button is clicked. If null is passed the previous sprite is removed.
         /// </summary>
         /// <param name="sprite">The new sprite to be set</param>
-        public void SetSpriteMouseClick(Sprite sprite)
+        public void SetSpriteMouseClick(UIImage sprite)
         {
             if (onMouseClickSprite != null)
             {
-                Remove(onMouseClickSprite);
+                Scene.Remove(onMouseClickSprite);
                 onMouseClickSprite = null;
             }
             onMouseClickSprite = sprite;
+            onMouseClickSprite.Position = Position;
             if (sprite != null)
-                Add(onMouseClickSprite);
+                Scene.Add(onMouseClickSprite, renderer.depthLayer);
             _dirtySprites = true;
         }
 
         #endregion
 
     }
-    */
+
 }

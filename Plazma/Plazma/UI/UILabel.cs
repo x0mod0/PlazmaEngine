@@ -45,13 +45,6 @@ namespace Plazma.UI
             textRef.Scale = _scale;
         }
 
-        public override void Awake(Scene scene)
-        {
-            base.Awake(scene);
-            textRef.Position = Position;
-            Add(textRef);
-        }
-
         #endregion
 
         #region Properties
@@ -72,6 +65,14 @@ namespace Plazma.UI
 
         #region Overriden
 
+        public override void Awake(Scene scene)
+        {
+            base.Awake(scene);
+            textRef.Position = Position;
+            textRef.DrawText = Text;
+            Add(textRef);
+        }
+
         public override void DebugRender(Camera camera)
         {
             base.DebugRender(camera);
@@ -79,6 +80,12 @@ namespace Plazma.UI
             if (!Base.Instance.IsUIDebugOn)
                 return;
             Draw.HollowRect(Position - textRef.Origin, TextWidth, TextHeight, Color.IndianRed);
+        }
+
+        public override void Render()
+        {
+            base.Render();
+
         }
 
         #endregion
