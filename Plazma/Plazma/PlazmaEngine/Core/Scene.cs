@@ -23,9 +23,6 @@ namespace Plazma
 
         public RenderTarget2D SceneTexture; // Scene is drawn to this texture
 
-        internal bool hasBegun = false; // Used to tell whether the scene has called the Begin() method only once.
-        internal bool DestroySelf; // Used to tell whether the scene is being destroyed (when the End() method is called)
-
         public bool Paused;
         public bool Focused { get; protected set; }
         public float TimeActive;
@@ -93,7 +90,6 @@ namespace Plazma
 
         public Scene()
         {
-            DestroySelf = true;
             Paused = false;
             Focused = false;
             TimeActive = 0f;
@@ -157,23 +153,18 @@ namespace Plazma
             Focused = true;
             foreach (Entity entity in Entities)
                 entity.OnSceneBegin();
-            hasBegun = true;
         }
 
         public virtual void End()
         {
-            if (DestroySelf)
-            {
-                Focused = false;
-                Content.Dispose();
+            Focused = false;
 
-                foreach (Entity entity in Entities)
-                {
-                    entity.OnSceneEnd();
-                }
+            foreach (Entity entity in Entities)
+                entity.OnSceneEnd();
 
-                CleanUp();
-            }
+            Content.Dispose();
+            SceneTexture.Dispose();
+            CleanUp();
         }
 
         /// <summary>

@@ -21,7 +21,7 @@ namespace Plazma.Utilities.Managers
         After every BgScene completes their last phase, the SceneManager moves on to the CurrentScene
         and executes all the phases of the CurrentScene.
         Scene lifecycle:
-        GetDataFromBgScenes() -> BeforeUpdate() -> Update() -> AfterUpdate() -> SendDataToBgScenes()
+        BeforeUpdate() -> Update() -> AfterUpdate() -> SendDataToBgScenes() -> GetDataFromBgScenes()
     */
 
     /// <summary>
@@ -40,8 +40,6 @@ namespace Plazma.Utilities.Managers
         internal Scene CurrentScene;
         internal Scene NextScene;
 
-        Stack<Scene> sceneStack;
-
         #region Background Scene management
 
         // PriorityList already has a list of priorities, but to ensure that every
@@ -52,19 +50,28 @@ namespace Plazma.Utilities.Managers
 
         #endregion
 
-        #region Scene Updating
+        #region Scene Updating and stacking
 
         /*
          For every scene there is a byte that remembers whether the scene executed it or not.
          Each bit of that byte represents a phase in the life cycle of the scene:
-         1 - GetDataFromBgScenes()
-         2 - BeforeUpdate()
-         3 - Update()
-         4 - AfterUpdate()
-         5 - SendDataToBgScenes()
+         1 - BeforeUpdate()
+         2 - Update()
+         3 - AfterUpdate()
+         4 - SendDataToBgScenes()
+         5 - GetDataFromBgScenes()
         */
-        Dictionary<Scene, byte> eventUpdatedForScene;
-        Dictionary<Scene, List<DataBundle>> sceneBundles; // Keeps records of every Scene and every bundle it should get
+        readonly Dictionary<Scene, byte> eventUpdatedForScene;
+        readonly Dictionary<Scene, List<DataBundle>> sceneBundles; // Keeps records of every Scene and every bundle it should get
+
+        /*
+            Every scene has several main flags:
+            0 - Should we skip the scene's update methods (this flag is ignored for the CurrentScene)
+            1 - Should we skip the Input update for the scene
+        */
+        readonly Dictionary<Scene, byte> mainSceneFlags;
+        readonly Stack<Scene> sceneStack; // Stack of scenes that were active but set aside
+        readonly List<Scene> removedFromStack;
 
         #endregion
 
@@ -73,8 +80,7 @@ namespace Plazma.Utilities.Managers
             
             // Instantiate
             CurrentScene = NextScene = null;
-            sceneStack = new Stack<Scene>();
-
+            
             // Background scene management
             bgPriorities = new List<int>();
             backgroundScenes = new PriorityList<Scene>();
@@ -84,6 +90,10 @@ namespace Plazma.Utilities.Managers
             // Scene updating
             eventUpdatedForScene = new Dictionary<Scene, byte>();
             sceneBundles = new Dictionary<Scene, List<DataBundle>>();
+            mainSceneFlags = new Dictionary<Scene, byte>();
+            sceneStack = new Stack<Scene>();
+            removedFromStack = new List<Scene>();
+
         }
 
         #endregion
@@ -111,6 +121,43 @@ namespace Plazma.Utilities.Managers
         internal void SceneManagerDrawCycle()
         {
             RenderCore();
+        }
+
+        /// <summary>
+        /// Perform scene change
+        /// </summary>
+        private void ChangingCurrentScene()
+        {
+            if (CurrentScene != NextScene)
+            {
+                var lastScene = CurrentScene;
+                if (CurrentScene != null)
+                {
+                    CurrentScene.LoseFocus();
+
+                    if (!sceneStack.Contains(CurrentScene))
+                    {
+                        CurrentScene.End();
+                        RemoveSceneVars(CurrentScene);
+                    }
+                }
+                CurrentScene = NextScene;
+
+                SetupSceneVars(CurrentScene);
+                OnSceneTransition(lastScene, NextScene);
+
+                if (CurrentScene != null)
+                {
+                    if (!removedFromStack.Contains(CurrentScene))
+                    {
+                        CurrentScene.Begin();
+                    }
+                    else
+                        removedFromStack.Remove(CurrentScene);
+
+                    CurrentScene.GainFocus();
+                }
+            }
         }
 
         #endregion
@@ -187,16 +234,26 @@ namespace Plazma.Utilities.Managers
 
         private void SetupSceneVars(Scene scene)
         {
-            if (eventUpdatedForScene.ContainsKey(scene))
+            if (scene == null)
                 return;
-            eventUpdatedForScene.Add(scene, 0);
+
+            if (!eventUpdatedForScene.ContainsKey(scene))
+                eventUpdatedForScene.Add(scene, 0);
+
+            if (!mainSceneFlags.ContainsKey(scene))
+                mainSceneFlags.Add(scene, 0);
         }
 
         private void RemoveSceneVars(Scene scene)
         {
-            if (!eventUpdatedForScene.ContainsKey(scene))
+            if (scene == null)
                 return;
-            eventUpdatedForScene.Remove(scene);
+
+            if (eventUpdatedForScene.ContainsKey(scene))
+                eventUpdatedForScene.Remove(scene);
+
+            if (mainSceneFlags.ContainsKey(scene))
+                mainSceneFlags.Remove(scene);
         }
 
         private void ResetSceneVars()
@@ -217,35 +274,35 @@ namespace Plazma.Utilities.Managers
 
         private void UpdateCurrentScene()
         {
-            if (CurrentScene != null)
+            if (CurrentScene == null)
+                return;
+
+            // Force the main update phases
+            ForceUpdateScene(CurrentScene);
+
+            // Send DataBundles to other scenes
+            byte bt = eventUpdatedForScene[CurrentScene];
+            if (!bt.IsBitSet(4))
             {
-                // Gather DataBundles from other scenes
-                byte bt = eventUpdatedForScene[CurrentScene];
-                if (!bt.IsBitSet(1))
-                {
-                    bt = bt.ToggleBit(1);
-                    CurrentScene.GetDataFromBgScenes(GatherBundlesFor(CurrentScene));
-                    eventUpdatedForScene[CurrentScene] = bt;
-                }
+                bt = bt.ToggleBit(4);
 
-                // Force the main update phases
-                ForceUpdateScene(CurrentScene);
+                // Verify the Data
+                var ls = CurrentScene.SendDataToBgScenes();
+                foreach (DataBundle db in ls)
+                    VerifyCollectedDataBundle(db);
 
-                // Send DataBundles to other scenes
-                bt = eventUpdatedForScene[CurrentScene];
-                if (!bt.IsBitSet(5))
-                {
-                    bt = bt.ToggleBit(5);
-
-                    // Verify the Data
-                    var ls = CurrentScene.SendDataToBgScenes();
-                    foreach (DataBundle db in ls)
-                        VerifyCollectedDataBundle(db);
-
-                    ProcessDataBundlesFrom(CurrentScene, ls);
-                    eventUpdatedForScene[CurrentScene] = bt;
-                }
+                ProcessDataBundlesFrom(CurrentScene, ls);
+                eventUpdatedForScene[CurrentScene] = bt;
             }
+
+            // Gather DataBundles from other scenes
+            if (!bt.IsBitSet(5))
+            {
+                bt = bt.ToggleBit(5);
+                CurrentScene.GetDataFromBgScenes(GatherBundlesFor(CurrentScene));
+                eventUpdatedForScene[CurrentScene] = bt;
+            }
+
         }
 
         /// <summary>
@@ -256,19 +313,19 @@ namespace Plazma.Utilities.Managers
         {
             byte bt = eventUpdatedForScene[scene];
 
+            if (!bt.IsBitSet(1))
+            {
+                bt = bt.ToggleBit(1);
+                scene.BeforeUpdate();
+            }
             if (!bt.IsBitSet(2))
             {
                 bt = bt.ToggleBit(2);
-                scene.BeforeUpdate();
+                scene.Update();
             }
             if (!bt.IsBitSet(3))
             {
                 bt = bt.ToggleBit(3);
-                scene.Update();
-            }
-            if (!bt.IsBitSet(4))
-            {
-                bt = bt.ToggleBit(4);
                 scene.AfterUpdate();
             }
 
@@ -285,6 +342,38 @@ namespace Plazma.Utilities.Managers
             }
         }
 
+        /// <summary>
+        /// Sets the update state of a background scene (Current scene is not affected).
+        /// </summary>
+        /// <param name="scene">The scene which should be affected</param>
+        /// <param name="state">True if the scene should be updated, false otherwise</param>
+        public void SetUpdateState(Scene scene, bool state = true)
+        {
+            if (!mainSceneFlags.ContainsKey(scene))
+                return;
+
+            byte mf = mainSceneFlags[scene];
+            mf = state ? mf.UnsetBit(0) : mf.SetBit(0);
+            mainSceneFlags[scene] = mf;
+        }
+
+        /// <summary>
+        /// Sets the Input update state of a background scene.
+        /// </summary>
+        /// <param name="scene">The scene which should be affected</param>
+        /// <param name="state">True if the scene Input should be updated, false otherwise</param>
+        public void SetInputState(Scene scene, bool state = false)
+        {
+            if (!mainSceneFlags.ContainsKey(scene))
+                return;
+
+            byte mf = mainSceneFlags[scene];
+            mf = state ? mf.UnsetBit(1) : mf.SetBit(1);
+            mainSceneFlags[scene] = mf;
+        }
+
+
+
         #endregion
 
         #region Updating functions
@@ -297,10 +386,12 @@ namespace Plazma.Utilities.Managers
             // First remove all pending scenes from the background
             if (toRemoveFromBg.Count > 0)
             {
-                foreach ((int,Scene) item in toRemoveFromBg)
+                foreach ((int, Scene) item in toRemoveFromBg)
                 {
                     bgPriorities.Remove(item.Item1);
                     backgroundScenes.Remove(item.Item1, item.Item2);
+                    if (removedFromStack.Contains(item.Item2))
+                        removedFromStack.Remove(item.Item2);
                     RemoveSceneVars(item.Item2);
                     if (item.Item2 is IBgSceneEvents)
                         (item.Item2 as IBgSceneEvents).OnSceneRemovedFromBackground();
@@ -321,52 +412,20 @@ namespace Plazma.Utilities.Managers
                 toAddToBg.Clear();
             }
         }
-
-        /// <summary>
-        /// Perform scene change
-        /// </summary>
-        private void ChangingCurrentScene()
-        {
-            if (CurrentScene != NextScene)
-            {
-                var lastScene = CurrentScene;
-                if (CurrentScene != null)
-                    CurrentScene.End();
-                CurrentScene = NextScene;
-
-                SetupSceneVars(CurrentScene);
-                OnSceneTransition(lastScene, NextScene);
-
-                if (CurrentScene != null && !CurrentScene.hasBegun)
-                    CurrentScene.Begin();
-            }
-        }
-        
+       
         /// <summary>
         /// Updates background scenes.
         /// </summary>
         private void UpdateBackgroundScenes()
         {
-            // Every scene collects data sent from other scenes
+            
+            // BeforeUpdate() Phase
             foreach (Scene sc in backgroundScenes)
             {
                 byte bt = eventUpdatedForScene[sc];
                 if (!bt.IsBitSet(1))
                 {
                     bt = bt.ToggleBit(1);
-                    if (bgPriorities.Count > 0)
-                        sc.GetDataFromBgScenes(GatherBundlesFor(sc));
-                }
-                eventUpdatedForScene[sc] = bt;
-            }
-
-            // BeforeUpdate() Phase
-            foreach (Scene sc in backgroundScenes)
-            {
-                byte bt = eventUpdatedForScene[sc];
-                if (!bt.IsBitSet(2))
-                {
-                    bt = bt.ToggleBit(2);
                     sc.BeforeUpdate();
                 }
                 eventUpdatedForScene[sc] = bt;
@@ -376,9 +435,9 @@ namespace Plazma.Utilities.Managers
             foreach (Scene sc in backgroundScenes)
             {
                 byte bt = eventUpdatedForScene[sc];
-                if (!bt.IsBitSet(3))
+                if (!bt.IsBitSet(2))
                 {
-                    bt = bt.ToggleBit(3);
+                    bt = bt.ToggleBit(2);
                     sc.Update();
                 }
                 eventUpdatedForScene[sc] = bt;
@@ -388,9 +447,9 @@ namespace Plazma.Utilities.Managers
             foreach (Scene sc in backgroundScenes)
             {
                 byte bt = eventUpdatedForScene[sc];
-                if (!bt.IsBitSet(4))
+                if (!bt.IsBitSet(3))
                 {
-                    bt = bt.ToggleBit(4);
+                    bt = bt.ToggleBit(3);
                     sc.AfterUpdate();
                 }
                 eventUpdatedForScene[sc] = bt;
@@ -400,11 +459,24 @@ namespace Plazma.Utilities.Managers
             foreach (Scene sc in backgroundScenes)
             {
                 byte bt = eventUpdatedForScene[sc];
+                if (!bt.IsBitSet(4))
+                {
+                    bt = bt.ToggleBit(4);
+                    if (bgPriorities.Count > 0)
+                        ProcessDataBundlesFrom(sc, sc.SendDataToBgScenes());
+                }
+                eventUpdatedForScene[sc] = bt;
+            }
+
+            // Every scene collects data sent from other scenes
+            foreach (Scene sc in backgroundScenes)
+            {
+                byte bt = eventUpdatedForScene[sc];
                 if (!bt.IsBitSet(5))
                 {
                     bt = bt.ToggleBit(5);
                     if (bgPriorities.Count > 0)
-                        ProcessDataBundlesFrom(sc, sc.SendDataToBgScenes());
+                        sc.GetDataFromBgScenes(GatherBundlesFor(sc));
                 }
                 eventUpdatedForScene[sc] = bt;
             }
@@ -457,6 +529,104 @@ namespace Plazma.Utilities.Managers
                 sceneBundles[sc].Add(db);
             }
 
+        }
+
+        #endregion
+
+        #region Scene Stacking
+
+        /// <summary>
+        /// Pushes a scene to stack.
+        /// </summary>
+        /// <param name="scene">The scene to be pushed to the stack</param>
+        public void PushScene(Scene scene)
+        {
+            if (scene == null)
+                return;
+            PushScene(scene, null);
+        }
+
+        /// <summary>
+        /// Pushes a scene to stack. If the Current scene is supplied as
+        /// the first argument, a replacement scene needs to be specified.
+        /// </summary>
+        /// <param name="scene">The scene to be pushed to the scene stack</param>
+        /// <param name="replacedBy">The replacement scene, if the current scene is being pushed to stack</param>
+        public void PushScene(Scene scene, Scene replacedBy = null)
+        {
+            if (scene == null)
+                return;
+
+            if (scene == CurrentScene && replacedBy == null)
+                throw new Exception("Cannot push current scene to stack as no replacement scene is provided.");
+
+            if (mainSceneFlags.ContainsKey(scene))
+            {
+                byte mf = mainSceneFlags[scene];
+                mf.SetBit(0); // Dont update scene when on stack
+                mf.SetBit(1); // Dont update scene input when on stack
+                mainSceneFlags[scene] = mf;
+            }
+
+            sceneStack.Push(scene);
+
+            // If we pushed the current scene, set the new scene as current
+            if (scene == CurrentScene)
+                SetScene(replacedBy);
+
+        }
+
+        /// <summary>
+        /// Peeks at top of stack and returns the upmost Scene. (Note: if the scene is used as
+        /// background scene or Current scene, the scene's main flags should be changed manually).
+        /// </summary>
+        /// <returns>Returns scene from top of stack if any, null if nothing is there</returns>
+        public Scene PeekTopScene()
+        {
+            if (sceneStack.Count == 0)
+                return null;
+
+            return sceneStack.Peek();
+        }
+
+        /// <summary>
+        /// Pops scene from the top of the stack. (Note: Scene's main update flag is enabled, so
+        /// that the scene keeps updating after being poped. Other flags need to be set manually).
+        /// </summary>
+        /// <returns>Returns scene from top of stack if any; null otherwise.</returns>
+        public Scene PopScene()
+        {
+            if (sceneStack.Count == 0)
+                return null;
+
+            Scene sc = sceneStack.Pop();
+
+            if (mainSceneFlags.ContainsKey(sc))
+            {
+                byte mf = mainSceneFlags[sc];
+                mf.UnsetBit(0);
+            }
+
+            removedFromStack.Add(sc);
+            return sc;
+        }
+
+        /// <summary>
+        /// Returns the size of the stack
+        /// </summary>
+        public int StackCount()
+        {
+            return sceneStack.Count;
+        }
+
+        /// <summary>
+        /// Tells whether a scene is placed on the stack or not.
+        /// </summary>
+        /// <param name="scene">The scene to check for</param>
+        /// <returns></returns>
+        public bool StackContains(Scene scene)
+        {
+            return sceneStack.Contains(scene);
         }
 
         #endregion

@@ -164,7 +164,6 @@ namespace Plazma
             get { return Instance.curScene; }
             set { Instance.nextScene = value; }
         }
-        private static Stack<Scene> sceneStack;
 
         #endregion
 
@@ -253,7 +252,6 @@ namespace Plazma
             GlobalControllerManager.AddController(timerManager);
             GlobalControllerManager.AddController(coroutineManager);
 
-            sceneStack = new Stack<Scene>();
             Content.RootDirectory = @"Content";
 
             IsMouseVisible = false;
@@ -598,42 +596,7 @@ namespace Plazma
         
         public void SetScene(Scene scene)
         {
-            Scene = scene;
-        }
-
-        public void PushScene(Scene scene)
-        {
-            scene.DestroySelf = false;
-            sceneStack.Push(scene);
-        }
-
-        public Scene PopScene()
-        {
-            if (SceneCount() > 0)
-            {
-                var scene = sceneStack.Pop();
-                scene.DestroySelf = true;
-                return scene;
-            }
-
-            return null;
-        }
-
-        public Scene PeekScene()
-        {
-            var ps =  sceneStack.Peek();
-            ps.DestroySelf = true;
-            return ps;
-        }
-
-        public bool ContainsScene(Scene scene)
-        {
-            return sceneStack.Contains(scene);
-        }
-
-        public int SceneCount()
-        {
-            return sceneStack.Count;
+            SceneManager.SetScene(scene);
         }
 
         #endregion
