@@ -123,6 +123,15 @@ namespace Plazma.Utilities.Managers
 
         #region Internal functions
 
+        internal void RemoveAll()
+        {
+            layerData.ClearAll();
+            elementLayers.Clear();
+            toAdd.Clear();
+            toRemove.Clear();
+            toAwake.Clear();
+        }
+
         internal void UpdateLists()
         {
             // Create copies of the lists as we might add/remove new data in

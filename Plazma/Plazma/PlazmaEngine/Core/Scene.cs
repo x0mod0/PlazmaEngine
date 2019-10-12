@@ -172,6 +172,8 @@ namespace Plazma
         /// </summary>
         private void CleanUp()
         {
+            GUI.RemoveAll();
+            GUI = null;
             Entities.ForceRemoveAll();
             Entities = null;
             // Null the references

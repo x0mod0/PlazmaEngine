@@ -178,11 +178,6 @@
     <Compile Include="Utilities\ErrorLogger.cs" />
     <Compile Include="Utilities\OtherUtilities\InputUtils\GamePadData.cs" />
     <Compile Include="Utilities\OtherUtilities\InputUtils\TouchInput.cs" />
-    <Compile Include="Utilities\OtherUtilities\InputUtils\Virtual\VirtualAxis.cs" />
-    <Compile Include="Utilities\OtherUtilities\InputUtils\Virtual\VirtualButton.cs" />
-    <Compile Include="Utilities\OtherUtilities\InputUtils\Virtual\VirtualInput.cs" />
-    <Compile Include="Utilities\OtherUtilities\InputUtils\Virtual\VirtualIntegerAxis.cs" />
-    <Compile Include="Utilities\OtherUtilities\InputUtils\Virtual\VirtualJoystick.cs" />
     <Compile Include="Utilities\Managers\GlobalControllerManager.cs" />
     <Compile Include="Utilities\MathUtils\Calc.cs" />
     <Compile Include="Utilities\MathUtils\Mathf.cs" />

@@ -11,6 +11,7 @@ namespace Plazma
 {
     public class MovementModifier : Component
     {
+
         #region Fields
       
         /// <summary>
@@ -60,7 +61,7 @@ namespace Plazma
         /// <param name="angle">The angle that the direction makes with the X-axis</param>
         public void SetDiagonalAngle(float angle=75f)
         {
-            DiagonalAngle = Calc.Clamp(DiagonalAngle, 0, 90);
+            DiagonalAngle = Calc.Clamp(angle, 0, 90);
         }
 
         public Vector2 GetStrengthVector()

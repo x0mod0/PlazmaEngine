@@ -143,14 +143,14 @@ namespace Plazma.Utilities.Other
         {
             if (!canOpen)
                 canOpen = true;
-            else if (Input.isKeyPressed(Keys.OemTilde, Keys.Oem8))
+            else if (Input.IsKeyPressed(Keys.OemTilde, Keys.Oem8))
             { 
                 Open = true;
                 currentState = Keyboard.GetState();
             }
 
             for (int i = 0; i < FunctionKeyActions.Length; i++)
-                if (Input.isKeyPressed((Keys)(Keys.F1 + i)))
+                if (Input.IsKeyPressed((Keys)(Keys.F1 + i)))
                     ExecuteFunctionKeyAction(i);
         }
 

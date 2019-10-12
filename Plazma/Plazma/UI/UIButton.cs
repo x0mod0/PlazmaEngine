@@ -163,11 +163,11 @@ namespace Plazma.UI
             }
 
             // Check where the mouse is and draw different things according to it
-            var mousePos = Input.ScaledMousePosition;
+            var mousePos = Input.MousePositionScaled;
             Rectangle rect = new Rectangle(Position.ToPoint(), new Point(Width, Height));
             if (rect.Contains(mousePos))
             {
-                bool mp = Input.leftMouseButtonPressed || Input.leftMouseButtonDown; // Is the mouse LK presseds
+                bool mp = Input.IsMouseKeyPressed(Input.MouseButton.Left) || Input.IsMouseKeyDown(Input.MouseButton.Left); // Is the mouse LK presseds
                 if (!mp)
                 {
                     // The mouse is over the button
@@ -204,17 +204,17 @@ namespace Plazma.UI
                     }
 
 
-                    if (btnHeld.Value == TriState.TSValue.False && Input.leftMouseButtonDown && timeBtnHeld > HOLDING_TIME_CONSTANT)
+                    if (btnHeld.Value == TriState.TSValue.False && Input.IsMouseKeyDown(Input.MouseButton.Left) && timeBtnHeld > HOLDING_TIME_CONSTANT)
                         btnHeld.Value = TriState.TSValue.True;
 
-                    if (btnHeld.Value == TriState.TSValue.None && Input.leftMouseButtonPressed)
+                    if (btnHeld.Value == TriState.TSValue.None && Input.IsMouseKeyPressed(Input.MouseButton.Left))
                     {
                         Base.StartCoroutine(CheckTimePressed());
                         btnHeld.Value = TriState.TSValue.False;
                     }
                 }
 
-                if (Input.leftMouseButtonReleased)
+                if (Input.IsMouseKeyReleased(Input.MouseButton.Left))
                 {
                     if (IsClickable)
                     {
@@ -326,7 +326,7 @@ namespace Plazma.UI
 
                 yield return null;
 
-                if (Input.leftMouseButtonReleased || timeBtnHeld == 0)
+                if (Input.IsMouseKeyReleased(Input.MouseButton.Left) || timeBtnHeld == 0)
                     break;
             }
 

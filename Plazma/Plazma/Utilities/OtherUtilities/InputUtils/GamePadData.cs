@@ -171,7 +171,7 @@ namespace Plazma.Utilities.InputUtils
 
         #region Sticks as Buttons
 
-        public bool isLeftStickLeft(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickLeft(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.X < -deadzone;
         }
@@ -182,13 +182,13 @@ namespace Plazma.Utilities.InputUtils
         /// </summary>
         /// <returns><c>true</c>, if left stick left pressed was ised, <c>false</c> otherwise.</returns>
         /// <param name="deadzone">Deadzone.</param>
-        public bool isLeftStickLeftPressed(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickLeftPressed(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.X < -deadzone && _previousState.ThumbSticks.Left.X > -deadzone;
         }
 
 
-        public bool isLeftStickRight(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickRight(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.X > deadzone;
         }
@@ -199,13 +199,13 @@ namespace Plazma.Utilities.InputUtils
         /// </summary>
         /// <returns><c>true</c>, if left stick right pressed was ised, <c>false</c> otherwise.</returns>
         /// <param name="deadzone">Deadzone.</param>
-        public bool isLeftStickRightPressed(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickRightPressed(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.X > deadzone && _previousState.ThumbSticks.Left.X < deadzone;
         }
 
 
-        public bool isLeftStickUp(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickUp(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.Y > deadzone;
         }
@@ -216,13 +216,13 @@ namespace Plazma.Utilities.InputUtils
         /// </summary>
         /// <returns><c>true</c>, if left stick up pressed was ised, <c>false</c> otherwise.</returns>
         /// <param name="deadzone">Deadzone.</param>
-        public bool isLeftStickUpPressed(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickUpPressed(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.Y > deadzone && _previousState.ThumbSticks.Left.Y < deadzone;
         }
 
 
-        public bool isLeftStickDown(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickDown(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.Y < -deadzone;
         }
@@ -233,31 +233,31 @@ namespace Plazma.Utilities.InputUtils
         /// </summary>
         /// <returns><c>true</c>, if left stick down pressed was ised, <c>false</c> otherwise.</returns>
         /// <param name="deadzone">Deadzone.</param>
-        public bool isLeftStickDownPressed(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isLeftStickDownPressed(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Left.Y < -deadzone && _previousState.ThumbSticks.Left.Y > -deadzone;
         }
 
 
-        public bool isRightStickLeft(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isRightStickLeft(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Right.X < -deadzone;
         }
 
 
-        public bool isRightStickRight(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isRightStickRight(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Right.X > deadzone;
         }
 
 
-        public bool isRightStickUp(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isRightStickUp(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Right.Y > deadzone;
         }
 
 
-        public bool isRightStickDown(float deadzone = Input.DEFAULT_DEADZONE)
+        public bool isRightStickDown(float deadzone = Input.DEFAULT_GAMEPAD_DEADZONE)
         {
             return _currentState.ThumbSticks.Right.Y < -deadzone;
         }

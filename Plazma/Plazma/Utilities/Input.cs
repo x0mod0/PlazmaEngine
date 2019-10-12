@@ -5,7 +5,6 @@ using Plazma.Utilities.Universal;
 using System.Runtime.CompilerServices;
 using Plazma.Utilities.MathUtils;
 using Plazma.Utilities.InputUtils;
-using Plazma.Utilities.InputUtils.Virtual;
 using System;
 #if !FNA
 using Microsoft.Xna.Framework.Input.Touch;
@@ -13,31 +12,34 @@ using Microsoft.Xna.Framework.Input.Touch;
 
 namespace Plazma
 {
-    /// Source: https://github.com/prime31/Nez/tree/master/Nez.Portable
+    
+    /// <summary>
+    /// Class that manages all the Mouse and Keyboard input
+    /// </summary>
     public static class Input
     {
+        #region Fields
+
+        #region Mouse and keyboard
+
+        public enum MouseButton { None = 0, Left, Right, Middle }
+
+        static KeyboardState _prevKbState;
+        static KeyboardState _curKbState;
+        static MouseState _prevMouseState;
+        static MouseState _curMouseState;
+
+        #endregion
+
+        #region Gamepads and touch
+
+        public const float DEFAULT_GAMEPAD_DEADZONE = 0.1f;
         public static Emitter<InputEventType, InputEvent> emitter;
-
         public static GamePadData[] gamePads;
-        public const float DEFAULT_DEADZONE = 0.1f;
+        public static TouchInput Touch;
 
-        /// <summary>
-        /// set by the Scene and used to scale mouse input
-        /// </summary>
-        internal static Vector2 _resolutionScale;
-        /// <summary>
-        /// set by the Scene and used to scale input
-        /// </summary>
-        internal static Point _resolutionOffset;
-        static KeyboardState _previousKbState;
-        static KeyboardState _currentKbState;
-        static MouseState _previousMouseState;
-        static MouseState _currentMouseState;
-        static internal FastList<VirtualInput> _virtualInputs = new FastList<VirtualInput>();
         static int _maxSupportedGamePads;
 
-        public static TouchInput touch;
-        
         public static int maxSupportedGamePads
         {
             get { return _maxSupportedGamePads; }
@@ -50,286 +52,427 @@ namespace Plazma
             }
         }
 
+        #endregion
+
+        #endregion
+
+        #region Properties
+
+        public static KeyboardState PreviousKeyboardState
+        {
+            get { return _prevKbState; }
+        }
+        public static KeyboardState CurrentKeyboardState
+        {
+            get { return _curKbState; }
+        }
+
+        #endregion
+
+        #region Internal
+
         static Input()
         {
-            _resolutionOffset = Point.Zero;
-            _resolutionScale = Vector2.One;
+            _prevKbState = new KeyboardState();
+            _curKbState = Keyboard.GetState();
 
+            _prevMouseState = new MouseState();
+            _curMouseState = Mouse.GetState();
 
+            // Other inputs
             emitter = new Emitter<InputEventType, InputEvent>();
-            touch = new TouchInput();
-
-            _previousKbState = new KeyboardState();
-            _currentKbState = Keyboard.GetState();
-
-            _previousMouseState = new MouseState();
-            _currentMouseState = Mouse.GetState();
+            Touch = new TouchInput();
 
             maxSupportedGamePads = 1;
         }
-        
-        public static void update()
+
+        public static void Update()
         {
-            touch.update();
+            Touch.update();
 
-            _previousKbState = _currentKbState;
-            _currentKbState = Keyboard.GetState();
+            _prevKbState = _curKbState;
+            _curKbState = Keyboard.GetState();
 
-            _previousMouseState = _currentMouseState;
-            _currentMouseState = Mouse.GetState();
+            _prevMouseState = _curMouseState;
+            _curMouseState = Mouse.GetState();
 
             for (var i = 0; i < _maxSupportedGamePads; i++)
                 gamePads[i].update();
 
-            for (var i = 0; i < _virtualInputs.length; i++)
-                _virtualInputs.buffer[i].update();
-        }
-        
-        #region Keyboard
-
-        public static KeyboardState previousKeyboardState { get { return _previousKbState; } }
-
-        public static KeyboardState currentKeyboardState { get { return _currentKbState; } }
-
-        #region Key state checks
-
-        /// <summary>
-        /// only true if down this frame
-        /// </summary>
-        /// <returns><c>true</c>, if key pressed was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyPressed(Keys key)
-        {
-            return _currentKbState.IsKeyDown(key) && !_previousKbState.IsKeyDown(key);
-        }
-
-
-        /// <summary>
-        /// true the entire time the key is down
-        /// </summary>
-        /// <returns><c>true</c>, if key down was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyDown(Keys key)
-        {
-            return _currentKbState.IsKeyDown(key);
-        }
-
-
-        /// <summary>
-        /// true only the frame the key is released
-        /// </summary>
-        /// <returns><c>true</c>, if key up was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyReleased(Keys key)
-        {
-            return !_currentKbState.IsKeyDown(key) && _previousKbState.IsKeyDown(key);
-        }
-
-
-        /// <summary>
-        /// only true if one of the keys is down this frame
-        /// </summary>
-        /// <returns><c>true</c>, if key pressed was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyPressed(Keys keyA, Keys keyB)
-        {
-            return isKeyPressed(keyA) || isKeyPressed(keyB);
         }
 
         /// <summary>
-        /// only true if one of the keys is down this frame
+        /// Gets key from provided number.
         /// </summary>
-        /// <returns><c>true</c>, if key pressed was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyPressed(Keys keyA, Keys keyB, Keys keyC)
+        /// <param name="number">The number to return</param>
+        /// <param name="numPad">If true, NumPad key is returned, else Digit key (above the letters) is returned.</param>
+        /// <returns>The key for the provided number, or none if the number is not in range [0-9].</returns>
+        public static Keys GetKeyFromNumber(int number, bool numPad = true)
         {
-            return isKeyPressed(keyA) || isKeyPressed(keyB) || isKeyPressed(keyC);
-        }
+            Keys key = Keys.None;
 
-
-        /// <summary>
-        /// true while either of the keys are down
-        /// </summary>
-        /// <returns><c>true</c>, if key down was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyDown(Keys keyA, Keys keyB)
-        {
-            return isKeyDown(keyA) || isKeyDown(keyB);
-        }
-
-        /// <summary>
-        /// true while either of the keys are down
-        /// </summary>
-        /// <returns><c>true</c>, if key down was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyDown(Keys keyA, Keys keyB, Keys keyC)
-        {
-            return isKeyDown(keyA) || isKeyDown(keyB) || isKeyDown(keyC);
-        }
-
-
-        /// <summary>
-        /// true only the frame one of the keys are released
-        /// </summary>
-        /// <returns><c>true</c>, if key up was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyReleased(Keys keyA, Keys keyB)
-        {
-            return isKeyReleased(keyA) || isKeyReleased(keyB);
-        }
-
-        /// <summary>
-        /// true only the frame one of the keys are released
-        /// </summary>
-        /// <returns><c>true</c>, if key up was gotten, <c>false</c> otherwise.</returns>
-        public static bool isKeyReleased(Keys keyA, Keys keyB, Keys keyC)
-        {
-            return isKeyReleased(keyA) || isKeyReleased(keyB) || isKeyReleased(keyC);
-        }
-
-        
-        #endregion
-
-        #region Multi keys check
-
-        public static bool isShiftDown()
-        {
-            return isKeyDown(Keys.LeftShift, Keys.RightShift);
-        }
-
-        public static bool isControlDown()
-        {
-            return isKeyDown(Keys.RightControl, Keys.LeftControl);
-        }
-
-        public static bool isAltDown()
-        {
-            return isKeyDown(Keys.LeftAlt, Keys.RightAlt);
-        }
-
-        public static bool isShiftPressed()
-        {
-            return isKeyPressed(Keys.LeftShift, Keys.RightShift);
-        }
-
-        public static bool isControlPressed()
-        {
-            return isKeyPressed(Keys.LeftControl, Keys.RightControl);
-        }
-
-        public static bool isAltPressed()
-        {
-            return isKeyPressed(Keys.LeftAlt, Keys.RightAlt);
-        }
-
-        public static bool isShiftReleased()
-        {
-            return isKeyReleased(Keys.LeftShift, Keys.RightShift);
-        }
-
-        public static bool isControlReleased()
-        {
-            return isKeyReleased(Keys.LeftControl, Keys.RightControl);
-        }
-
-        public static bool isAltReleased()
-        {
-            return isKeyReleased(Keys.LeftAlt, Keys.RightAlt);
-        }
-
-        /// <summary>
-        /// Checks if one of the f1-f12 keys is pressed.
-        /// </summary>
-        /// <param name="num">The key to check.</param>
-        /// <returns>True if the key is pressed</returns>
-        public static bool isFKeyPressed(int num)
-        {
-            if (num < 1 || num > 12)
+            switch (number)
             {
-                ErrorLogger.WriteAndOpen("Input: Invalid index " + num + " for the pressed f key.");
-                return false;
-            }
-            Keys key = GetF1to12KeyByNum(num);
-
-            return isKeyPressed(key);
-        }
-
-        /// <summary>
-        /// Checks if one of the f1-f12 keys is released.
-        /// </summary>
-        /// <param name="num">The key to check.</param>
-        /// <returns>True if the key is released</returns>
-        public static bool isFKeyReleased(int num)
-        {
-            if (num < 1 || num > 12)
-            {
-                ErrorLogger.WriteAndOpen("Input: Invalid index " + num + " for the released f key.");
-                return false;
-            }
-            Keys key = GetF1to12KeyByNum(num);
-
-            return isKeyReleased(key);
-        }
-
-        /// <summary>
-        /// Checks if one of the f1-f12 keys is held down.
-        /// </summary>
-        /// <param name="num">The key to check.</param>
-        /// <returns>True if the key is down</returns>
-        public static bool isFKeyDown(int num)
-        {
-            if (num < 1 || num > 12)
-            {
-                ErrorLogger.WriteAndOpen("Input: Invalid index " + num + " for the held f key.");
-                return false;
-            }
-            Keys key = GetF1to12KeyByNum(num);
-
-            return isKeyDown(key);
-        }
-
-        private static Keys GetF1to12KeyByNum(int num)
-        {
-            Keys key;
-            switch (num)
-            {
+                case 0:
+                    if (numPad)
+                        key = Keys.NumPad0;
+                    else
+                        key = Keys.D0;
+                    break;
                 case 1:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad1;
+                    else
+                        key = Keys.D1;
                     break;
                 case 2:
-                    key = Keys.F2;
+                    if (numPad)
+                        key = Keys.NumPad2;
+                    else
+                        key = Keys.D2;
                     break;
                 case 3:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad3;
+                    else
+                        key = Keys.D3;
                     break;
                 case 4:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad4;
+                    else
+                        key = Keys.D4;
                     break;
                 case 5:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad5;
+                    else
+                        key = Keys.D5;
                     break;
                 case 6:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad6;
+                    else
+                        key = Keys.D6;
                     break;
                 case 7:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad7;
+                    else
+                        key = Keys.D7;
                     break;
                 case 8:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad8;
+                    else
+                        key = Keys.D8;
                     break;
                 case 9:
-                    key = Keys.F1;
-                    break;
-                case 10:
-                    key = Keys.F1;
-                    break;
-                case 11:
-                    key = Keys.F1;
-                    break;
-                case 12:
-                default:
-                    key = Keys.F1;
+                    if (numPad)
+                        key = Keys.NumPad9;
+                    else
+                        key = Keys.D9;
                     break;
             }
+
             return key;
         }
-        
+
+        /// <summary>
+        /// Gets the key of the provided letter.
+        /// </summary>
+        /// <param name="letter">The letter to get the key from</param>
+        /// <returns>The key for the provided letter, or None if a faulty character was provided.</returns>
+        public static Keys GetKeyFromLetter(char letter)
+        {
+            if (!Char.IsLetter(letter))
+                return Keys.None;
+            // Because there might be platform specific conversions of letters,
+            // we calculate the position in the alphabet and add it to the enum key
+            int letterAmnt = Char.ToLower(letter) - 'a';
+            Keys key = (Keys)((int)Keys.A + letterAmnt);
+            return key;
+        }
+
+        #endregion
+
+        #region Functions
+
+        #region Keyboard
+
+        #region General Checks
+
+        /// <summary>
+        /// Checks if a key was pressed this frame.
+        /// </summary>
+        public static bool IsKeyPressed(Keys key)
+        {
+            return _curKbState.IsKeyDown(key) && !_prevKbState.IsKeyDown(key);
+        }
+
+        /// <summary>
+        /// Checks if a key is being held down.
+        /// </summary>
+        public static bool IsKeyDown(Keys key)
+        {
+            return _curKbState.IsKeyDown(key);
+        }
+
+        /// <summary>
+        /// Checks if a key was released this frame.
+        /// </summary>
+        public static bool IsKeyReleased(Keys key)
+        {
+            return !_curKbState.IsKeyDown(key) && _prevKbState.IsKeyDown(key);
+        }
+
+        /// <summary>
+        /// Checks if any of the keys is pressed.
+        /// </summary>
+        public static bool IsKeyPressed(params Keys[] keys)
+        {
+            foreach (Keys key in keys)
+                if (IsKeyPressed(key))
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if any of the keys is released.
+        /// </summary>
+        public static bool IsKeyReleased(params Keys[] keys)
+        {
+            foreach (Keys key in keys)
+                if (IsKeyReleased(key))
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if any of the keys is down.
+        /// </summary>
+        public static bool IsKeyDown(params Keys[] keys)
+        {
+            foreach (Keys key in keys)
+                if (IsKeyDown(key))
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Checks if all of the keys are being held down.
+        /// </summary>
+        public static bool AreAllKeysDown(params Keys[] keys)
+        {
+            if (keys.Length == 0)
+                return false;
+            for (int i = 0; i < keys.Length; i++)
+                if (!IsKeyDown(keys[i]))
+                    return false;
+            return true;
+        }
+
+        #endregion
+
+        #region Button-specific Checks
+
+        #region Shift
+
+        public static bool IsShiftPressed()
+        {
+            return IsKeyPressed(Keys.LeftShift, Keys.RightShift);
+        }
+
+        public static bool IsShiftDown()
+        {
+            return IsKeyDown(Keys.LeftShift, Keys.RightShift);
+        }
+
+        public static bool IsShiftReleased()
+        {
+            return IsKeyReleased(Keys.LeftShift, Keys.RightShift);
+        }
+
+        #endregion
+
+        #region Control
+
+        public static bool IsControlPressed()
+        {
+            return IsKeyPressed(Keys.LeftControl, Keys.RightControl);
+        }
+
+        public static bool IsControlDown()
+        {
+            return IsKeyDown(Keys.LeftControl, Keys.RightControl);
+        }
+
+        public static bool IsControlReleased()
+        {
+            return IsKeyReleased(Keys.LeftControl, Keys.RightControl);
+        }
+
+        #endregion
+
+        #region Alt
+
+        public static bool IsAltPressed()
+        {
+            return IsKeyPressed(Keys.LeftAlt, Keys.RightAlt);
+        }
+
+        public static bool IsAltDown()
+        {
+            return IsKeyDown(Keys.LeftAlt, Keys.RightAlt);
+        }
+
+        public static bool IsAltReleased()
+        {
+            return IsKeyReleased(Keys.LeftAlt, Keys.RightAlt);
+        }
+
+        #endregion
+
+        #region Windows
+
+        public static bool IsWindowsPressed()
+        {
+            return IsKeyPressed(Keys.LeftWindows, Keys.RightWindows);
+        }
+
+        public static bool IsWindowsDown()
+        {
+            return IsKeyDown(Keys.LeftWindows, Keys.RightWindows);
+        }
+
+        public static bool IsWindowsReleased()
+        {
+            return IsKeyReleased(Keys.LeftWindows, Keys.RightWindows);
+        }
+
+        #endregion
+
+        #region Enter
+
+        public static bool IsEnterPressed()
+        {
+            return IsKeyPressed(Keys.Enter);
+        }
+
+        public static bool IsEnterDown()
+        {
+            return IsKeyDown(Keys.Enter);
+        }
+
+        public static bool IsEnterReleased()
+        {
+            return IsKeyReleased(Keys.Enter);
+        }
+
+        #endregion
+
+        #region Numpad keys
+
+        /// <summary>
+        /// Checks if a numpad number (0-9) is pressed.
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsNumPadKeyPressed(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyPressed(GetKeyFromNumber(num));
+        }
+        /// <summary>
+        /// Checks if a numpad number (0-9) is down.
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsNumPadKeyDown(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyDown(GetKeyFromNumber(num));
+        }
+        /// <summary>
+        /// Checks if a numpad number (0-9) is released.
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsNumPadKeyReleased(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyReleased(GetKeyFromNumber(num));
+        }
+
+        #endregion
+
+        #region Digit keys
+
+        /// <summary>
+        /// Checks if a digit number (0-9) is pressed (the number above the letters).
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsDigitKeyPressed(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyPressed(GetKeyFromNumber(num, false));
+        }
+        /// <summary>
+        /// Checks if a digit number (0-9) is down (the number above the letters).
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsDigitKeyDown(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyDown(GetKeyFromNumber(num, false));
+        }
+        /// <summary>
+        /// Checks if a digit number (0-9) is released (the number above the letters).
+        /// </summary>
+        /// <param name="num">The number to check</param>
+        public static bool IsDigitKeyReleased(int num)
+        {
+            if (num < 0 || num > 9)
+                return false;
+            return IsKeyReleased(GetKeyFromNumber(num, false));
+        }
+
+        #endregion
+
+        #region Letter keys
+
+        public static bool IsLetterKeyPressed(char letter)
+        {
+            if (!Char.IsLetter(letter))
+                return false;
+
+            return IsKeyPressed(GetKeyFromLetter(letter));
+        }
+
+        public static bool IsLetterKeyDown(char letter)
+        {
+            if (!Char.IsLetter(letter))
+                return false;
+
+            return IsKeyDown(GetKeyFromLetter(letter));
+        }
+
+        public static bool IsLetterKeyReleased(char letter)
+        {
+            if (!Char.IsLetter(letter))
+                return false;
+
+            return IsKeyReleased(GetKeyFromLetter(letter));
+        }
+
         #endregion
 
         #endregion
-        
+
+        #region Other
+
         #region Axis checks
 
         /// <summary>
@@ -338,8 +481,8 @@ namespace Plazma
         /// <returns>Returns 1 if only right axis keys are pressed (Right,D), -1 if only left axis keys are pressed (Left,A) or 0 if none or both are pressed.</returns>
         public static int HorizontalAxisKeyboardValue()
         {
-            bool left = isKeyDown(Keys.Left, Keys.A);
-            bool right = isKeyDown(Keys.Right, Keys.D);
+            bool left = IsKeyDown(Keys.Left, Keys.A);
+            bool right = IsKeyDown(Keys.Right, Keys.D);
 
             if ((left && right) || (!left && !right))
                 return 0;
@@ -356,8 +499,8 @@ namespace Plazma
         /// <returns>Returns 1 if only bottom axis keys are pressed (Down,S), -1 if only top axis keys are pressed (Up,W) or 0 if none or both are pressed.</returns>
         public static int VerticalAxisKeyboardValue()
         {
-            bool up = isKeyDown(Keys.Up, Keys.W);
-            bool down = isKeyDown(Keys.Down, Keys.S);
+            bool up = IsKeyDown(Keys.Up, Keys.W);
+            bool down = IsKeyDown(Keys.Down, Keys.S);
 
             if ((up && down) || (!up && !down))
                 return 0;
@@ -376,8 +519,8 @@ namespace Plazma
         /// <returns>Returns 0 if both or none keys are pressed, 1 if second provided key is pressed or -1 if first provided key is pressed.</returns>
         public static int CustomAxisKeyboardValue(Keys KeyRepresentingMinValueOfRange, Keys KeyRepresentingMaxValueOfRange)
         {
-            bool k1 = isKeyDown(KeyRepresentingMinValueOfRange);
-            bool k2 = isKeyDown(KeyRepresentingMaxValueOfRange);
+            bool k1 = IsKeyDown(KeyRepresentingMinValueOfRange);
+            bool k2 = IsKeyDown(KeyRepresentingMaxValueOfRange);
 
             if ((k1 && k2) || (!k1 && k2))
                 return 0;
@@ -398,13 +541,13 @@ namespace Plazma
             bool k2 = false;
 
             foreach (Keys key in KeysRepresentingMinValueOfRange)
-                if (isKeyDown(key))
+                if (IsKeyDown(key))
                 {
                     k1 = true;
                     break;
                 }
             foreach (Keys key in KeysRepresentingMaxValueOfRange)
-                if (isKeyDown(key))
+                if (IsKeyDown(key))
                 {
                     k2 = true;
                     break;
@@ -419,232 +562,102 @@ namespace Plazma
 
         #endregion
 
+        #endregion
+
+        #endregion
+
         #region Mouse
 
-        /// <summary>
-        /// returns the previous mouse state. Use with caution as it only contains raw data and does not take camera scaling into affect like
-        /// Input.mousePosition does.
-        /// </summary>
-        /// <value>The state of the previous mouse.</value>
-        public static MouseState previousMouseState { get { return _previousMouseState; } }
-
-        /// <summary>
-        /// only true if down this frame
-        /// </summary>
-        public static bool leftMouseButtonPressed
+        public static bool IsMouseKeyPressed(MouseButton mb)
         {
-            get { return _currentMouseState.LeftButton == ButtonState.Pressed && _previousMouseState.LeftButton == ButtonState.Released; }
+            if (mb == MouseButton.Left)
+                return _curMouseState.LeftButton == ButtonState.Pressed && _prevMouseState.LeftButton == ButtonState.Released;
+            else if (mb == MouseButton.Right)
+                return _curMouseState.RightButton == ButtonState.Pressed && _prevMouseState.RightButton == ButtonState.Released;
+            else if (mb == MouseButton.Middle)
+                return _curMouseState.MiddleButton == ButtonState.Pressed && _prevMouseState.MiddleButton == ButtonState.Released;
+            else
+                return false;
+        }
+
+        public static bool IsMouseKeyDown(MouseButton mb)
+        {
+            if (mb == MouseButton.Left)
+                return _curMouseState.LeftButton == ButtonState.Pressed;
+            else if (mb == MouseButton.Right)
+                return _curMouseState.RightButton == ButtonState.Pressed;
+            else if (mb == MouseButton.Middle)
+                return _curMouseState.MiddleButton == ButtonState.Pressed;
+            else
+                return false;
+        }
+
+        public static bool IsMouseKeyReleased(MouseButton mb)
+        {
+            if (mb == MouseButton.Left)
+                return _curMouseState.LeftButton == ButtonState.Released;
+            else if (mb == MouseButton.Right)
+                return _curMouseState.RightButton == ButtonState.Released;
+            else if (mb == MouseButton.Middle)
+                return _curMouseState.MiddleButton == ButtonState.Released;
+            else
+                return false;
         }
 
         /// <summary>
-        /// true while the button is down
+        /// Returns the raw amount of the scroll wheel.
         /// </summary>
-        public static bool leftMouseButtonDown
+        public static int ScrollAmount
         {
-            get { return _currentMouseState.LeftButton == ButtonState.Pressed; }
+            get { return _curMouseState.ScrollWheelValue; }
         }
 
         /// <summary>
-        /// true only the frame the button is released
+        /// Returns the delta (difference) between the scroll amount of the previous and current frame.
         /// </summary>
-        public static bool leftMouseButtonReleased
+        /// <returns></returns>
+        public static int ScrollAmountDelta
         {
-            get
-            {
-                return _currentMouseState.LeftButton == ButtonState.Released && _previousMouseState.LeftButton == ButtonState.Pressed;
-            }
+            get { return _curMouseState.ScrollWheelValue - _prevMouseState.ScrollWheelValue; }
         }
 
         /// <summary>
-        /// only true if pressed this frame
+        /// Gets the current position of the mouse
         /// </summary>
-        public static bool rightMouseButtonPressed
+        public static Point MousePosition
         {
-            get
-            {
-                return _currentMouseState.RightButton == ButtonState.Pressed && _previousMouseState.RightButton == ButtonState.Released;
-            }
+            get { return new Point(_curMouseState.X, _curMouseState.Y); }
         }
 
         /// <summary>
-        /// true while the button is down
-        /// </summary>
-        public static bool rightMouseButtonDown
-        {
-            get { return _currentMouseState.RightButton == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// true only the frame the button is released
-        /// </summary>
-        public static bool rightMouseButtonReleased
-        {
-            get
-            {
-                return _currentMouseState.RightButton == ButtonState.Released && _previousMouseState.RightButton == ButtonState.Pressed;
-            }
-        }
-
-        /// <summary>
-        /// only true if down this frame
-        /// </summary>
-        public static bool middleMouseButtonPressed
-        {
-            get { return _currentMouseState.MiddleButton == ButtonState.Pressed && _previousMouseState.MiddleButton == ButtonState.Released; }
-        }
-
-        /// <summary>
-        /// true while the button is down
-        /// </summary>
-        public static bool middleMouseButtonDown
-        {
-            get { return _currentMouseState.MiddleButton == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// true only the frame the button is released
-        /// </summary>
-        public static bool middleMouseButtonReleased
-        {
-            get
-            {
-                return _currentMouseState.MiddleButton == ButtonState.Released && _previousMouseState.MiddleButton == ButtonState.Pressed;
-            }
-        }
-
-        /// <summary>
-        /// only true if down this frame
-        /// </summary>
-        public static bool firstExtendedMouseButtonPressed
-        {
-            get { return _currentMouseState.XButton1 == ButtonState.Pressed && _previousMouseState.XButton1 == ButtonState.Released; }
-        }
-
-        /// <summary>
-        /// true while the button is down
-        /// </summary>
-        public static bool firstExtendedMouseButtonDown
-        {
-            get { return _currentMouseState.XButton1 == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// true only the frame the button is released
-        /// </summary>
-        public static bool firstExtendedMouseButtonReleased
-        {
-            get { return _currentMouseState.XButton1 == ButtonState.Released && _previousMouseState.XButton1 == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// only true if down this frame
-        /// </summary>
-        public static bool secondExtendedMouseButtonPressed
-        {
-            get { return _currentMouseState.XButton2 == ButtonState.Pressed && _previousMouseState.XButton2 == ButtonState.Released; }
-        }
-
-        /// <summary>
-        /// true while the button is down
-        /// </summary>
-        public static bool secondExtendedMouseButtonDown
-        {
-            get { return _currentMouseState.XButton2 == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// true only the frame the button is released
-        /// </summary>
-        public static bool secondExtendedMouseButtonReleased
-        {
-            get { return _currentMouseState.XButton2 == ButtonState.Released && _previousMouseState.XButton2 == ButtonState.Pressed; }
-        }
-
-        /// <summary>
-        /// Gets the raw ScrollWheelValue
-        /// </summary>
-        /// <value>The mouse wheel.</value>
-        public static int MouseWheel
-        {
-            get { return _currentMouseState.ScrollWheelValue; }
-        }
-
-        /// <summary>
-        /// Gets the delta (difference from previous) ScrollWheelValue
-        /// </summary>
-        /// <value>The mouse wheel delta.</value>
-        public static int MouseWheelDelta
-        {
-            get { return _currentMouseState.ScrollWheelValue - _previousMouseState.ScrollWheelValue; }
-        }
-
-        /// <summary>
-        /// Unscaled mouse position. This is the actual screen space value
-        /// </summary>
-        /// <value>The raw mouse position.</value>
-        public static Point RawMousePosition
-        {
-            get { return new Point(_currentMouseState.X, _currentMouseState.Y); }
-        }
-
-        /// <summary>
-        /// Gets the delta (difference from previous) of the mouse position
+        /// Gets the delta (difference) between the mouse positions of the previous and current frame.
         /// </summary>
         public static Point MousePositionDelta
         {
-            get { return new Point(_currentMouseState.X, _currentMouseState.Y) - new Point(_previousMouseState.X, _previousMouseState.Y); }
+            get { return new Point(_curMouseState.X, _curMouseState.Y) - new Point(_prevMouseState.X, _prevMouseState.Y); }
         }
 
-        public static Point ScaledMousePosition
+        /// <summary>
+        /// Gets the current position of the mouse, scaled to the world coordinates
+        /// </summary>
+        public static Point MousePositionScaled
         {
             get
             {
-
-                var ms = Mouse.GetState();
-                var mp = ms.Position.ToVector2();
+                var mp = Mouse.GetState().Position.ToVector2();
                 var pt = (Vector2.Transform(mp, Matrix.Invert(Base.ScreenMatrix))).ToPoint();
 
                 return pt;
             }
         }
-        
-        /// <summary>
-        /// Tells whether any of the mouse buttons is pressed this frame.
-        /// </summary>
-        public static bool MouseButtonPressed()
-        {
-            return leftMouseButtonPressed || rightMouseButtonPressed || middleMouseButtonPressed;
-        }
 
-        /// <summary>
-        /// Tells whether any of the mouse buttons is being held.
-        /// </summary>
-        public static bool MouseButtonDown()
-        {
-            return leftMouseButtonDown || rightMouseButtonDown || middleMouseButtonDown;
-        }
-
-        /// <summary>
-        /// Tells whether any of the mouse buttons is pressed or held down.
-        /// </summary>
-        public static bool AnyMouseKeyPressed()
-        {
-            return MouseButtonPressed() || MouseButtonDown();
-        }
-
-        /// <summary>
-        /// Tells whether any of the mouse buttons is released.
-        /// </summary>
-        public static bool MouseButtonReleased()
-        {
-            return leftMouseButtonReleased || rightMouseButtonReleased || middleMouseButtonReleased;
-        }
-
+        #endregion
 
         #endregion
 
     }
 
+    #region Input stuff
 
     public enum InputEventType
     {
@@ -652,12 +665,10 @@ namespace Plazma
         GamePadDisconnected
     }
 
-
     public struct InputEvent
     {
         public int gamePadIndex;
     }
-
 
     /// <summary>
     /// comparer that should be passed to a dictionary constructor to avoid boxing/unboxing when using an enum as a key
@@ -670,11 +681,11 @@ namespace Plazma
             return x == y;
         }
 
-
         public int GetHashCode(InputEventType obj)
         {
             return (int)obj;
         }
     }
-    
+
+    #endregion
 }

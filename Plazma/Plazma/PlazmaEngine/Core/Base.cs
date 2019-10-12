@@ -291,7 +291,7 @@ namespace Plazma
         /// </summary>
         public void EnableTouchSupport()
         {
-            Input.touch.enableTouchSupport();
+            Input.Touch.EnableTouchSupport();
         }
 
         public void ExitAppOnKeypress(ExitOnKeypressCondition condition)
@@ -480,7 +480,7 @@ namespace Plazma
             { // This is just for initializing stuff
                 int initGAccess = GAccess.SolidTag.ID;
             }
-            Input.update();
+            Input.Update();
             Tracker.Initialize();
             Commands = new Commands();
         }
@@ -496,7 +496,7 @@ namespace Plazma
             RawDeltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             DeltaTime = RawDeltaTime * TimeRate;
             
-            Input.update();
+            Input.Update();
 
             if (CheckExitCondition())
             {
@@ -555,11 +555,11 @@ namespace Plazma
             switch (ExitCondition)
             {
                 case ExitOnKeypressCondition.ExitOnEscapeKeypress:
-                    if (Input.isKeyPressed(Keys.Escape))
+                    if (Input.IsKeyPressed(Keys.Escape))
                         isTrue = true;
                     break;
                 case ExitOnKeypressCondition.ExitOnShiftEscapeKeypress:
-                    if (Input.isShiftDown() && Input.isKeyPressed(Keys.Escape))
+                    if (Input.IsShiftDown() && Input.IsKeyPressed(Keys.Escape))
                         isTrue = true;
                     break;
             }
