@@ -272,7 +272,7 @@ namespace Plazma.Utilities
             if (!isApproachingDestination)
             {
                 if (Camera.Position != Destination)
-                    Base.StartCoroutine(ApproachDestination(time, easeType));
+                    Scheduler.StartCoroutine(ApproachDestination(time, easeType));
                 else if (Camera.cameraShaking)
                     Camera.Position = Position + CameraShakeAmount;
             }

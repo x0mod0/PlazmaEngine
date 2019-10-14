@@ -87,7 +87,7 @@ namespace Plazma.Utilities
             if (!Camera.cameraShaking)
             {
                 Camera.cameraShaking = true;
-                Base.StartCoroutine(DoCameraShake(duration, strength, decreaseFactor));
+                Scheduler.StartCoroutine(DoCameraShake(duration, strength, decreaseFactor));
             }
         }
 

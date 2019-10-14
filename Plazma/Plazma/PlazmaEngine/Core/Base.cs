@@ -101,14 +101,6 @@ namespace Plazma
         /// </summary>
         public static GraphicsDeviceManager Graphics;
         /// <summary>
-        /// Timer manager for scheduling timed actions.
-        /// </summary>
-        TimerManager timerManager;
-        /// <summary>
-        /// Coroutine manager for creating coroutines.
-        /// </summary>
-        CoroutineManager coroutineManager;
-        /// <summary>
         /// Command Console
         /// </summary>
         public static Commands Commands { get; private set; }
@@ -244,14 +236,6 @@ namespace Plazma
 #endif
             #endregion
 
-            // Create the required controllers
-            timerManager = new TimerManager();
-            coroutineManager = new CoroutineManager();
-
-            // Add the controllers to the list so they can be updated
-            GlobalControllerManager.AddController(timerManager);
-            GlobalControllerManager.AddController(coroutineManager);
-
             Content.RootDirectory = @"Content";
 
             IsMouseVisible = false;
@@ -260,44 +244,7 @@ namespace Plazma
             GCSettings.LatencyMode = GCLatencyMode.LowLatency;
         }
 
-        public void SetWindowTitle(string title)
-        {
-            WindowTitle = Window.Title = title;
-            
-        }
-
-        public void SetClearColor(Color color)
-        {
-            ClearColor = color;
-        }
-
-        public void SetMouseVisibility(bool visible = true)
-        {
-            IsMouseVisible = visible;
-        }
-
-        /// <summary>
-        /// Used internaly to set the touch support flag on. For enabling touch support call
-        /// the method EnableTouchSupport();
-        /// </summary>
-        /// <param name="enabled"></param>
-        internal void SetTouchSupport(bool enabled)
-        {
-            TouchSupportEnabled = enabled;
-        }
-
-        /// <summary>
-        /// Enables touch support for mobile devices.
-        /// </summary>
-        public void EnableTouchSupport()
-        {
-            Input.Touch.EnableTouchSupport();
-        }
-
-        public void ExitAppOnKeypress(ExitOnKeypressCondition condition)
-        {
-            ExitCondition = condition;
-        }
+        #region Window Properties
 
         public int WindowWidth
         {
@@ -314,6 +261,8 @@ namespace Plazma
                 return Base.Instance.Window.ClientBounds.Height;
             }
         }
+
+        #endregion
 
         #endregion
 
@@ -457,6 +406,19 @@ namespace Plazma
 
         #region Overriden
 
+        protected override void Initialize()
+        {
+            base.Initialize();
+
+            { // This is just for initializing stuff
+                int initGAccess = GAccess.SolidTag.ID;
+                Scheduler.ScheduleOnce(0.001f, t => { }); // Shouldn't do anything but initialize the scheduler
+            }
+            Input.Update();
+            Tracker.Initialize();
+            Commands = new Commands();
+        }
+
         protected override void OnActivated(object sender, EventArgs args)
         {
             base.OnActivated(sender, args);
@@ -471,18 +433,6 @@ namespace Plazma
 
             if (SceneManager.CurrentScene != null)
                 SceneManager.CurrentScene.LoseFocus();
-        }
-
-        protected override void Initialize()
-        {
-            base.Initialize();
-
-            { // This is just for initializing stuff
-                int initGAccess = GAccess.SolidTag.ID;
-            }
-            Input.Update();
-            Tracker.Initialize();
-            Commands = new Commands();
         }
 
         protected override void LoadContent()
@@ -548,6 +498,50 @@ namespace Plazma
 
         #region Uncategorized
 
+        #region Setter functions
+
+        public void SetWindowTitle(string title)
+        {
+            WindowTitle = Window.Title = title;
+            
+        }
+
+        public void SetClearColor(Color color)
+        {
+            ClearColor = color;
+        }
+
+        public void SetMouseVisibility(bool visible = true)
+        {
+            IsMouseVisible = visible;
+        }
+
+        /// <summary>
+        /// Used internaly to set the touch support flag on. For enabling touch support call
+        /// the method EnableTouchSupport();
+        /// </summary>
+        /// <param name="enabled"></param>
+        internal void SetTouchSupport(bool enabled)
+        {
+            TouchSupportEnabled = enabled;
+        }
+
+        /// <summary>
+        /// Enables touch support for mobile devices.
+        /// </summary>
+        public void EnableTouchSupport()
+        {
+            Input.Touch.EnableTouchSupport();
+        }
+
+        public void ExitAppOnKeypress(ExitOnKeypressCondition condition)
+        {
+            ExitCondition = condition;
+        }
+
+
+        #endregion
+
         private bool CheckExitCondition()
         {
             bool isTrue = false;
@@ -601,162 +595,7 @@ namespace Plazma
 
         #endregion
 
-        #region Scheduling and coroutines
-
-        public static ITimer ScheduleOnce(float timeInSeconds, Action<ITimer> action)
-        {
-            return Instance.timerManager.schedule(timeInSeconds, false, null, action);
-        }
-
-        public static ITimer ScheduleOnce(float timeInSeconds, object context, Action<ITimer> action)
-        {
-            return Instance.timerManager.schedule(timeInSeconds, false, context, action);
-        }
-
-        public static ITimer Schedule(float timeInSeconds, bool repeats, Action<ITimer> action)
-        {
-                return Instance.timerManager.schedule(timeInSeconds, repeats, null, action);
-        }
-        
-        public static ITimer Schedule(float timeInSeconds, bool repeats, object context, Action<ITimer> action)
-        {
-            return Instance.timerManager.schedule(timeInSeconds, repeats, context, action);
-        }
-
-        public static ICoroutine StartCoroutine(IEnumerator enumerator)
-        {
-            return Instance.coroutineManager.startCoroutine(enumerator);
-        }
-
-        #endregion
-
-        #region Executing actions over time
-
-        /// <summary>
-        ///  Perform an action over a given time.
-        /// </summary>
-        public static IEnumerator DoOverTime(float time, Action action)
-        {
-            float elapsed = 0f;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    action.Invoke();
-                yield return null;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action over a given time.
-        /// </summary>
-        public static IEnumerator DoOverTime<T>(float time, Action<T> action, T arg)
-        {
-            float elapsed = 0f;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    action.Invoke(arg);
-                yield return null;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action over a given time.
-        /// </summary>
-        public static IEnumerator DoOverTime<T1,T2>(float time, Action<T1,T2> action, T1 arg1, T2 arg2)
-        {
-            float elapsed = 0f;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    action.Invoke(arg1,arg2);
-                yield return null;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action over a given time.
-        /// </summary>
-        public static IEnumerator DoOverTime<T1, T2, T3>(float time, Action<T1, T2, T3> action, T1 arg1, T2 arg2, T3 arg3)
-        {
-            float elapsed = 0f;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    action.Invoke(arg1, arg2, arg3);
-                yield return null;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action with a return type over a given time.
-        /// </summary>
-        public static IEnumerable<R> DoOverTime<R>(float time, Func<R> action)
-        {
-            float elapsed = 0f;
-            R result = default;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    result = action.Invoke();
-                yield return result;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action with a return type over a given time.
-        /// </summary>
-        public static IEnumerable<R> DoOverTime<T,R>(float time, Func<T,R> action, T arg)
-        {
-            float elapsed = 0f;
-            R result = default;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    result = action.Invoke(arg);
-                yield return result;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action with a return type over a given time.
-        /// </summary>
-        public static IEnumerable<R> DoOverTime<T1, T2, R>(float time, Func<T1, T2, R> action, T1 arg1, T2 arg2)
-        {
-            float elapsed = 0f;
-            R result = default;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    result = action.Invoke(arg1, arg2);
-                yield return result;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        /// <summary>
-        ///  Perform an action with a return type over a given time.
-        /// </summary>
-        public static IEnumerable<R> DoOverTime<T1, T2, T3, R>(float time, Func<T1, T2, T3, R> action, T1 arg1, T2 arg2, T3 arg3)
-        {
-            float elapsed = 0f;
-            R result = default;
-            while (elapsed <= time)
-            {
-                if (action != null)
-                    result = action.Invoke(arg1, arg2, arg3);
-                yield return result;
-                elapsed += Base.DeltaTime;
-            }
-        }
-
-        #endregion
+        #region Debug functions
 
         /// <summary>
         /// Checks whether we are in debug mode or not
@@ -776,8 +615,11 @@ namespace Plazma
 
         #endregion
 
-        #endregion
         
+        #endregion
+
+        #endregion
+       
     }
 
 }

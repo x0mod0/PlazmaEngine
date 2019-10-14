@@ -110,6 +110,7 @@
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
     <Compile Include="Utilities\Managers\GUIManager.cs" />
     <Compile Include="Utilities\Managers\SceneManager.cs" />
+    <Compile Include="Utilities\Managers\Scheduler.cs" />
     <Compile Include="Utilities\Managers\UIElements.cs" />
     <Compile Include="Utilities\OtherUtilities\Lists\UIComponentList.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
