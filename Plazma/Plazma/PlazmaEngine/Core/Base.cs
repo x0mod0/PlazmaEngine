@@ -2,15 +2,9 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Input.Touch;
-using Plazma.Interfaces;
-using Plazma.Interfaces.CoroutinesAndTimers;
-using Plazma.Utilities.CoroutinesAndTimers;
 using Plazma.Utilities.Managers;
 using Plazma.Utilities.Other;
-using Plazma.Utilities.Universal;
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime;
@@ -62,6 +56,8 @@ namespace Plazma
         #endregion
 
         #region Stuff
+
+        private bool isDebugingApp = false;
 
         /// <summary>
         /// The title placed at the top of the window
@@ -195,6 +191,10 @@ namespace Plazma
             WindowTitle = Window.Title = " ";
             Width = width;
             Height = height;
+
+#if DEBUG
+            isDebugingApp = true;
+#endif
 
             #region Setup the Graphics device manager and displaying
 
@@ -602,7 +602,7 @@ namespace Plazma
         /// </summary>
         public bool GetDebugState()
         {
-            return IsDebugOn;
+            return IsDebugOn && isDebugingApp;
         }
 
         /// <summary>
@@ -610,7 +610,7 @@ namespace Plazma
         /// </summary>
         public bool GetDebugUIState()
         {
-            return IsUIDebugOn;
+            return IsUIDebugOn && isDebugingApp;
         }
 
         #endregion

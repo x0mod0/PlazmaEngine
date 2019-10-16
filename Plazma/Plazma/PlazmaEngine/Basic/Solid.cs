@@ -16,6 +16,7 @@ namespace Plazma
 
         // References
         Level Level;
+        public Action OnCollide;
 
         #endregion
 

@@ -522,7 +522,7 @@ namespace Plazma
             bool k1 = IsKeyDown(KeyRepresentingMinValueOfRange);
             bool k2 = IsKeyDown(KeyRepresentingMaxValueOfRange);
 
-            if ((k1 && k2) || (!k1 && k2))
+            if ((k1 && k2) || (!k1 && !k2))
                 return 0;
             if (k1)
                 return -1;
@@ -649,6 +649,98 @@ namespace Plazma
 
                 return pt;
             }
+        }
+
+        #endregion
+
+        #region Key Checks
+
+        /// <summary>
+        /// Checks whether the provided key is a letter or not
+        /// </summary>
+        public static bool CheckIfLetterKey(Keys key)
+        {
+            bool isLK = false;
+
+            if (key >= Keys.A && key <= Keys.Z)
+                isLK = true;
+
+            return isLK;
+        }
+
+        /// <summary>
+        /// Checks whether the provided key is a number or not.
+        /// (Note: if a num key is checked, the function will return true ONLY if num lock is turned on).
+        /// </summary>
+        public static bool CheckIfNumberKey(Keys key)
+        {
+            bool isNK = false;
+
+            if ((key >= Keys.D0 && key <= Keys.D9) || 
+                (key >= Keys.NumPad0 && key <= Keys.NumPad9 && CurrentKeyboardState.NumLock))
+                isNK = true;
+
+            return isNK;
+        }
+
+        /// <summary>
+        /// Checks whether the provided key is one of the following modifier keys: ctrl, shift, alt, windows.
+        /// </summary>
+        public static bool CheckIfModifierKey(Keys key)
+        {
+            var mkeys = new Keys[] {Keys.LeftAlt,Keys.RightAlt, Keys.LeftControl, Keys.RightControl,
+                                    Keys.LeftShift, Keys.RightShift, Keys.LeftWindows, Keys.RightWindows};
+            foreach (Keys ki in mkeys)
+                if (key == ki)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the provided key is one of the following navigation keys: arrow keys, home, end, page up/down.
+        /// </summary>
+        public static bool CheckIfNavigationKey(Keys key)
+        {
+            var nkeys = new Keys[] {Keys.Left,Keys.Right, Keys.Up, Keys.Down, Keys.Home,
+                                    Keys.End, Keys.PageUp, Keys.PageDown};
+            foreach (Keys ki in nkeys)
+                if (key == ki)
+                    return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the provided key is one of the following lock keys: num lock, caps lock.
+        /// </summary>
+        public static bool CheckIfLockKey(Keys key)
+        {
+            var lkeys = new Keys[] { Keys.NumLock, Keys.CapsLock };
+            foreach (Keys ki in lkeys)
+                if (key == ki)
+                    return true;
+
+            return false;
+        }
+
+        /// <summary>
+        /// Checks whether the provided key is one of the following editing keys: enter, space, backspace, tab, insert, delete
+        /// </summary>
+        public static bool CheckIfEditingKey(Keys key)
+        {
+            var ekeys = new Keys[] { Keys.Enter, Keys.Space, Keys.Back, Keys.Tab, Keys.Insert, Keys.Delete };
+            foreach (Keys ki in ekeys)
+                if (key == ki)
+                    return true;
+            return false;
+        }
+
+        /// <summary>
+        /// Compares two keys and returns if they are the same key.
+        /// </summary>
+        public static bool CompareKeys(Keys k1, Keys k2)
+        {
+            return k1 == k2;
         }
 
         #endregion

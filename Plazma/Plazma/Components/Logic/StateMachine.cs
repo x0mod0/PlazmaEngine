@@ -11,6 +11,9 @@ namespace Plazma
 {
     /// <summary>
     /// StateMachine enables the entity to have multiple different behaviours and callbacks based on the selected state.
+    /// Each state has a state id (int), update method (return type must be int), and three optional parameters:
+    /// A coroutine that executes along with the update method, a begin and end action that is executed when a state
+    /// is being changed (begin when the state is being set, and end when the state is being replaced).
     /// </summary>
     public class StateMachine : Component
     {
