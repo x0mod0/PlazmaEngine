@@ -388,7 +388,7 @@ namespace Plazma
 
         public static bool RectToPoint(float rX, float rY, float rW, float rH, Vector2 point)
         {
-            return point.X >= rX && point.Y >= rY && point.X < rX + rW && point.Y < rY + rH;
+            return point.X >= rX && point.Y >= rY && point.X <= (rX + rW) && point.Y <= (rY + rH);
         }
 
         public static bool RectToPoint(Rectangle rect, Vector2 point)

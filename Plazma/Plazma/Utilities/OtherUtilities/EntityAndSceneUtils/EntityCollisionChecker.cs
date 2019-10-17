@@ -626,39 +626,132 @@ namespace Plazma.Utilities.Other
 
         #endregion
 
-        #region Collide Geometry
+        #region Collide Excluded
 
-        public bool CollidePoint(Vector2 point)
+        /// <summary>
+        /// Returns all entities with given tag that are colliding with the entity,
+        /// except the specified entites that have a given component.
+        /// </summary>
+        /// <typeparam name="E">The entity to exclude if it has the component</typeparam>
+        /// <typeparam name="C">The excluding scomponent</typeparam>
+        public List<Entity> CollideWithAllButEntityWithComponent<E,C>(BitTag tag) where E: Entity where C: Component
         {
-            return Collide.CheckPoint(Parent, point);
+
+            var ls = new List<Entity>();
+            var coll = Parent.Scene[tag];
+            foreach (var ent in coll)
+            {
+                if (!Collide.Check(Parent, ent))
+                    continue;
+
+                if (ent is E && ent.Has<C>())
+                    continue;
+                ls.Add(ent);
+            }
+
+            return ls;
         }
 
-        public bool CollidePoint(Vector2 point, Vector2 at)
+        public List<Entity> CollideWithAllButEntityWithComponent<E, C>(BitTag tag, Vector2 at) where E : Entity where C : Component
         {
-            return Collide.CheckPoint(Parent, point, at);
+            var was = Parent.Position;
+            Parent.Position = at;
+            var res = CollideWithAllButEntityWithComponent<E, C>(tag);
+            Parent.Position = was;
+            return res;
         }
 
-        public bool CollideLine(Vector2 from, Vector2 to)
+        public bool CollideCheckWithAllButEntityWithComponent<E,C>(BitTag tag) where E:Entity where C: Component
         {
-            return Collide.CheckLine(Parent, from, to);
+            var ents = CollideWithAllButEntityWithComponent<E, C>(tag);
+
+            if (ents.Count > 0)
+                return true;
+
+            return false;
         }
 
-        public bool CollideLine(Vector2 from, Vector2 to, Vector2 at)
+        public bool CollideCheckWithAllButEntityWithComponent<E, C>(BitTag tag, Vector2 at) where E : Entity where C : Component
         {
-            return Collide.CheckLine(Parent, from, to, at);
+            var was = Parent.Position;
+            Parent.Position = at;
+            var res = CollideCheckWithAllButEntityWithComponent<E, C>(tag);
+            Parent.Position = was;
+            return res;
         }
 
-        public bool CollideRect(Rectangle rect)
+        /// <summary>
+        /// Returns all entities with given tag that dont have a provided component.
+        /// </summary>
+        public List<Entity> CollideWithAllExcludingComponent<C>(BitTag tag) where C : Component
         {
-            return Collide.CheckRect(Parent, rect);
+            var ls = new List<Entity>();
+            foreach (var ent in Parent.Scene[tag])
+                if (CollideCheck(ent) && !ent.Has<C>())
+                    ls.Add(ent);
+            return ls;
         }
 
-        public bool CollideRect(Rectangle rect, Vector2 at)
+        public List<Entity> CollideWithAllExcludingComponent<C>(BitTag tag, Vector2 at) where C : Component
         {
-            return Collide.CheckRect(Parent, rect, at);
+            var was = Parent.Position;
+            Parent.Position = at;
+            var res = CollideWithAllExcludingComponent<C>(tag);
+            Parent.Position = was;
+            return res;
+        }
+
+        public bool CollideCheckWithAllExcludingComponent<C>(BitTag tag) where C : Component
+        {
+            var ls = CollideWithAllExcludingComponent<C>(tag);
+            if (ls.Count > 0)
+                return true;
+            return false;
+        }
+
+        public bool CollideCheckWithAllExcludingComponent<C>(BitTag tag, Vector2 at) where C : Component
+        {
+            var ls = CollideWithAllExcludingComponent<C>(tag,at);
+            if (ls.Count > 0)
+                return true;
+            return false;
         }
 
         #endregion
+
+        #region Collide Geometry
+
+        public bool CollidePoint(Vector2 point)
+    {
+        return Collide.CheckPoint(Parent, point);
+    }
+
+    public bool CollidePoint(Vector2 point, Vector2 at)
+    {
+        return Collide.CheckPoint(Parent, point, at);
+    }
+
+    public bool CollideLine(Vector2 from, Vector2 to)
+    {
+        return Collide.CheckLine(Parent, from, to);
+    }
+
+    public bool CollideLine(Vector2 from, Vector2 to, Vector2 at)
+    {
+        return Collide.CheckLine(Parent, from, to, at);
+    }
+
+    public bool CollideRect(Rectangle rect)
+    {
+        return Collide.CheckRect(Parent, rect);
+    }
+
+    public bool CollideRect(Rectangle rect, Vector2 at)
+    {
+        return Collide.CheckRect(Parent, rect, at);
+    }
+
+    #endregion
 
         #endregion
 
