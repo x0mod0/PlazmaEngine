@@ -50,7 +50,7 @@ namespace Plazma
         internal static void Initialize(GraphicsDevice graphicsDevice)
         {
             SpriteBatch = new SpriteBatch(graphicsDevice);
-            DefaultFont = Base.Instance.Content.Load<SpriteFont>(@"Plazma\PlazmaDefault");
+            DefaultFont = Base.ContentManager.TryLoad<SpriteFont>(@"Plazma\PlazmaDefault");
             UseDebugPixelTexture();
         }
 

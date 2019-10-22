@@ -55,13 +55,15 @@ namespace Plazma
                 Assembly gameAssembly = Assembly.GetEntryAssembly();
                 Assemblies.Add(gameAssembly);
                 foreach (Type t in gameAssembly.GetTypes())
-                    allTypes.Add(t);
+                    if (!allTypes.Contains(t))
+                        allTypes.Add(t);
 
                 // The "Plazma" assembly could fail, so make it load last
                 Assembly plazma = Assembly.Load("Plazma");
                 Assemblies.Add(plazma);
                 foreach (Type t in plazma.GetTypes())
-                    allTypes.Add(t);
+                    if (!allTypes.Contains(t))
+                        allTypes.Add(t);
                 
             }
             catch (Exception ex)

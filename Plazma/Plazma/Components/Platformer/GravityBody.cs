@@ -2,9 +2,6 @@
 using Plazma.Utilities.MathUtils;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Plazma
 {
@@ -20,7 +17,7 @@ namespace Plazma
 
         #region Classes
 
-        public class CollisionData
+        public class GBCollisionData
         {
 
             public bool Left { get; set; }
@@ -73,7 +70,7 @@ namespace Plazma
         private Vector2 CurrentVelocity = Vector2.Zero;
         public Vector2 PreviousPosition = Vector2.Zero;
         public GravityBodyConfig Config { get; protected set; }
-        public CollisionData CollisionInfo { get; internal set; }
+        public GBCollisionData CollisionInfo { get; internal set; }
 
         private List<string> collisionTags;
 
@@ -88,7 +85,7 @@ namespace Plazma
         public GravityBody(GravityBodyConfig bodyConfig)
         {
             Config = bodyConfig;
-            CollisionInfo = new CollisionData();
+            CollisionInfo = new GBCollisionData();
             CollisionInfo.Reset();
             collisionTags = new List<string>();
 

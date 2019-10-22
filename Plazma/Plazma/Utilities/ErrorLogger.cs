@@ -16,6 +16,9 @@ namespace Plazma
 
         public static void Write(string str)
         {
+            if (Base.Instance.CurrentPlatform == Base.Platforms.Android)
+                return;
+
             StringBuilder s = new StringBuilder();
 
             //Get the previous contents
@@ -73,6 +76,9 @@ namespace Plazma
 
         public static void WriteAndOpen(string str)
         {
+            if (Base.Instance.CurrentPlatform == Base.Platforms.Android)
+                return;
+
             Write(str);
             Open();
         }

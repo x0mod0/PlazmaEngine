@@ -515,15 +515,20 @@ namespace Plazma.Utilities.Other
         private void BuildCommandsList()
         {
 #if !CONSOLE
-            //Check Monocle for Commands
+            //Check Plazma for Commands
             foreach (var type in Assembly.GetCallingAssembly().GetTypes())
                 foreach (var method in type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
                     ProcessMethod(method);
 
-            //Check the calling assembly for Commands
-            foreach (var type in Assembly.GetEntryAssembly().GetTypes())
-                foreach (var method in type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
-                    ProcessMethod(method);
+            // Check the calling assembly for Commands
+            // NOTE: This may be removed in future, but it works for now only on windows
+            // as the Commands class is not partial, so this is redundant
+            if (Base.Instance.CurrentPlatform == Base.Platforms.Windows)
+            {
+                foreach (var type in Assembly.GetEntryAssembly().GetTypes())
+                    foreach (var method in type.GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
+                        ProcessMethod(method);
+            }
 
             //Maintain the sorted command list
             foreach (var command in commands)

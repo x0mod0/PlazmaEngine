@@ -107,6 +107,20 @@ namespace Plazma.Utilities.MathUtils
             return lines.ToArray();
         }
 
+        public static string RandomString(int size = 38)
+        {
+            var builder = new StringBuilder();
+
+            char ch;
+            for (int i = 0; i < size; i++)
+            {
+                ch = Convert.ToChar(Convert.ToInt32(Math.Floor(26 * Random.NextFloat() + 65)));
+                builder.Append(ch);
+            }
+
+            return builder.ToString();
+        }
+
         #endregion
 
         #region Count

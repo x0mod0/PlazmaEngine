@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Input.Touch;
 using Plazma.Utilities.Managers;
 using Plazma.Utilities.Other;
+using Plazma.Utilities.OtherUtilities.Uncategorized;
 using System;
 using System.IO;
 using System.Reflection;
@@ -25,9 +26,17 @@ namespace Plazma
             ExitOnShiftEscapeKeypress
         }
 
+
+        public enum Platforms
+        {
+            Windows,
+            Android
+        }
+
         #endregion
 
         #region Content Directory
+
         private static string AssemblyDirectory
         {
 #if ANDROID
@@ -37,8 +46,7 @@ namespace Plazma
 #endif
     }
 
-
-    public static string ContentDirectory
+        public static string ContentDirectory
         {
 #if PS4
             get { return Path.Combine("/app0/", Instance.Content.RootDirectory); }
@@ -53,6 +61,9 @@ namespace Plazma
             get { return Path.Combine(AssemblyDirectory, Instance.Content.RootDirectory); }
 #endif
         }
+
+        public static CContentManager ContentManager;
+
         #endregion
 
         #region Stuff
@@ -176,11 +187,17 @@ namespace Plazma
 
         #endregion
 
+        #region Platforms
+
+        public readonly Platforms CurrentPlatform;
+
+        #endregion
+
         #endregion
 
         #region Constructors, setters and getters
 
-        public Base(int width = 320, int height = 180, int windowWidth = 1280, int windowHeight = 720, bool fullscreen = false)
+        public Base(int width = 320, int height = 180, int windowWidth = 1280, int windowHeight = 720, bool fullscreen = false, Platforms platform = Platforms.Windows)
         {
             Instance = this;
             SceneManager = new SceneManager();
@@ -241,10 +258,13 @@ namespace Plazma
             IsMouseVisible = false;
             IsFixedTimeStep = false;
 
+            CurrentPlatform = platform;
+
+            ContentManager = new CContentManager();
             GCSettings.LatencyMode = GCLatencyMode.LowLatency;
         }
 
-        #region Window Properties
+#region Window Properties
 
         public int WindowWidth
         {
@@ -262,13 +282,13 @@ namespace Plazma
             }
         }
 
-        #endregion
+#endregion
 
-        #endregion
+#endregion
 
-        #region Functions
+#region Functions
 
-        #region Screen Drawing
+#region Screen Drawing
 
 #if !CONSOLE
         protected virtual void OnClientSizeChanged(object sender, EventArgs e)
@@ -368,7 +388,7 @@ namespace Plazma
             }
         }
 
-        #region View
+#region View
 
         public static void SetWindowed(int width, int height)
         {
@@ -400,11 +420,11 @@ namespace Plazma
 #endif
         }
 
-        #endregion
+#endregion
 
-        #endregion
+#endregion
 
-        #region Overriden
+#region Overriden
 
         protected override void Initialize()
         {
@@ -494,11 +514,11 @@ namespace Plazma
 
         }
 
-        #endregion
+#endregion
 
-        #region Uncategorized
+#region Uncategorized
 
-        #region Setter functions
+#region Setter functions
 
         public void SetWindowTitle(string title)
         {
@@ -540,7 +560,7 @@ namespace Plazma
         }
 
 
-        #endregion
+#endregion
 
         private bool CheckExitCondition()
         {
@@ -582,20 +602,41 @@ namespace Plazma
             TimeRate = 1f;
         }
 
+        internal static void SetEntryAssembly()
+        {
+            SetEntryAssembly(Assembly.GetCallingAssembly());
+        }
+
+        /// <summary>
+        /// Allows setting the Entry Assembly when needed. 
+        /// Use AssemblyUtilities.SetEntryAssembly() as first line in XNA ad hoc tests
+        /// </summary>
+        /// <param name="assembly">Assembly to set as entry assembly</param>
+        public static void SetEntryAssembly(Assembly assembly)
+        {
+            AppDomainManager manager = new AppDomainManager();
+            FieldInfo entryAssemblyfield = manager.GetType().GetField("m_entryAssembly", BindingFlags.Instance | BindingFlags.NonPublic);
+            entryAssemblyfield.SetValue(manager, assembly);
+
+            AppDomain domain = AppDomain.CurrentDomain;
+            FieldInfo domainManagerField = domain.GetType().GetField("_domainManager", BindingFlags.Instance | BindingFlags.NonPublic);
+            domainManagerField.SetValue(domain, manager);
+        }
+
         #endregion
 
         #region Base utility functions
 
         #region Scene functions
-        
+
         public void SetScene(Scene scene)
         {
             SceneManager.SetScene(scene);
         }
 
-        #endregion
+#endregion
 
-        #region Debug functions
+#region Debug functions
 
         /// <summary>
         /// Checks whether we are in debug mode or not
@@ -613,12 +654,12 @@ namespace Plazma
             return IsUIDebugOn && isDebugingApp;
         }
 
-        #endregion
+#endregion
 
         
-        #endregion
+#endregion
 
-        #endregion
+#endregion
        
     }
 

@@ -1,0 +1,386 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="12.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProductVersion>8.0.30703</ProductVersion>
+    <SchemaVersion>2.0</SchemaVersion>
+    <ProjectGuid>{21CB9952-5AAD-4FDF-8ADD-24516BCB01C4}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <AppDesignerFolder>Properties</AppDesignerFolder>
+    <RootNamespace>Plazma</RootNamespace>
+    <AssemblyName>Plazma</AssemblyName>
+    <FileAlignment>512</FileAlignment>
+    <MonoGamePlatform>DesktopGL</MonoGamePlatform>
+    <TargetFrameworkVersion>v4.6</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
+    <NuGetPackageImportStamp>
+    </NuGetPackageImportStamp>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
+    <DebugSymbols>true</DebugSymbols>
+    <OutputPath>bin\$(MonoGamePlatform)\$(Platform)\$(Configuration)\</OutputPath>
+    <DefineConstants>TRACE;DEBUG;DEBUG, LINUX, WINDOWS, ANDROID</DefineConstants>
+    <DebugType>full</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>false</Prefer32Bit>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Release|AnyCPU'">
+    <OutputPath>bin\$(MonoGamePlatform)\$(Platform)\$(Configuration)\</OutputPath>
+    <DefineConstants>TRACE;LINUX, WINDOWS, ANDROID</DefineConstants>
+    <Optimize>true</Optimize>
+    <DebugType>pdbonly</DebugType>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <ErrorReport>prompt</ErrorReport>
+    <Prefer32Bit>false</Prefer32Bit>
+    <WarningLevel>4</WarningLevel>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ApplicationIcon>Icon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <PropertyGroup />
+  <PropertyGroup>
+    <StartupObject />
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Colliders\Circle.cs" />
+    <Compile Include="Colliders\Collide.cs" />
+    <Compile Include="Colliders\Collider.cs" />
+    <Compile Include="Colliders\ColliderList.cs" />
+    <Compile Include="Colliders\Grid.cs" />
+    <Compile Include="Colliders\Hitbox.cs" />
+    <Compile Include="Components\Base\CollidableComponent.cs" />
+    <Compile Include="Components\Base\Component.cs" />
+    <Compile Include="Components\Base\UpdatableComponent.cs" />
+    <Compile Include="Components\Graphics\Bitmaps\Image.cs" />
+    <Compile Include="Components\Graphics\ParticleEmitter.cs" />
+    <Compile Include="Components\Graphics\RenderableComponent.cs" />
+    <Compile Include="Components\Graphics\Bitmaps\Sprite.cs" />
+    <Compile Include="Components\Graphics\Text\NumberText.cs" />
+    <Compile Include="Components\Graphics\Text\OutlineText.cs" />
+    <Compile Include="Components\Graphics\Text\PixelText.cs" />
+    <Compile Include="Components\Graphics\Text\Text.cs" />
+    <Compile Include="Components\Graphics\Text\TimerText.cs" />
+    <Compile Include="Components\Logic\Alarm.cs" />
+    <Compile Include="Components\Logic\CoroutineComponent.cs" />
+    <Compile Include="Components\Logic\CoroutineHolder.cs" />
+    <Compile Include="Components\Logic\CounterSet.cs" />
+    <Compile Include="Components\Logic\StateMachine.cs" />
+    <Compile Include="Components\Logic\Tween.cs" />
+    <Compile Include="Components\Platformer\Abstract\Attacher.cs" />
+    <Compile Include="Components\Platformer\Abstract\MovementModifier.cs" />
+    <Compile Include="Components\Platformer\Abstract\PathFollower.cs" />
+    <Compile Include="Components\Platformer\GravityBody.cs" />
+    <Compile Include="Components\Platformer\JumpThrough.cs" />
+    <Compile Include="Components\Platformer\OneWayer.cs" />
+    <Compile Include="GlobalSuppressions.cs" />
+    <Compile Include="Interfaces\IBgSceneEvents.cs" />
+    <Compile Include="Interfaces\ILateUpdatable.cs" />
+    <Compile Include="Interfaces\IRenderable.cs" />
+    <Compile Include="Interfaces\ITriggerable.cs" />
+    <Compile Include="PlazmaEngine\Basic\Actor.cs" />
+    <Compile Include="PlazmaEngine\GAccess.cs" />
+    <Compile Include="PlazmaEngine\Basic\Level.cs" />
+    <Compile Include="PlazmaEngine\Basic\Solid.cs" />
+    <Compile Include="Renderers\DefaultRenderer.cs" />
+    <Compile Include="Renderers\GUILayerRender.cs" />
+    <Compile Include="Renderers\Renderer.cs" />
+    <Compile Include="Renderers\TypeRenderer.cs" />
+    <Compile Include="Renderers\UIRenderer.cs" />
+    <Compile Include="UI\UIButton.cs" />
+    <Compile Include="UI\UIElement.cs" />
+    <Compile Include="UI\UIImage.cs" />
+    <Compile Include="UI\UILabel.cs" />
+    <Compile Include="UI\UILabelList.cs" />
+    <Compile Include="Utilities\Attributes.cs" />
+    <Compile Include="Utilities\BitTag.cs" />
+    <Compile Include="Utilities\Camera\Camera.cs" />
+    <Compile Include="Utilities\Camera\CameraModifier.cs" />
+    <Compile Include="Utilities\Camera\CameraViewLocker.cs" />
+    <Compile Include="Utilities\ContentManager.cs" />
+    <Compile Include="Utilities\Graphics\Effects\EffectResource.cs" />
+    <Compile Include="Utilities\Graphics\Particles\Particle.cs" />
+    <Compile Include="Utilities\Graphics\Particles\ParticleSystem.cs" />
+    <Compile Include="Utilities\Graphics\Particles\ParticleType.cs" />
+    <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
+    <Compile Include="Utilities\Managers\GUIManager.cs" />
+    <Compile Include="Utilities\Managers\SceneManager.cs" />
+    <Compile Include="Utilities\Managers\Scheduler.cs" />
+    <Compile Include="Utilities\Managers\UIElements.cs" />
+    <Compile Include="Utilities\OtherUtilities\Lists\UIComponentList.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
+    <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\DebugUIImage.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\MiscUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\SaveLoadSerialization.cs" />
+    <Compile Include="Utilities\Persistence\Binary\FileDataStore.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\BinaryPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\BinaryPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\IPersistableReaderExtensions.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\IPersistableWriterExtensions.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\ReuseableBinaryReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\ReuseableBinaryWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\TextPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Implementations\TextPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistable.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistableReader.cs" />
+    <Compile Include="Utilities\Persistence\Binary\Interfaces\IPersistableWriter.cs" />
+    <Compile Include="Utilities\Persistence\Binary\KeyValueDataStore.cs" />
+    <Compile Include="Utilities\Persistence\JSON\CacheResolver.cs" />
+    <Compile Include="Utilities\Persistence\JSON\Json.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JSONAttributes.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonConstants.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonDecoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonEncoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\JsonSettings.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\IJsonEncoder.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\JsonObjectFactory.cs" />
+    <Compile Include="Utilities\Persistence\JSON\TypeConversion\JsonTypeConverter.cs" />
+    <Compile Include="Utilities\Universal\DataBundle.cs" />
+    <Compile Include="Utilities\Universal\Easing\Ease.cs" />
+    <Compile Include="Utilities\Universal\Easing\Easing.cs" />
+    <Compile Include="Utilities\Universal\Easing\EaseType.cs" />
+    <Compile Include="Utilities\MathUtils\Lerps.cs" />
+    <Compile Include="Utilities\MathUtils\Extensions.cs" />
+    <Compile Include="Utilities\PTexture.cs" />
+    <Compile Include="Utilities\Draw.cs" />
+    <Compile Include="Interfaces\CoroutinesAndTimers\ITimer.cs" />
+    <Compile Include="Interfaces\IUpdatable.cs" />
+    <Compile Include="Interfaces\IUpdatableController.cs" />
+    <Compile Include="PlazmaEngine\Core\Entity.cs" />
+    <Compile Include="Utilities\Camera\CameraTarget.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\Commands.cs" />
+    <Compile Include="Utilities\OtherUtilities\Lists\ComponentList.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\DefaultPlazmaSprite.cs" />
+    <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\EntityCollisionChecker.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\PixelFonts.cs" />
+    <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\SceneCollisionChecker.cs" />
+    <Compile Include="Utilities\OtherUtilities\Lists\TagLists.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\VirtualMap.cs" />
+    <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\Tracker.cs" />
+    <Compile Include="Utilities\Universal\PriorityList.cs" />
+    <Compile Include="Utilities\Universal\RandomChooser.cs" />
+    <Compile Include="Utilities\Universal\RectBounds.cs" />
+    <Compile Include="Utilities\OtherUtilities\CoroutinesAndTimers\Coroutine.cs" />
+    <Compile Include="Utilities\OtherUtilities\CoroutinesAndTimers\CoroutineManager.cs" />
+    <Compile Include="Utilities\OtherUtilities\CoroutinesAndTimers\Timer.cs" />
+    <Compile Include="Utilities\OtherUtilities\CoroutinesAndTimers\TimerManager.cs" />
+    <Compile Include="Utilities\Enums.cs" />
+    <Compile Include="Utilities\Input.cs" />
+    <Compile Include="PlazmaEngine\Core\Base.cs" />
+    <Compile Include="PlazmaEngine\Core\Scene.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Utilities\ErrorLogger.cs" />
+    <Compile Include="Utilities\OtherUtilities\InputUtils\GamePadData.cs" />
+    <Compile Include="Utilities\OtherUtilities\InputUtils\TouchInput.cs" />
+    <Compile Include="Utilities\Managers\GlobalControllerManager.cs" />
+    <Compile Include="Utilities\MathUtils\Calc.cs" />
+    <Compile Include="Utilities\MathUtils\Mathf.cs" />
+    <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\EntityList.cs" />
+    <Compile Include="Utilities\OtherUtilities\Lists\RendererList.cs" />
+    <Compile Include="Utilities\OtherUtilities\EntityAndSceneUtils\SceneIntervals.cs" />
+    <Compile Include="Utilities\Universal\Emitter.cs" />
+    <Compile Include="Utilities\Universal\FastList.cs" />
+    <Compile Include="Utilities\Universal\Pool.cs" />
+    <Compile Include="Utilities\Universal\TriState.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MonoGame.Framework">
+      <HintPath>$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\MonoGame.Framework.dll</HintPath>
+    </Reference>
+    <Reference Include="System" />
+    <Reference Include="System.ValueTuple, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\..\..\project-himitsu\Project-Himitsu\packages\System.ValueTuple.4.5.0\lib\netstandard1.0\System.ValueTuple.dll</HintPath>
+    </Reference>
+    <Reference Include="System.Xml" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Icon.ico" />
+    <EmbeddedResource Include="Icon.bmp" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="ReadMe.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\Binary_Readme.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\JSON_Readme.txt" />
+    <Content Include="Utilities\Persistence\ReadMe\Persistence_Readme.txt" />
+    <MonoGameContentReference Include="Content\Content.mgcb" />
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\SDL2.dll">
+      <Link>x86\SDL2.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x64\SDL2.dll">
+      <Link>x64\SDL2.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\soft_oal.dll">
+      <Link>x86\soft_oal.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x64\soft_oal.dll">
+      <Link>x64\soft_oal.dll</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\libSDL2-2.0.so.0">
+      <Link>x86\libSDL2-2.0.so.0</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x64\libSDL2-2.0.so.0">
+      <Link>x64\libSDL2-2.0.so.0</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x86\libopenal.so.1">
+      <Link>x86\libopenal.so.1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\x64\libopenal.so.1">
+      <Link>x64\libopenal.so.1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\libSDL2-2.0.0.dylib">
+      <Link>libSDL2-2.0.0.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\libopenal.1.dylib">
+      <Link>libopenal.1.dylib</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="$(MonoGameInstallDirectory)\MonoGame\v3.0\Assemblies\DesktopGL\MonoGame.Framework.dll.config">
+      <Link>MonoGame.Framework.dll.config</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="app.manifest" />
+    <Content Include="Content\Plazma\PlazmaDefault.spritefont">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\PlazmaDefault.xnb">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Bevels.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\BloomCombine.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\BloomExtract.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Crosshatch.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\DeferredLighting.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\DeferredSprite.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Dissolve.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Dots.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\ForwardLighting.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\GaussianBlur.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Grayscale.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\HeatDistortion.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Invert.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Letterbox.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\MultiTexture.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\MultiTextureOverlay.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Noise.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PaletteCycler.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PixelGlitch.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\PolygonLight.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Reflection.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Scanlines.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Sepia.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteAlphaTest.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteBlinkEffect.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteEffect.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteLightMultiply.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\SpriteLines.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Twist.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Vignette.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\Squares.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\TextureWipe.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <Content Include="Content\Plazma\Effects\Transitions\Wind.mgfxo">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <None Include="packages.config" />
+  </ItemGroup>
+  <ItemGroup />
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="$(MSBuildExtensionsPath)\MonoGame\v3.0\MonoGame.Content.Builder.targets" />
+  <PropertyGroup>
+    <PreBuildEvent>
+    </PreBuildEvent>
+  </PropertyGroup>
+  <Import Project="..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets" Condition="Exists('..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets'))" />
+  </Target>
+  <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
+       Other similar extension points exist, see Microsoft.Common.targets.
+  <Target Name="BeforeBuild">
+  </Target>
+  <Target Name="AfterBuild">
+  </Target>
+  -->
+</Project>
