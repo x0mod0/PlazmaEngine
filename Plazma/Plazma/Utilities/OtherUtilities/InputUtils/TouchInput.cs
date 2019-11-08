@@ -52,6 +52,11 @@ namespace Plazma.Utilities.InputUtils
 
         #endregion
 
+        public TouchInput()
+        {
+            TouchPanel.EnabledGestures = GestureType.Tap;
+        }
+
         #region Internal
 
         void onGraphicsDeviceReset()
@@ -85,6 +90,15 @@ namespace Plazma.Utilities.InputUtils
             }
         }
 
+
+        #endregion
+
+        #region Public
+
+        public void EnableGesture(GestureType gesture)
+        {
+            TouchPanel.EnabledGestures |= gesture;
+        }
 
         #endregion
 

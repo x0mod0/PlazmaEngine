@@ -475,14 +475,16 @@ namespace Plazma
 
         #region Axis checks
 
+
         /// <summary>
         /// Checks if the horizontal axis keys (Left,A or Right,D)are pressed and returns the appropriate value.
         /// </summary>
+        /// <param name="checkPressedNotHeld">If true, the keys are checked for being pressed in the current frame. If false, keys are cheked for being held down.</param>
         /// <returns>Returns 1 if only right axis keys are pressed (Right,D), -1 if only left axis keys are pressed (Left,A) or 0 if none or both are pressed.</returns>
-        public static int HorizontalAxisKeyboardValue()
+        public static int HorizontalAxisKeyboardValue(bool checkPressedNotHeld=false)
         {
-            bool left = IsKeyDown(Keys.Left, Keys.A);
-            bool right = IsKeyDown(Keys.Right, Keys.D);
+            bool left = !checkPressedNotHeld ? IsKeyDown(Keys.Left, Keys.A) : IsKeyPressed(Keys.Left, Keys.A);
+            bool right = !checkPressedNotHeld ? IsKeyDown(Keys.Right, Keys.D) : IsKeyPressed(Keys.Right, Keys.D);
 
             if ((left && right) || (!left && !right))
                 return 0;
@@ -496,11 +498,12 @@ namespace Plazma
         /// <summary>
         /// Checks if the vertical axis keys (Up,W or Down,S)are pressed and returns the appropriate value.
         /// </summary>
+        /// /// <param name="checkPressedNotHeld">If true, the keys are checked for being pressed in the current frame. If false, keys are cheked for being held down.</param>
         /// <returns>Returns 1 if only bottom axis keys are pressed (Down,S), -1 if only top axis keys are pressed (Up,W) or 0 if none or both are pressed.</returns>
-        public static int VerticalAxisKeyboardValue()
+        public static int VerticalAxisKeyboardValue(bool checkPressedNotHeld=false)
         {
-            bool up = IsKeyDown(Keys.Up, Keys.W);
-            bool down = IsKeyDown(Keys.Down, Keys.S);
+            bool up = !checkPressedNotHeld ? IsKeyDown(Keys.Up, Keys.W) : IsKeyPressed(Keys.Up, Keys.W);
+            bool down = !checkPressedNotHeld ? IsKeyDown(Keys.Down, Keys.S) : IsKeyPressed(Keys.Down, Keys.S);
 
             if ((up && down) || (!up && !down))
                 return 0;

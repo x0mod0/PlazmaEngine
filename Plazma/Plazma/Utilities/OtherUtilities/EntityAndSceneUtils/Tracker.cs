@@ -3,6 +3,7 @@ using Plazma.Components;
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Linq;
 using System.Reflection;
 using System.Text;
@@ -15,6 +16,8 @@ namespace Plazma
 
         #region Static
         private static bool initialized = false;
+        private static List<Assembly> manualAssemblyToCheckAndAdd = new List<Assembly>(); // List of manually added assemblies
+        
         public static List<Assembly> Assemblies { get; private set;}
         public static Dictionary<Type, List<Type>> TrackedEntityTypes { get; private set; }
         public static Dictionary<Type, List<Type>> TrackedComponentTypes { get; private set; }
@@ -23,6 +26,7 @@ namespace Plazma
         public static HashSet<Type> StoredComponentTypes { get; private set; }
         public static HashSet<Type> StoredCollidableComponentTypes { get; private set; }
 
+        
         /// <summary>
         /// Initializes the Tracker logic. Note that this should be called only once, at the game start.
         /// </summary>
@@ -51,20 +55,48 @@ namespace Plazma
             // Load game assembly and Plazma assembly
             try
             {
-                
-                Assembly gameAssembly = Assembly.GetEntryAssembly();
-                Assemblies.Add(gameAssembly);
-                foreach (Type t in gameAssembly.GetTypes())
-                    if (!allTypes.Contains(t))
-                        allTypes.Add(t);
+
+                /*
+                GetEntryAssembly() on android returns null, but we can get the assembly in a different way
+                which will return to us the assembly of Mono.Android which we don't really need (which is done
+                in the way in the commented line.
+                So, to get our android assembly, we need to add it manually using the method AddAssemblyManually().
+                */
+                //Assembly entryAssembly = Assembly.GetEntryAssembly() ?? new StackTrace().GetFrames().Last().GetMethod().Module.Assembly;
+                Assembly entryAssembly = Assembly.GetEntryAssembly();
+
+                if (entryAssembly != null && !Assemblies.Contains(entryAssembly))
+                {
+                    Assemblies.Add(entryAssembly);
+                    foreach (Type t in entryAssembly.GetTypes())
+                        if (!allTypes.Contains(t))
+                            allTypes.Add(t);
+                }
+
+                // Check and add assemblies which were added manually
+                foreach (Assembly asm in manualAssemblyToCheckAndAdd)
+                {
+                    if (asm == null)
+                        continue;
+                    if (!Assemblies.Contains(asm))
+                    {
+                        Assemblies.Add(asm);
+                        foreach (Type t in asm.GetTypes())
+                            if (!allTypes.Contains(t))
+                                allTypes.Add(t);
+                    }
+                }
 
                 // The "Plazma" assembly could fail, so make it load last
                 Assembly plazma = Assembly.Load("Plazma");
-                Assemblies.Add(plazma);
-                foreach (Type t in plazma.GetTypes())
-                    if (!allTypes.Contains(t))
-                        allTypes.Add(t);
-                
+                if (!Assemblies.Contains(plazma))
+                {
+                    Assemblies.Add(plazma);
+                    foreach (Type t in plazma.GetTypes())
+                        if (!allTypes.Contains(t))
+                            allTypes.Add(t);
+                }
+
             }
             catch (Exception ex)
             {
@@ -295,6 +327,12 @@ namespace Plazma
             #endregion
 
         }
+
+        internal static void AddAssemblyManually(Assembly assembly)
+        {
+            manualAssemblyToCheckAndAdd.Add(assembly);
+        }
+
 
         private static List<Type> GetSubclasses(Type type)
         {

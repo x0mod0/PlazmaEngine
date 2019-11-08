@@ -237,18 +237,29 @@ namespace Plazma
 #else
             Window.AllowUserResizing = true;
             Window.ClientSizeChanged += OnClientSizeChanged;
-
-            if (fullscreen)
+            if (platform == Platforms.Android)
             {
+                // Android platform
                 Graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
                 Graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+                Window.AllowUserResizing = false;
                 Graphics.IsFullScreen = true;
             }
             else
             {
-                Graphics.PreferredBackBufferWidth = windowWidth;
-                Graphics.PreferredBackBufferHeight = windowHeight;
-                Graphics.IsFullScreen = false;
+                // Windows platform
+                if (fullscreen)
+                {
+                    Graphics.PreferredBackBufferWidth = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Width;
+                    Graphics.PreferredBackBufferHeight = GraphicsAdapter.DefaultAdapter.CurrentDisplayMode.Height;
+                    Graphics.IsFullScreen = true;
+                }
+                else
+                {
+                    Graphics.PreferredBackBufferWidth = windowWidth;
+                    Graphics.PreferredBackBufferHeight = windowHeight;
+                    Graphics.IsFullScreen = false;
+                }
             }
 #endif
             #endregion
@@ -264,7 +275,7 @@ namespace Plazma
             GCSettings.LatencyMode = GCLatencyMode.LowLatency;
         }
 
-#region Window Properties
+        #region Window Properties
 
         public int WindowWidth
         {
@@ -284,11 +295,11 @@ namespace Plazma
 
 #endregion
 
-#endregion
+        #endregion
 
-#region Functions
+        #region Functions
 
-#region Screen Drawing
+        #region Screen Drawing
 
 #if !CONSOLE
         protected virtual void OnClientSizeChanged(object sender, EventArgs e)
@@ -314,7 +325,14 @@ namespace Plazma
             float screenHeight = GraphicsDevice.PresentationParameters.BackBufferHeight;
 
             // Get View Size
-            if (screenWidth / Width > screenHeight / Height)
+            bool viewCondition = screenWidth / Width > screenHeight / Height;
+
+            // Different view policy for android (we want that the whole screen
+            // is filled and don't have black bars on the sides)
+            if (CurrentPlatform == Platforms.Android)
+                viewCondition = screenWidth / Width < screenHeight / Height;
+
+            if (viewCondition)
             {
                 ViewWidth = (int)(screenHeight / Height * Width);
                 ViewHeight = (int)screenHeight;
@@ -424,7 +442,7 @@ namespace Plazma
 
 #endregion
 
-#region Overriden
+        #region Overriden
 
         protected override void Initialize()
         {
@@ -516,9 +534,9 @@ namespace Plazma
 
 #endregion
 
-#region Uncategorized
+        #region Uncategorized
 
-#region Setter functions
+        #region Setter functions
 
         public void SetWindowTitle(string title)
         {
@@ -602,25 +620,14 @@ namespace Plazma
             TimeRate = 1f;
         }
 
-        internal static void SetEntryAssembly()
-        {
-            SetEntryAssembly(Assembly.GetCallingAssembly());
-        }
-
         /// <summary>
-        /// Allows setting the Entry Assembly when needed. 
-        /// Use AssemblyUtilities.SetEntryAssembly() as first line in XNA ad hoc tests
+        /// Adds an assembly manually instead of searching for it via the entry assembly (which
+        /// returns null on Android). Should be called before the Game's Initialize method.
         /// </summary>
-        /// <param name="assembly">Assembly to set as entry assembly</param>
-        public static void SetEntryAssembly(Assembly assembly)
+        /// <param name="assembly">The assembly to add</param>
+        public static void AddAssemblyManually(Assembly assembly)
         {
-            AppDomainManager manager = new AppDomainManager();
-            FieldInfo entryAssemblyfield = manager.GetType().GetField("m_entryAssembly", BindingFlags.Instance | BindingFlags.NonPublic);
-            entryAssemblyfield.SetValue(manager, assembly);
-
-            AppDomain domain = AppDomain.CurrentDomain;
-            FieldInfo domainManagerField = domain.GetType().GetField("_domainManager", BindingFlags.Instance | BindingFlags.NonPublic);
-            domainManagerField.SetValue(domain, manager);
+            Tracker.AddAssemblyManually(assembly);
         }
 
         #endregion
@@ -636,7 +643,7 @@ namespace Plazma
 
 #endregion
 
-#region Debug functions
+        #region Debug functions
 
         /// <summary>
         /// Checks whether we are in debug mode or not
@@ -652,6 +659,14 @@ namespace Plazma
         public bool GetDebugUIState()
         {
             return IsUIDebugOn && isDebugingApp;
+        }
+
+        /// <summary>
+        /// Checks whether we are in the debug mode for the app or not.
+        /// </summary>
+        public bool IsAppInDebugMode()
+        {
+            return isDebugingApp;
         }
 
 #endregion

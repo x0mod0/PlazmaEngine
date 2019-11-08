@@ -18,6 +18,93 @@ namespace Plazma.Utilities.MathUtils
     {
         #region Enums
 
+        public static Vector2 DirectionToVector(Direction dir)
+        {
+            Vector2 vec = Vector2.Zero;
+
+            switch (dir)
+            {
+                case Direction.Left:
+                    vec.X = -1;
+                    break;
+                case Direction.Right:
+                    vec.X = 1;
+                    break;
+                case Direction.Up:
+                    vec.Y = -1;
+                    break;
+                case Direction.Down:
+                    vec.Y = 1;
+                    break;
+                case Direction.TopLeft:
+                    vec.X = -1;
+                    vec.Y = -1;
+                    break;
+                case Direction.TopRight:
+                    vec.X = 1;
+                    vec.Y = -1;
+                    break;
+                case Direction.BottomLeft:
+                    vec.X = -1;
+                    vec.Y = 1;
+                    break;
+                case Direction.BottomRight:
+                    vec.X = 1;
+                    vec.Y = 1;
+                    break;
+
+                case Direction.None:
+                default:
+                    break;
+            }
+
+            return vec;
+        }
+
+        public static Direction VectorToDirection(Vector2 vec)
+        {
+            Direction dir = Direction.None;
+
+            if (vec.X != 0)
+            {
+                float x = vec.X;
+                float y = vec.Y;
+                if (y!=0)
+                {
+                    if (y < 0)
+                    {
+                        if (x > 0)
+                            dir = Direction.TopRight;
+                        else
+                            dir = Direction.TopLeft;
+                    }
+                    else
+                    {
+                        if (x > 0)
+                            dir = Direction.BottomRight;
+                        else
+                            dir = Direction.BottomLeft;
+                    }
+                }
+                else
+                {
+                    if (x > 0)
+                        dir = Direction.Right;
+                    else
+                        dir = Direction.Left;
+                }
+            }
+            else if (vec.Y != 0)
+            {
+                if (vec.Y > 0)
+                    dir = Direction.Down;
+                else
+                    dir = Direction.Up;
+            }
+
+            return dir;
+        }
+
         public static int EnumLength(Type e)
         {
             return Enum.GetNames(e).Length;

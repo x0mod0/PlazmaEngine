@@ -823,7 +823,7 @@ namespace Plazma.Utilities.Other
         }
 
         [Command("window", "Switches to window mode","",false)]
-        private static void Window(float scale = 2.5f)
+        private static void Window(float scale = 3f)
         {
             Base.SetWindowed((int)(Base.Width * scale), (int)(Base.Height * scale));
             Base.SceneManager.UpdateSceneSizes();
