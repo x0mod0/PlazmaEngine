@@ -112,9 +112,11 @@
     <Compile Include="Utilities\Managers\SceneManager.cs" />
     <Compile Include="Utilities\Managers\Scheduler.cs" />
     <Compile Include="Utilities\Managers\UIElements.cs" />
+    <Compile Include="Utilities\MathUtils\CustUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Lists\UIComponentList.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\Comparers.cs" />
     <Compile Include="Utilities\MathUtils\OtherMathUtils.cs" />
+    <Compile Include="Utilities\OtherUtilities\Uncategorized\CustomContentManager.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\DebugUIImage.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\MiscUtils.cs" />
     <Compile Include="Utilities\OtherUtilities\Uncategorized\ReflectionUtils.cs" />
@@ -369,7 +371,6 @@
     <PreBuildEvent>
     </PreBuildEvent>
   </PropertyGroup>
-  <Import Project="..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets" Condition="Exists('..\..\..\project-himitsu\Project-Himitsu\packages\MonoGame.Framework.Android.3.7.1.189\build\MonoGame.Framework.Android.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
       <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>

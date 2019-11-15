@@ -19,8 +19,8 @@ namespace Plazma.UI
         List<UILabel> labels;
         List<UILabel> toAdd;
 
-        public new int Width { get; private set; } = 0;
-        public new int Height { get; private set; } = 0;
+        public int Width { get; private set; } = 0;
+        public int Height { get; private set; } = 0;
 
         public int VerticalSpacing { get; set; } = 5;
         public int HorizontalSpacing { get; set; } = 5;
