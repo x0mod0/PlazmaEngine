@@ -188,5 +188,67 @@ namespace Plazma
 
         #endregion
 
+        #region Executing actions after number of frames has passed
+
+        /// <summary>
+        ///  Perform an action after specified number of frames have passed
+        /// </summary>
+        public static IEnumerator DoAfterFrames(int frames, Action action)
+        {
+            int pf = 0;
+            while (pf < frames)
+            {
+                yield return null;
+                pf++;
+            }
+            action.Invoke();
+        }
+
+        /// <summary>
+        ///  Perform an action after specified number of frames have passed
+        /// </summary>
+        public static IEnumerator DoAfterFrames<T>(float frames, Action<T> action, T arg)
+        {
+            int pf = 0;
+            while (pf < frames)
+            {
+                yield return null;
+                pf++;
+            }
+            action.Invoke(arg);
+        }
+
+        /// <summary>
+        ///  Perform an action after specified number of frames have passed
+        /// </summary>
+        public static IEnumerator DoAfterFrames<T1, T2>(float frames, Action<T1, T2> action, T1 arg1, T2 arg2)
+        {
+            int pf = 0;
+            while (pf < frames)
+            {
+                yield return null;
+                pf++;
+            }
+            action.Invoke(arg1,arg2);
+        }
+
+        /// <summary>
+        ///  Perform an action after specified number of frames have passed
+        /// </summary>
+        public static IEnumerator DoAfterFrames<T1, T2, T3>(float frames, Action<T1, T2, T3> action, T1 arg1, T2 arg2, T3 arg3)
+        {
+            int pf = 0;
+            while (pf < frames)
+            {
+                yield return null;
+                pf++;
+            }
+            action.Invoke(arg1, arg2,arg3);
+        }
+
+        #endregion
+
+
+
     }
 }
