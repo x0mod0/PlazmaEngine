@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -132,6 +133,20 @@ namespace Plazma
         #endregion
 
         #region Other extensions
+
+        /// <summary>
+        /// Returns a Texture2D as a new object. 
+        /// Note: This new object should be disposed when not used anymore,
+        /// to prevent memory leaks.
+        /// </summary>
+        public static Texture2D Clone(this Texture2D texture)
+        {
+            var pxls = new byte[texture.Width * texture.Height * 4];
+            texture.GetData(pxls);
+            var nt = new Texture2D(Draw.SpriteBatch.GraphicsDevice, texture.Width, texture.Height);
+            nt.SetData(pxls);
+            return nt;
+        }
 
         #endregion
 

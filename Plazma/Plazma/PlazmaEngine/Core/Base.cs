@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 using Microsoft.Xna.Framework.Input.Touch;
+using Plazma.Utilities.Graphics.Transitions;
 using Plazma.Utilities.Managers;
 using Plazma.Utilities.Other;
 using Plazma.Utilities.OtherUtilities.Uncategorized;
@@ -125,6 +126,12 @@ namespace Plazma
         public static int ViewHeight { get; private set; }
         private static bool IsResizing;
         internal static Color ClearColor;
+
+        public static bool HasRunningTransition
+        {
+            get { return SceneManager.HasRunningTransition; }
+        }
+
         #endregion
 
         #region View
@@ -406,7 +413,7 @@ namespace Plazma
             }
         }
 
-#region View
+        #region View
 
         public static void SetWindowed(int width, int height)
         {
@@ -438,7 +445,7 @@ namespace Plazma
 #endif
         }
 
-#endregion
+        #endregion
 
 #endregion
 
@@ -514,7 +521,7 @@ namespace Plazma
             base.Draw(gameTime);
 
             // Draw the console
-            if (Commands.Open)
+            if (Commands.Open && isDebugingApp)
                 Commands.Render();
 
             // Frame couunting
@@ -636,9 +643,14 @@ namespace Plazma
 
         #region Scene functions
 
-        public void SetScene(Scene scene)
+        public static void SetScene(Scene scene)
         {
             SceneManager.SetScene(scene);
+        }
+
+        public static void SetTransition(TransitionEffect transition)
+        {
+            SceneManager.SetTransition(transition);
         }
 
 #endregion

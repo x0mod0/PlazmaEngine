@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 namespace Plazma
 {
     /// <summary>
-	/// helper with a single method that takes in an EaseType and applies that ease equation with the given
+	/// Helper with a single method that takes in an EaseType and applies that ease equation with the given
 	/// duration and time parameters. We do this to avoid passing around Funcs which create bogs of trash for
 	/// the garbage collector (function pointers please!)
 	/// </summary>
@@ -65,7 +65,7 @@ namespace Plazma
         /// </summary>
         /// <returns>The ease type.</returns>
         /// <param name="easeType">Ease type.</param>
-        public static EaseType oppositeEaseType(EaseType easeType)
+        public static EaseType OppositeEaseType(EaseType easeType)
         {
             switch (easeType)
             {
@@ -150,7 +150,7 @@ namespace Plazma
             }
         }
 
-        public static float ease(EaseType easeType, float t, float duration)
+        public static float Ease(EaseType easeType, float t, float duration)
         {
             switch (easeType)
             {

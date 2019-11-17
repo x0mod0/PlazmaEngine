@@ -679,6 +679,9 @@ namespace Plazma.Utilities.MathUtils
 
         public static Color HexToColor(string hex)
         {
+            if (hex.Length > 0 && hex[0] == '#')
+                hex = hex.Substring(1);
+
             if (hex.Length >= 6)
             {
                 float r = (HexToByte(hex[0]) * 16 + HexToByte(hex[1])) / 255.0f;

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Plazma.Interfaces;
+using Plazma.Utilities.Graphics.Transitions;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -72,6 +73,28 @@ namespace Plazma.Utilities.Managers
         readonly Dictionary<Scene, byte> mainSceneFlags;
         readonly Stack<Scene> sceneStack; // Stack of scenes that were active but set aside
         readonly List<Scene> removedFromStack;
+
+        #endregion
+
+        #region Transitions
+
+        TransitionEffect currentTransition; // Currently applied transition
+
+        /// <summary>
+        /// Tells whether there is an active transition or not
+        /// </summary>
+        public bool HasRunningTransition
+        {
+            get { return currentTransition != null; }
+        }
+
+        /// <summary>
+        /// Tells whether the currently active transition is loading a level or not.
+        /// </summary>
+        public bool TransitionIsLoadingLevel
+        {
+            get { return currentTransition != null ? currentTransition.IsTransitionLoadingLevel : false; }
+        }
 
         #endregion
 
@@ -659,6 +682,7 @@ namespace Plazma.Utilities.Managers
                 return null;
 
             // Set up the rendering target
+            var vp = Base.Graphics.GraphicsDevice.Viewport;
             Base.Graphics.GraphicsDevice.Viewport = Base.Viewport;
             Base.Graphics.GraphicsDevice.SetRenderTarget(tar);
             Base.Graphics.GraphicsDevice.Clear(Base.ClearColor);
@@ -672,6 +696,7 @@ namespace Plazma.Utilities.Managers
             scene.PostProcessingFinalize();
 
             // Restore the render target to screen
+            Base.Graphics.GraphicsDevice.Viewport = vp;
             Base.Graphics.GraphicsDevice.SetRenderTarget(null);
             return tar;
         }
@@ -695,7 +720,30 @@ namespace Plazma.Utilities.Managers
             Draw.SpriteBatch.Draw(CurrentScene.SceneTexture, Vector2.Zero-new Vector2(Base.ViewPadding, Base.ViewPadding / 2), Color.White);
 
             Draw.SpriteBatch.End();
+
+            RenderTransition(CurrentScene);
+        }
+
+        private void RenderTransition(Scene scene)
+        {
+            if (currentTransition == null)
+                return;
             
+            currentTransition.PrepareDraw(scene);
+
+            if (currentTransition.IsTransitionComplete())
+                currentTransition = null;
+        }
+
+        #endregion
+
+        #region Transitions
+
+        internal void SetTransition(TransitionEffect transition)
+        {
+            if (currentTransition != null)
+                return;
+            currentTransition = transition;
         }
 
         #endregion

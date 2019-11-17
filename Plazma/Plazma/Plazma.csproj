@@ -108,6 +108,11 @@
     <Compile Include="Utilities\Graphics\Particles\ParticleSystem.cs" />
     <Compile Include="Utilities\Graphics\Particles\ParticleType.cs" />
     <Compile Include="Utilities\Graphics\SpriteAnimation.cs" />
+    <Compile Include="Utilities\Graphics\Transitions\Implementations\FadeTransition.cs" />
+    <Compile Include="Utilities\Graphics\Transitions\Implementations\ImageMaskTransition.cs" />
+    <Compile Include="Utilities\Graphics\Transitions\Implementations\SlideTransition.cs" />
+    <Compile Include="Utilities\Graphics\Transitions\Implementations\ZoomTransition.cs" />
+    <Compile Include="Utilities\Graphics\Transitions\TransitionEffect.cs" />
     <Compile Include="Utilities\Managers\GUIManager.cs" />
     <Compile Include="Utilities\Managers\SceneManager.cs" />
     <Compile Include="Utilities\Managers\Scheduler.cs" />

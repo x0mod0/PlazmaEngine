@@ -248,7 +248,17 @@ namespace Plazma
 
         #endregion
 
+        #region Other
 
+        /// <summary>
+        /// Yielding this will result in waiting an amount of time
+        /// </summary>
+        public static object WaitForSeconds(float time)
+        {
+            return Coroutine.WaitForSeconds(time);
+        }
+
+        #endregion
 
     }
 }

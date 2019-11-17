@@ -26,7 +26,6 @@ namespace Plazma
 
         public override void BeforeRender(Scene scene)
         {
-
         }
 
         public override void Render(Scene scene)

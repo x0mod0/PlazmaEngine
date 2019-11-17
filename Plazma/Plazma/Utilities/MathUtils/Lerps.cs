@@ -207,7 +207,7 @@ namespace Plazma
         /// <returns></returns>
         public static float ease(EaseType easeType, float from, float to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -221,7 +221,7 @@ namespace Plazma
         /// <returns></returns>
         public static Vector2 ease(EaseType easeType, Vector2 from, Vector2 to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -235,7 +235,7 @@ namespace Plazma
         /// <returns></returns>
         public static Vector3 ease(EaseType easeType, Vector3 from, Vector3 to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -249,7 +249,7 @@ namespace Plazma
         /// <returns></returns>
         public static Vector2 easeAngle(EaseType easeType, Vector2 from, Vector2 to, float percent, float duration)
         {
-            return angleLerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return angleLerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -263,7 +263,7 @@ namespace Plazma
         /// <returns></returns>
         public static Vector4 ease(EaseType easeType, Vector4 from, Vector4 to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -277,7 +277,7 @@ namespace Plazma
         /// <returns></returns>
         public static Quaternion ease(EaseType easeType, Quaternion from, Quaternion to, float percent, float duration)
         {
-            return Quaternion.Lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return Quaternion.Lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -291,7 +291,7 @@ namespace Plazma
         /// <returns></returns>
         public static Color ease(EaseType easeType, Color from, Color to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -305,7 +305,7 @@ namespace Plazma
         /// <returns></returns>
         public static Color ease(EaseType easeType, ref Color from, ref Color to, float percent, float duration)
         {
-            return lerp(ref from, ref to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(ref from, ref to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -319,7 +319,7 @@ namespace Plazma
         /// <returns></returns>
         public static Rectangle ease(EaseType easeType, Rectangle from, Rectangle to, float percent, float duration)
         {
-            return lerp(from, to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(from, to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         /// <summary>
@@ -333,7 +333,7 @@ namespace Plazma
         /// <returns></returns>
         public static Rectangle ease(EaseType easeType, ref Rectangle from, ref Rectangle to, float percent, float duration)
         {
-            return lerp(ref from, ref to, EaseHelper.ease(easeType, percent, duration));
+            return lerp(ref from, ref to, EaseHelper.Ease(easeType, percent, duration));
         }
 
         #endregion

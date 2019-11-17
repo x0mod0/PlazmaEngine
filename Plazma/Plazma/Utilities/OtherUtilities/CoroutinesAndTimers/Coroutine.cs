@@ -32,9 +32,9 @@ namespace Plazma.Utilities.CoroutinesAndTimers
         /// </summary>
         /// <returns>The for seconds.</returns>
         /// <param name="seconds">Seconds.</param>
-        public static object waitForSeconds(float seconds)
+        public static object WaitForSeconds(float seconds)
         {
-            return WaitForSeconds.waiter.wait(seconds);
+            return CoroutinesAndTimers.WaitForSeconds.waiter.wait(seconds);
         }
     }
 
