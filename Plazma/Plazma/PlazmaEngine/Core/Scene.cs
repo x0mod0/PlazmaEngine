@@ -1,5 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
-using Plazma.Components;
+using Microsoft.Xna.Framework.Input.Touch;
 using Plazma.Interfaces;
 using Plazma.UI;
 using Plazma.Utilities;
@@ -9,8 +9,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Plazma
 {
@@ -20,6 +18,8 @@ namespace Plazma
         #region Fields
 
         #region Scene vars
+
+        public readonly List<TouchLocation> LocalTouches = new List<TouchLocation>(4);
 
         public RenderTarget2D SceneTexture; // Scene is drawn to this texture
 
@@ -81,6 +81,32 @@ namespace Plazma
         /// Collection of project content
         /// </summary>
         public readonly PContentManager Content;
+
+        #endregion
+
+        #region Camera
+
+        private Camera _camera;
+
+        public Camera Camera
+        {
+            get { return _camera; }
+            protected set
+            {
+                if (value != null)
+                {
+                    if (_camera != null && _camera.Target != null)
+                        Remove(_camera.Target);
+                    _camera = value;
+                    Add(_camera.Target);
+                    if (Renderer != null)
+                        Renderer.Camera = _camera;
+                }
+            }
+        }
+
+        public DefaultRenderer Renderer { get; protected set; }
+
 
         #endregion
 
@@ -211,6 +237,16 @@ namespace Plazma
                 TimeActive += Base.DeltaTime;
             RawTimeActive += Base.RawDeltaTime;
 
+            if (Input.Touch.IsConnected)
+            {
+                LocalTouches.Clear();
+                foreach (var globalTouch in Input.Touch.GlobalTouches)
+                {
+                    var localTouch = Input.Touch.TranslateToScene(globalTouch, this);
+                    if (localTouch != null)
+                        LocalTouches.Add(localTouch.Value);
+                }
+            }
 
             Entities.UpdateLists();
             TagLists.UpdateLists();

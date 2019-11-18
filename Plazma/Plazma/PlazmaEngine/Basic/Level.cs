@@ -20,9 +20,6 @@ namespace Plazma
 
         #region References
 
-        private Camera _camera;
-        public DefaultRenderer Renderer { get; protected set; }
-
         #endregion
 
         #region Values
@@ -56,23 +53,6 @@ namespace Plazma
             defaultCamera.Zoom = 1f;
             AddNamedCamera("default", defaultCamera);
             SetCamera(defaultCamera);
-        }
-
-        public Camera Camera
-        {
-            get { return _camera; }
-            private set
-            {
-                if (value != null)
-                {
-                    if (_camera != null && _camera.Target != null)
-                        Remove(_camera.Target);
-                    _camera = value;
-                    Add(_camera.Target);
-                    if (Renderer != null)
-                        Renderer.Camera = _camera;
-                }
-            }
         }
 
         public Vector2 RoomSize

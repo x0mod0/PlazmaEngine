@@ -94,7 +94,7 @@ namespace Plazma.UI
                 Parent = this
             };
             defaultSprite.SetColor(ButtonColor);
-            
+
             // Set the button text
             ButtonText = new UILabel(new Vector2(x + width / 2, y + height / 2), text)
             {
@@ -165,80 +165,113 @@ namespace Plazma.UI
             // Check where the mouse is and draw different things according to it
             var mousePos = Input.MousePositionScaled;
             Rectangle rect = new Rectangle(Position.ToPoint(), new Point(Width, Height));
-            if (rect.Contains(mousePos))
+            
+            if (Base.Instance.CurrentPlatform == Base.Platforms.Windows)
             {
-                bool mp = Input.IsMouseKeyPressed(Input.MouseButton.Left) || Input.IsMouseKeyDown(Input.MouseButton.Left); // Is the mouse LK presseds
-                if (!mp)
+                // On Windows
+                if (rect.Contains(mousePos))
                 {
-                    // The mouse is over the button
-                    if (onMouseOverSprite != null && IsClickable)
-                        onMouseOverSprite.Visible = Visible;
-                    else if (onNormalSprite != null)
-                        onNormalSprite.Visible = Visible;
-                    else if (defaultSprite != null)
-                        defaultSprite.Visible = Visible;
-                    OnMouseOver?.Invoke();
-                }
-                else
-                {
-                    // Change the sprite of the button
+                    bool mp = Input.IsMouseKeyPressed(Input.MouseButton.Left) || Input.IsMouseKeyDown(Input.MouseButton.Left); // Is the mouse LK presseds
+                    if (!mp)
                     {
-                        if (onMouseClickSprite != null && IsClickable)
-                        {
-                            if (btnHeld.Value == TriState.TSValue.None)
-                            {
-                                if (onMouseOverSprite != null)
-                                    onMouseOverSprite.Visible = Visible;
-                                else if (onNormalSprite != null)
-                                    onNormalSprite.Visible = Visible;
-                                else if (defaultSprite != null)
-                                    defaultSprite.Visible = Visible;
-                            }
-                            else
-                                onMouseClickSprite.Visible = Visible;
-                        }
+                        // The mouse is over the button
+                        if (onMouseOverSprite != null && IsClickable)
+                            onMouseOverSprite.Visible = Visible;
                         else if (onNormalSprite != null)
                             onNormalSprite.Visible = Visible;
                         else if (defaultSprite != null)
                             defaultSprite.Visible = Visible;
+                        OnMouseOver?.Invoke();
                     }
-
-
-                    if (btnHeld.Value == TriState.TSValue.False && Input.IsMouseKeyDown(Input.MouseButton.Left) && timeBtnHeld > HOLDING_TIME_CONSTANT)
-                        btnHeld.Value = TriState.TSValue.True;
-
-                    if (btnHeld.Value == TriState.TSValue.None && Input.IsMouseKeyPressed(Input.MouseButton.Left))
+                    else
                     {
-                        Scheduler.StartCoroutine(CheckTimePressed());
-                        btnHeld.Value = TriState.TSValue.False;
-                    }
-                }
+                        // Change the sprite of the button
+                        {
+                            if (onMouseClickSprite != null && IsClickable)
+                            {
+                                if (btnHeld.Value == TriState.TSValue.None)
+                                {
+                                    if (onMouseOverSprite != null)
+                                        onMouseOverSprite.Visible = Visible;
+                                    else if (onNormalSprite != null)
+                                        onNormalSprite.Visible = Visible;
+                                    else if (defaultSprite != null)
+                                        defaultSprite.Visible = Visible;
+                                }
+                                else
+                                    onMouseClickSprite.Visible = Visible;
+                            }
+                            else if (onNormalSprite != null)
+                                onNormalSprite.Visible = Visible;
+                            else if (defaultSprite != null)
+                                defaultSprite.Visible = Visible;
+                        }
 
-                if (Input.IsMouseKeyReleased(Input.MouseButton.Left))
+
+                        if (btnHeld.Value == TriState.TSValue.False && Input.IsMouseKeyDown(Input.MouseButton.Left) && timeBtnHeld > HOLDING_TIME_CONSTANT)
+                            btnHeld.Value = TriState.TSValue.True;
+
+                        if (btnHeld.Value == TriState.TSValue.None && Input.IsMouseKeyPressed(Input.MouseButton.Left))
+                        {
+                            Scheduler.StartCoroutine(CheckTimePressed());
+                            btnHeld.Value = TriState.TSValue.False;
+                        }
+                    }
+
+                    if (Input.IsMouseKeyReleased(Input.MouseButton.Left))
+                    {
+                        if (IsClickable)
+                        {
+                            if (btnHeld == false)
+                                OnMouseClicked?.Invoke();
+                            else if (btnHeld == true)
+                                OnMouseHeld?.Invoke();
+                        }
+
+                        btnHeld.Value = TriState.TSValue.None;
+                        timeBtnHeld = 0f;
+                    }
+
+                }
+                else
                 {
-                    if (IsClickable)
-                    {
-                        if (btnHeld == false)
-                            OnMouseClicked?.Invoke();
-                        else if (btnHeld == true)
-                            OnMouseHeld?.Invoke();
-                    }
-
-                    btnHeld.Value = TriState.TSValue.None;
+                    // Mouse is outside the button bounds
                     timeBtnHeld = 0f;
+                    if (btnHeld.Value != TriState.TSValue.None)
+                        btnHeld.Value = TriState.TSValue.None;
+                    if (onNormalSprite != null)
+                        onNormalSprite.Visible = Visible;
+                    else
+                        defaultSprite.Visible = Visible;
                 }
-
             }
             else
             {
-                // Mouse is outside the button bounds
-                timeBtnHeld = 0f;
-                if (btnHeld.Value != TriState.TSValue.None)
-                    btnHeld.Value = TriState.TSValue.None;
-                if (onNormalSprite != null)
-                    onNormalSprite.Visible = Visible;
+                // On Android
+                RectBounds _bounds = new RectBounds(rect);
+                var tch = Input.Touch.TouchesAtRegion(_bounds);
+                if (tch.Count>0)
+                {
+                    bool pressed = Input.Touch.Pressed(_bounds);
+                    bool released = Input.Touch.Released(_bounds);
+                    bool held = Input.Touch.Held(_bounds);
+
+
+
+                }
                 else
-                    defaultSprite.Visible = Visible;
+                {
+                    // No Touch exists inside bounds
+                    timeBtnHeld = 0f;
+                    if (btnHeld.Value != TriState.TSValue.None)
+                        btnHeld.Value = TriState.TSValue.None;
+                    if (onNormalSprite != null)
+                        onNormalSprite.Visible = Visible;
+                    else
+                        defaultSprite.Visible = Visible;
+                }
+
+
             }
 
         }

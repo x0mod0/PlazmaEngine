@@ -120,9 +120,21 @@ namespace Plazma
         #endregion
 
         #region Screen
+       /// <summary>
+       /// Initial Game width
+       /// </summary>
         public static int Width { get; private set; }
+        /// <summary>
+        /// Initial Game height
+        /// </summary>
         public static int Height { get; private set; }
+        /// <summary>
+        /// What part of the screen takes the view width
+        /// </summary>
         public static int ViewWidth { get; private set; }
+        /// <summary>
+        /// What part of the screen takes the view height
+        /// </summary>
         public static int ViewHeight { get; private set; }
         private static bool IsResizing;
         internal static Color ClearColor;
@@ -132,9 +144,27 @@ namespace Plazma
             get { return SceneManager.HasRunningTransition; }
         }
 
+        public static int DeviceWidth
+        {
+            get
+            {
+                return Instance.GraphicsDevice.PresentationParameters.BackBufferWidth;
+            }
+        }
+
+        public static int DeviceHeight
+        {
+            get
+            {
+                return Instance.GraphicsDevice.PresentationParameters.BackBufferHeight;
+            }
+        }
+
+
         #endregion
 
         #region View
+
         private static int viewPadding = 0;
         public static int ViewPadding
         {
@@ -147,6 +177,19 @@ namespace Plazma
         }
         public static Viewport Viewport { get; private set; }
         public static Matrix ScreenMatrix;
+
+        internal Vector2 _Scale = Vector2.One;
+
+        public static bool MouseVisibility
+        {
+            get { return Instance.IsMouseVisible; }
+            set
+            {
+                if (Instance.CurrentPlatform == Platforms.Windows)
+                    Instance.IsMouseVisible = value;
+            }
+        }
+
         #endregion
 
         #region Scenes
@@ -204,7 +247,8 @@ namespace Plazma
 
         #region Constructors, setters and getters
 
-        public Base(int width = 320, int height = 180, int windowWidth = 1280, int windowHeight = 720, bool fullscreen = false, Platforms platform = Platforms.Windows)
+        public Base(int width = 320, int height = 180, int windowWidth = 1280, int windowHeight = 720,
+            bool fullscreen = false, Platforms platform = Platforms.Windows)
         {
             Instance = this;
             SceneManager = new SceneManager();
@@ -352,11 +396,16 @@ namespace Plazma
 
             // Apply View Padding
             var aspect = ViewHeight / (float)ViewWidth;
+
             ViewWidth -= ViewPadding * 2;
             ViewHeight -= (int)(aspect * ViewPadding * 2);
 
+            _Scale.X = ViewWidth / (float)Width;
+            _Scale.Y = ViewHeight / (float)Height;
+
             // Update screen matrix
-            ScreenMatrix = Matrix.CreateScale(ViewWidth / (float)Width);
+            ScreenMatrix = Matrix.CreateScale(_Scale.X);
+            
             //ScreenMatrix = Matrix.CreateScale(ViewWidth / (float)Width, ViewHeight / (float)Height, 1.0f);
 
             // Update the viewport
@@ -407,9 +456,10 @@ namespace Plazma
         {
             get
             {
-                float tx = (Graphics.PreferredBackBufferWidth * 1.0f) / (Width * 1f);
-                float ty = (Graphics.PreferredBackBufferHeight * 1.0f) / (Height * 1f);
+                float tx = (float)Instance.GraphicsDevice.PresentationParameters.BackBufferWidth / (float)Width;
+                float ty = (float)Instance.GraphicsDevice.PresentationParameters.BackBufferHeight / (float)Height;
                 return new Vector2(tx, ty);
+                
             }
         }
 
