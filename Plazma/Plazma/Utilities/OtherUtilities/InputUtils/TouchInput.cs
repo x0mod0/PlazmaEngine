@@ -16,6 +16,8 @@ namespace Plazma.Utilities.InputUtils
 
         #region Fields
 
+        public readonly int MouseTouchID = 99;
+
         public bool IsConnected
         {
             get { return _isConnected; }
@@ -89,7 +91,7 @@ namespace Plazma.Utilities.InputUtils
                 pos = tch.Position / Base.TargetResolutionScale;
                 GlobalTouches.Add(new TouchLocation(tch.Id, tch.State, pos));
             }
-            
+
             // Gestures
             _previousGestures = _currentGestures;
             _currentGestures.Clear();
@@ -359,6 +361,14 @@ namespace Plazma.Utilities.InputUtils
                 if (bounds.Contains(tch.Position))
                     touches.Add(tch);
             return touches;
+        }
+
+        public bool IsAnyInsideRegion(RectBounds bounds)
+        {
+            foreach (var tch in GlobalTouches)
+                if (bounds.Contains(tch.Position))
+                    return true;
+            return false;
         }
 
         #endregion

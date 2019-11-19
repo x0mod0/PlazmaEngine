@@ -9,7 +9,7 @@ namespace Plazma.UI
 
         #region Fields
 
-        const float HOLDING_TIME_CONSTANT = 0.2f; // Time that the button is held until it is not registered as holding, but clicking
+        const float HOLDING_TIME_TRESHOLD = 0.2f; // Time that the button is held until it is not registered as holding, but clicking
 
         bool _dirtySprites; // Refreshes values if flag is true
         int defaultWid, defaultHei; // Default width and height when there is no sprite
@@ -165,13 +165,20 @@ namespace Plazma.UI
             // Check where the mouse is and draw different things according to it
             var mousePos = Input.MousePositionScaled;
             Rectangle rect = new Rectangle(Position.ToPoint(), new Point(Width, Height));
-            
-            if (Base.Instance.CurrentPlatform == Base.Platforms.Windows)
+            RectBounds _bounds = new RectBounds(rect);
+            var tch = Input.Touch.TouchesAtRegion(_bounds);
+
+            // Check if any changes in input were made
             {
-                // On Windows
-                if (rect.Contains(mousePos))
+
+                bool pressed = Input.IsMouseKeyPressed(Input.MouseButton.Left) || Input.Touch.Pressed(_bounds);
+                bool held = Input.IsMouseKeyDown(Input.MouseButton.Left) || Input.Touch.Held(_bounds);
+                bool released = Input.IsMouseKeyReleased(Input.MouseButton.Left) || Input.Touch.Released(_bounds);
+                bool regionInteracted = Input.Touch.IsAnyInsideRegion(_bounds);
+
+                if (rect.Contains(mousePos) || regionInteracted)
                 {
-                    bool mp = Input.IsMouseKeyPressed(Input.MouseButton.Left) || Input.IsMouseKeyDown(Input.MouseButton.Left); // Is the mouse LK presseds
+                    bool mp = pressed || held; // Is the mouse LK presseds
                     if (!mp)
                     {
                         // The mouse is over the button
@@ -208,17 +215,17 @@ namespace Plazma.UI
                         }
 
 
-                        if (btnHeld.Value == TriState.TSValue.False && Input.IsMouseKeyDown(Input.MouseButton.Left) && timeBtnHeld > HOLDING_TIME_CONSTANT)
+                        if (btnHeld.Value == TriState.TSValue.False && held && timeBtnHeld > HOLDING_TIME_TRESHOLD)
                             btnHeld.Value = TriState.TSValue.True;
 
-                        if (btnHeld.Value == TriState.TSValue.None && Input.IsMouseKeyPressed(Input.MouseButton.Left))
+                        if (btnHeld.Value == TriState.TSValue.None && pressed)
                         {
                             Scheduler.StartCoroutine(CheckTimePressed());
                             btnHeld.Value = TriState.TSValue.False;
                         }
                     }
 
-                    if (Input.IsMouseKeyReleased(Input.MouseButton.Left))
+                    if (released)
                     {
                         if (IsClickable)
                         {
@@ -235,7 +242,7 @@ namespace Plazma.UI
                 }
                 else
                 {
-                    // Mouse is outside the button bounds
+                    // Mouse/Touch is outside the button bounds
                     timeBtnHeld = 0f;
                     if (btnHeld.Value != TriState.TSValue.None)
                         btnHeld.Value = TriState.TSValue.None;
@@ -244,34 +251,6 @@ namespace Plazma.UI
                     else
                         defaultSprite.Visible = Visible;
                 }
-            }
-            else
-            {
-                // On Android
-                RectBounds _bounds = new RectBounds(rect);
-                var tch = Input.Touch.TouchesAtRegion(_bounds);
-                if (tch.Count>0)
-                {
-                    bool pressed = Input.Touch.Pressed(_bounds);
-                    bool released = Input.Touch.Released(_bounds);
-                    bool held = Input.Touch.Held(_bounds);
-
-
-
-                }
-                else
-                {
-                    // No Touch exists inside bounds
-                    timeBtnHeld = 0f;
-                    if (btnHeld.Value != TriState.TSValue.None)
-                        btnHeld.Value = TriState.TSValue.None;
-                    if (onNormalSprite != null)
-                        onNormalSprite.Visible = Visible;
-                    else
-                        defaultSprite.Visible = Visible;
-                }
-
-
             }
 
         }
@@ -354,7 +333,7 @@ namespace Plazma.UI
             {
                 timeBtnHeld += Base.DeltaTime;
 
-                if (timeBtnHeld > HOLDING_TIME_CONSTANT && IsClickable)
+                if (timeBtnHeld > HOLDING_TIME_TRESHOLD && IsClickable)
                     OnMouseHolding?.Invoke(timeBtnHeld);
 
                 yield return null;
