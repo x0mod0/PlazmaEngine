@@ -162,6 +162,13 @@ namespace Plazma
             return new PTexture(this, rect);
         }
 
+        public PTexture GetSubtextureClone(int x, int y, int width, int height)
+        {
+            return new PTexture(Texture.CloneSubtexture(new Rectangle(x, y, width, height)));
+            
+        }
+
+
         public void Dispose()
         {
             Texture.Dispose();

@@ -148,6 +148,17 @@ namespace Plazma
             return nt;
         }
 
+        public static Texture2D CloneSubtexture(this Texture2D texture, Rectangle region)
+        {
+            var origPxls = new byte[texture.Width * texture.Height * 4];
+            texture.GetData(origPxls);
+            var nt = new Texture2D(Draw.SpriteBatch.GraphicsDevice, region.Width, region.Height);
+            var pxls = new byte[region.Width * region.Height * 4];
+            texture.GetData(0, region, pxls, 0, pxls.Length);
+            nt.SetData(pxls);
+            return nt;
+        }
+
         #endregion
 
     }
