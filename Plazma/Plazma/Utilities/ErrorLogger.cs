@@ -88,6 +88,8 @@ namespace Plazma
             Write("An error occured: "+ex.Message);
             if (ex.InnerException != null)
                 Write("\nAdditional details: " + ex.InnerException.Message);
+            Write("\nCall stack:\n");
+            Write(ex.StackTrace);
             Write("\n\n");
             Open();
         }

@@ -57,6 +57,7 @@
     <Compile Include="Components\Base\CollidableComponent.cs" />
     <Compile Include="Components\Base\Component.cs" />
     <Compile Include="Components\Base\UpdatableComponent.cs" />
+    <Compile Include="Components\Graphics\Bitmaps\CompositeSprite.cs" />
     <Compile Include="Components\Graphics\Bitmaps\Image.cs" />
     <Compile Include="Components\Graphics\ParticleEmitter.cs" />
     <Compile Include="Components\Graphics\RenderableComponent.cs" />

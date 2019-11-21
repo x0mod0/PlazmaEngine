@@ -47,7 +47,6 @@ namespace Plazma
         
         #endregion
 
-
         #region Functions
 
         public Sprite SetSubtexture(PTexture texture)
