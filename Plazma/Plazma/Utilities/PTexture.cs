@@ -215,6 +215,12 @@ namespace Plazma
             get { return Width * Height; }
         }
 
+        public PTexture CloneSelf()
+        {
+            
+            return GetSubtextureClone(ClipRect.X, ClipRect.Y, ClipRect.Width, ClipRect.Height);
+        }
+
         #endregion
 
         #region Drawing

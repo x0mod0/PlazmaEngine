@@ -92,7 +92,6 @@
     <Compile Include="Renderers\GUILayerRender.cs" />
     <Compile Include="Renderers\Renderer.cs" />
     <Compile Include="Renderers\TypeRenderer.cs" />
-    <Compile Include="Renderers\UIRenderer.cs" />
     <Compile Include="UI\UIButton.cs" />
     <Compile Include="UI\UIElement.cs" />
     <Compile Include="UI\UIImage.cs" />

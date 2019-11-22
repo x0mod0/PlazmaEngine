@@ -117,6 +117,8 @@ namespace Plazma
         /// </summary>
         public static SceneManager SceneManager { get; private set; }
 
+        public static SamplerState SamplerState { get; set; } = SamplerState.PointClamp;
+
         #endregion
 
         #region Screen

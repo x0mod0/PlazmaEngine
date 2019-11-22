@@ -34,7 +34,7 @@ namespace Plazma.Renderers
         {
             renderables = new List<T>();
             BlendState = BlendState.AlphaBlend;
-            SamplerState = SamplerState.LinearClamp;
+            SamplerState = Base.SamplerState;
             Camera = new Camera();
         }
 

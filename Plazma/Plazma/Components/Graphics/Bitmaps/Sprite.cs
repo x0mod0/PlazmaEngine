@@ -42,7 +42,7 @@ namespace Plazma
         public override void Render()
         {
             if (Texture != null && Visible)
-                Texture.Draw(RenderPosition, Origin + Offset, Color, Scale, Rotation, _flipping);
+                Texture.Draw(RenderPosition + Offset, Origin, Color, Scale, Rotation, _flipping);
         }
         
         #endregion
@@ -59,6 +59,11 @@ namespace Plazma
         public void SetOffset(Vector2 offset)
         {
             Offset = offset;
+        }
+
+        public void SetOffset(int x, int y)
+        {
+            SetOffset(new Vector2(x, y));
         }
 
         public void SetFlipping(Flipping flipping)
