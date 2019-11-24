@@ -82,12 +82,13 @@ namespace Plazma.Utilities
         /// <param name="duration">The length of the screen shake</param>
         /// <param name="strength">The strength of the screen shake</param>
         /// <param name="decreaseFactor">The decrementing of the strength each frame</param>
-        public void SetCameraShake(float duration, int strength, float decreaseFactor=0)
+        /// <param name="shakeDirection">The direction in which the camera will be shaked. If no value is specified, a random direction will be chosen</param>
+        public void SetCameraShake(float duration, int strength, float decreaseFactor=0, Vector2? shakeDirection=null)
         {
             if (!Camera.cameraShaking)
             {
                 Camera.cameraShaking = true;
-                Scheduler.StartCoroutine(DoCameraShake(duration, strength, decreaseFactor));
+                Scheduler.StartCoroutine(DoCameraShake(duration, strength, decreaseFactor,shakeDirection));
             }
         }
 
@@ -95,7 +96,7 @@ namespace Plazma.Utilities
 
         #region Internal
 
-        private IEnumerator DoCameraShake(float duration, int strength, float decreaseFactor)
+        private IEnumerator DoCameraShake(float duration, int strength, float decreaseFactor, Vector2? shakeDir=null)
         {
             float elapsed = 0f;
             float shakeAmount = strength;
@@ -105,7 +106,8 @@ namespace Plazma.Utilities
             {
                 if (Camera.Target.Scene.IntervalCheck.OnInterval(sceneIntervalCheck))
                 {
-                    Camera.Target.CameraShakeAmount = Calc.Random.ShakeVector() * shakeAmount;
+                    var sd = shakeDir ?? Calc.Random.ShakeVector();
+                    Camera.Target.CameraShakeAmount = sd * shakeAmount;
                     shakeAmount -= decreaseFactor;
                     if (shakeAmount < 0)
                         shakeAmount = 0;
