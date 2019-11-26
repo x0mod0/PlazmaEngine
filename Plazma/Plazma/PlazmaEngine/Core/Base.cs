@@ -119,12 +119,14 @@ namespace Plazma
 
         public static SamplerState SamplerState { get; set; } = SamplerState.PointClamp;
 
+        public static ScenelessObjectUpdater ScenelessManager { get; private set; }
+
         #endregion
 
         #region Screen
-       /// <summary>
-       /// Initial Game width
-       /// </summary>
+        /// <summary>
+        /// Initial Game width
+        /// </summary>
         public static int Width { get; private set; }
         /// <summary>
         /// Initial Game height
@@ -254,6 +256,7 @@ namespace Plazma
         {
             Instance = this;
             SceneManager = new SceneManager();
+            ScenelessManager = new ScenelessObjectUpdater();
 
             // Setting variables
             ClearColor = Color.Black;
@@ -510,6 +513,7 @@ namespace Plazma
             { // This is just for initializing stuff
                 int initGAccess = GAccess.SolidTag.ID;
                 Scheduler.ScheduleOnce(0.001f, t => { }); // Shouldn't do anything but initialize the scheduler
+                GlobalControllerManager.AddController(ScenelessManager);
             }
             Input.Update();
             Tracker.Initialize();

@@ -15,5 +15,13 @@ namespace Plazma.Interfaces
 		/// Update is called just before updating the current scene
 		/// </summary>
 		void Update();
+
+        /// <summary>
+        /// Can the controller be removed after being attached
+        /// </summary>
+        /// <returns></returns>
+        bool Removable();
+
+
     }
 }

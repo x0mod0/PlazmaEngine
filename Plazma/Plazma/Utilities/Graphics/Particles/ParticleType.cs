@@ -38,6 +38,9 @@ namespace Plazma
         public float SpeedMultiplier;
         public Vector2 Acceleration;
         public float Friction;
+        /// <summary>
+        /// Direction angle
+        /// </summary>
         public float Direction;
         public float DirectionRange;
         public float LifeMin;
@@ -50,7 +53,7 @@ namespace Plazma
         public RotationModes RotationMode;
         public bool ScaleOut;
         public bool UseActualDeltaTime;
-
+        
         #endregion
 
         #endregion
@@ -62,12 +65,12 @@ namespace Plazma
             Color = Color2 = Color.White;
             ColorMode = ColorModes.Static;
             FadeMode = FadeModes.None;
-            SpeedMin = SpeedMax = 0;
+            SpeedMin = SpeedMax = 1;
             SpeedMultiplier = 1;
             Acceleration = Vector2.Zero;
             Friction = 0f;
             Direction = DirectionRange = 0;
-            LifeMin = LifeMax = 0;
+            LifeMin = LifeMax = 1;
             Size = 2;
             SizeRange = 0;
             SpinMin = SpinMax = 0;

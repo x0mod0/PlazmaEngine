@@ -42,5 +42,10 @@ namespace Plazma.Utilities.CoroutinesAndTimers
 
             return timer;
         }
+
+        public bool Removable()
+        {
+            return false;
+        }
     }
 }

@@ -128,6 +128,7 @@ namespace Plazma.Utilities.Managers
             
             UpdateBackgroundScenes();
 
+            Base.ScenelessManager.BeforeUpdate();
             // If the freeze timer is active, dont update the current scene
             if (Base.FreezeTimer > 0)
                 Base.FreezeTimer = Math.Max(Base.FreezeTimer - Base.RawDeltaTime, 0);
@@ -139,6 +140,8 @@ namespace Plazma.Utilities.Managers
 
             ResetSceneVars();
             UpdateBackgroundSceneLists();
+
+            Base.ScenelessManager.AfterUpdate();
         }
 
         internal void SceneManagerDrawCycle()

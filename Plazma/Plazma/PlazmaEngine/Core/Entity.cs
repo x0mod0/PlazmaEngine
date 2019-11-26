@@ -6,9 +6,6 @@ using Plazma.Utilities.Other;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace Plazma
 {
@@ -802,6 +799,13 @@ namespace Plazma
 
         bool IRenderable.Visible { get => this.Visible; set => this.Visible = value; }
 
+        /// <summary>
+        /// Tells whether this object is added to the Scene independent update list
+        /// </summary>
+        public bool IsSceneless()
+        {
+            return (this is IScenelessObject) && Base.ScenelessManager.Contains(this as IScenelessObject);
+        }
 
         #endregion
 

@@ -79,6 +79,8 @@ namespace Plazma.Utilities.Managers
 
             if (i < GlobalControllers.length)
             {
+                if (!GlobalControllers[i].Removable())
+                    return false;
                 GlobalControllers.removeAt(i);
                 GlobalControllerTypes.removeAt(i);
             }

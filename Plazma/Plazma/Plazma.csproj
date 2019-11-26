@@ -83,6 +83,7 @@
     <Compile Include="Interfaces\IBgSceneEvents.cs" />
     <Compile Include="Interfaces\ILateUpdatable.cs" />
     <Compile Include="Interfaces\IRenderable.cs" />
+    <Compile Include="Interfaces\IScenelessObject.cs" />
     <Compile Include="Interfaces\ITriggerable.cs" />
     <Compile Include="PlazmaEngine\Basic\Actor.cs" />
     <Compile Include="PlazmaEngine\GAccess.cs" />
@@ -114,6 +115,7 @@
     <Compile Include="Utilities\Graphics\Transitions\Implementations\ZoomTransition.cs" />
     <Compile Include="Utilities\Graphics\Transitions\TransitionEffect.cs" />
     <Compile Include="Utilities\Managers\GUIManager.cs" />
+    <Compile Include="Utilities\Managers\ScenelessObjectUpdater.cs" />
     <Compile Include="Utilities\Managers\SceneManager.cs" />
     <Compile Include="Utilities\Managers\Scheduler.cs" />
     <Compile Include="Utilities\Managers\UIElements.cs" />

@@ -205,5 +205,9 @@ namespace Plazma.Utilities.CoroutinesAndTimers
             }
         }
 
+        public bool Removable()
+        {
+            return false;
+        }
     }
 }

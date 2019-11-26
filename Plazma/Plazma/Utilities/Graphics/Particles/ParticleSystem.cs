@@ -1,29 +1,40 @@
 ﻿using Microsoft.Xna.Framework;
+using Plazma.Interfaces;
 using Plazma.Utilities;
 using Plazma.Utilities.MathUtils;
 using System;
+using System.Linq;
 
 namespace Plazma
 {
-    public class ParticleSystem : Entity
+    public class ParticleSystem : Entity, IScenelessObject
     {
 
         #region Fields
 
         private Particle[] particles;
         private int nextSlot;
+        private bool selfDestructOnComplete;
 
-        internal bool isPaused = true;
+        public bool isPaused = false;
 
         #endregion
         
         #region Constructors
 
-        public ParticleSystem(int depth, int maxParticles)
+        /// <summary>
+        /// Create a Particle system emmitor at a given depth, with a max number of particles
+        /// the system can handle.
+        /// </summary>
+        /// <param name="depth">The depth of the emitter (negative number means above)</param>
+        /// <param name="maxParticles">The maximum number of particles that can this particle system render</param>
+        /// <param name="autoDestruct">Destroy the particle system once all the particles are complete</param>
+        public ParticleSystem(int depth, int maxParticles, bool autoDestruct=true)
             : base()
         {
             particles = new Particle[maxParticles];
             Depth = depth;
+            selfDestructOnComplete = autoDestruct;
         }
 
         #endregion
@@ -35,9 +46,7 @@ namespace Plazma
             if (isPaused)
                 return;
 
-            foreach (var p in particles)
-                if (p.Active)
-                    p.Render();
+            Render(1);
         }
 
         public void Render(float alpha)
@@ -45,6 +54,11 @@ namespace Plazma
             if (isPaused)
                 return;
 
+            RenderParticles(alpha);
+        }
+
+        private void RenderParticles(float alpha)
+        {
             foreach (var p in particles)
                 if (p.Active)
                     p.Render(alpha);
@@ -55,9 +69,26 @@ namespace Plazma
             if (isPaused)
                 return;
 
+            UpdateParticles();
+        }
+
+        private void UpdateParticles()
+        {
             for (int i = 0; i < particles.Length; i++)
                 if (particles[i].Active)
                     particles[i].Update();
+
+            if (selfDestructOnComplete)
+            {
+                int dead = particles.Where((Particle p) => !p.Active).Count();
+                if (dead == particles.Length)
+                {
+                    particles = new Particle[0];
+                    RemoveSelf();
+                    if (IsSceneless())
+                        Base.ScenelessManager.Remove(this);
+                }
+            }
         }
 
         #endregion
@@ -157,6 +188,11 @@ namespace Plazma
 
         #region Other
 
+        /// <summary>
+        /// Simulate emmision of particles for a duration, on intervals
+        /// </summary>
+        /// <param name="duration">The duration of the simulation (in seconds)</param>
+        /// <param name="interval">Simulate emmision after intervals (in seconds)</param>
         public void Simulate(float duration, float interval, Action<ParticleSystem> emitter)
         {
             var delta = 0.016f;
@@ -176,8 +212,36 @@ namespace Plazma
             particles[nextSlot] = particle;
             nextSlot = (nextSlot + 1) % particles.Length;
         }
-        
+
+
         #endregion
+
+        #endregion
+       
+        #region Sceneless object methods
+
+        public void BeforeGlobalUpdate()
+        {
+        }
+
+        public void AfterGlobalUpdate()
+        {
+            // If scene was changed and system is added as sceneless, remove from scene.
+            if (Scene != Base.SceneManager.CurrentScene)
+                Base.ScenelessManager.Remove(this);
+        }
+
+        public void OnAddedToSystem()
+        {
+            // If sceneless, add this to the current scene so we can draw to it
+            Base.SceneManager.CurrentScene.Add(this);
+        }
+
+        public void OnRemovedFromSystem()
+        {
+            // When removed from Sceneless manager, remove from the scene as well (if there)
+            Base.SceneManager.CurrentScene.Remove(this);
+        }
 
         #endregion
 

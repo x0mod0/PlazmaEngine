@@ -164,11 +164,7 @@ namespace Plazma.Utilities
 
         public void Render()
         {
-            var renderAt = new Vector2((int)Position.X, (int)Position.Y);
-            if (Track != null)
-                renderAt += Track.Position;
-
-            Draw.SpriteBatch.Draw(Source.Texture, renderAt, Source.ClipRect, Color, Rotation, Source.Center, Size, SpriteEffects.None, 0);
+            Render(1f);
         }
 
         public void Render(float alpha)
