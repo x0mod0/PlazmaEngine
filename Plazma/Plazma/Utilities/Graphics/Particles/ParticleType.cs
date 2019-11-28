@@ -21,37 +21,106 @@ namespace Plazma
 
         #region Static
 
+        /// <summary>
+        /// Static list of created particle types
+        /// </summary>
         private static List<ParticleType> AllTypes = new List<ParticleType>();
 
         #endregion
 
         #region Particle type Values
 
+        /// <summary>
+        /// Particle texture
+        /// </summary>
         public PTexture Source;
+        /// <summary>
+        /// If there are multiple textures, this chooses a random one
+        /// </summary>
         public RandomChooser<PTexture> SourceChooser;
+
+        /// <summary>
+        /// Particle start color
+        /// </summary>
         public Color Color;
+
         public Color Color2;
+        
+        /// <summary>
+        /// The type of the color changing
+        /// </summary>
         public ColorModes ColorMode;
+        /// <summary>
+        /// Particle fading mode
+        /// </summary>
         public FadeModes FadeMode;
+        /// <summary>
+        /// Minimum particle speed
+        /// </summary>
         public float SpeedMin;
+        /// <summary>
+        /// Maximum particle speed
+        /// </summary>
         public float SpeedMax;
-        public float SpeedMultiplier;
-        public Vector2 Acceleration;
+        /// <summary>
+        /// Speed multiplication factor (default 1)
+        /// </summary>
+        public float SpeedMultiplier=1;
+        /// <summary>
+        /// Speed acceleration
+        /// </summary>
+        public Vector2 Acceleration = Vector2.Zero;
+        /// <summary>
+        /// Particle moving friction
+        /// </summary>
         public float Friction;
         /// <summary>
-        /// Direction angle
+        /// Moving direction angle (0 - right, 90 - down, 180 - left, 270 - up)
         /// </summary>
         public float Direction;
+        /// <summary>
+        /// Moving direction range (in angles)
+        /// </summary>
         public float DirectionRange;
+        /// <summary>
+        /// Minimum particle lifetime (in seconds)
+        /// </summary>
         public float LifeMin;
+        /// <summary>
+        /// Maximum particle lifetime (in seconds)
+        /// </summary>
         public float LifeMax;
+        /// <summary>
+        /// Default size of the particle
+        /// </summary>
         public float Size;
+        /// <summary>
+        /// Size variation range
+        /// </summary>
         public float SizeRange;
+        /// <summary>
+        /// Minimum particle spin angle
+        /// </summary>
         public float SpinMin;
+        /// <summary>
+        /// Maximum particle spin angle
+        /// </summary>
         public float SpinMax;
+        /// <summary>
+        /// Can the particle spin in opposite direction
+        /// </summary>
         public bool SpinFlippedChance;
+        /// <summary>
+        /// Particle rotation type
+        /// </summary>
         public RotationModes RotationMode;
+        /// <summary>
+        /// Should the particle shrink during lifetime
+        /// </summary>
         public bool ScaleOut;
+        /// <summary>
+        /// Should the particle use delta time for movement and updating
+        /// </summary>
         public bool UseActualDeltaTime;
         
         #endregion
@@ -113,26 +182,64 @@ namespace Plazma
 
         #region Create functions
 
+        /// <summary>
+        /// Creates a particle with the given preset values.
+        /// </summary>
+        /// <param name="particle">The particle reference to copy data to</param>
+        /// <param name="position">The starting position of the particle</param>
+        /// <returns>The changed particle</returns>
         public Particle Create(ref Particle particle, Vector2 position)
         {
             return Create(ref particle, position, Direction);
         }
 
+        /// <summary>
+        /// Creates a particle with the given preset values.
+        /// </summary>
+        /// <param name="particle">The particle reference to copy data to</param>
+        /// <param name="position">The starting position of the particle</param>
+        /// <param name="color">The color of the particle</param>
+        /// <returns>The changed particle</returns>
         public Particle Create(ref Particle particle, Vector2 position, Color color)
         {
             return Create(ref particle, null, position, Direction, color);
         }
 
+        /// <summary>
+        /// Creates a particle with the given preset values.
+        /// </summary>
+        /// <param name="particle">The particle reference to copy data to</param>
+        /// <param name="position">The starting position of the particle</param>
+        /// <param name="direction">The moving direction (angle) of the particle (0 - right, 90 - down, 180 - left, 270 - up)</param>
+        /// <returns>The changed particle</returns>
         public Particle Create(ref Particle particle, Vector2 position, float direction)
         {
             return Create(ref particle, null, position, direction, Color);
         }
 
+        /// <summary>
+        /// Creates a particle with the given preset values.
+        /// </summary>
+        /// <param name="particle">The particle reference to copy data to</param>
+        /// <param name="position">The starting position of the particle</param>
+        /// <param name="color">The color of the particle</param>
+        /// <param name="direction">The moving direction (angle) of the particle (0 - right, 90 - down, 180 - left, 270 - up)</param>
+        /// <returns>The changed particle</returns>
         public Particle Create(ref Particle particle, Vector2 position, Color color, float direction)
         {
             return Create(ref particle, null, position, direction, color);
         }
 
+
+        /// <summary>
+        /// Creates a particle with the given preset values.
+        /// </summary>
+        /// <param name="particle">The particle reference to copy data to</param>
+        /// <param name="entity">The tracking entity</param>
+        /// <param name="position">The starting position of the particle</param>
+        /// <param name="direction">The moving direction (angle) of the particle (0 - right, 90 - down, 180 - left, 270 - up)</param>
+        /// <param name="color">The color of the particle</param>
+        /// <returns>The changed particle</returns>
         public Particle Create(ref Particle particle, Entity entity, Vector2 position, float direction, Color color)
         {
             particle.Track = entity;
@@ -162,6 +269,7 @@ namespace Plazma
 
             // speed / direction
             var moveDirection = direction - DirectionRange / 2 + Calc.Random.NextFloat() * DirectionRange;
+            moveDirection *= Calc.DegToRad;
             particle.Speed = Calc.AngleToVector(moveDirection, Calc.Random.Range(SpeedMin, SpeedMax));
 
             // life
