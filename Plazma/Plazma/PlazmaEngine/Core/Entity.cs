@@ -17,6 +17,7 @@ namespace Plazma
 
         #region Entity vars
         public int ObjID { get; private set; } = GAccess.ObjectID++;
+
         public bool Active;
         public bool Visible;
         public bool Collidable;
@@ -25,6 +26,8 @@ namespace Plazma
         internal int depth = 0;
         internal double actualDepth = 0;
         private int tag;
+
+
         #endregion
 
         #region References

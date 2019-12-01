@@ -333,6 +333,28 @@ namespace Plazma
 
         #region Other
 
+        public bool InsideCameraView(Entity entity)
+        {
+            if (entity.Collider == null)
+                return InsideCameraView(entity.Position);
+
+            return entity.ColliderToRect().IsInsideRectangle(CameraBox);
+        }
+
+        public bool InsideCameraView(Entity entity, int edgeTolerance)
+        {
+            if (entity.Collider == null)
+                return InsideCameraView(entity.Position, edgeTolerance);
+
+            Rectangle rect = CameraBox;
+            rect.X -= edgeTolerance;
+            rect.Width += edgeTolerance;
+            rect.Y -= edgeTolerance;
+            rect.Height += edgeTolerance;
+
+            return entity.ColliderToRect().IsInsideRectangle(rect);
+        }
+
         public bool InsideCameraView(Vector2 position)
         {
             return CameraBox.IsInsideRectangle(position);
