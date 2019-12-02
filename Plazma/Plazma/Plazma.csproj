@@ -260,7 +260,6 @@
     <EmbeddedResource Include="Icon.bmp" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="fmod.dll" />
     <Content Include="ReadMe.txt" />
     <Content Include="Utilities\Persistence\ReadMe\Binary_Readme.txt" />
     <Content Include="Utilities\Persistence\ReadMe\JSON_Readme.txt" />

@@ -401,6 +401,17 @@ namespace Plazma
             }
         }
 
+        public static void Texture(PTexture tex, Vector2 position, float alpha=1, float rotation = 0, float scale = 1, Color? color = null, Vector2 ? origin = null, SpriteEffects effects = SpriteEffects.None)
+        {
+            Color col = color ?? Color.White;
+            if (alpha < 1)
+                col *= alpha;
+            Vector2 orig = origin ?? tex.Center;
+
+            SpriteBatch.Draw(tex.Texture, position: position, sourceRectangle: tex.ClipRect, color: col,
+                rotation: rotation, origin: orig, scale: scale, effects: effects, layerDepth: 0);
+        }
+
         #endregion
 
         #endregion
