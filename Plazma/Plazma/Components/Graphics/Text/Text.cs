@@ -21,6 +21,7 @@ namespace Plazma
         private HorizontalAlign horizontalOrigin;
         private VerticalAlign verticalOrigin;
         private Vector2 size;
+        private Vector2 offset = Vector2.Zero;
 
         #endregion
 
@@ -43,6 +44,8 @@ namespace Plazma
         }
 
         #region Getters and setters
+
+        
 
         public SpriteFont Font
         {
@@ -94,6 +97,12 @@ namespace Plazma
             get { return size.Y; }
         }
 
+        public Vector2 Offset
+        {
+            get { return offset; }
+            set { offset = value; }
+        }
+
         #endregion
 
         private void UpdateSize()
@@ -124,7 +133,7 @@ namespace Plazma
 
         public override void Render()
         {
-            Draw.SpriteBatch.DrawString(font, text, Position, Color, Rotation, Origin, Scale, Effects, 0);
+            Draw.SpriteBatch.DrawString(font, text, Position+offset, Color, Rotation, Origin, Scale, Effects, 0);
         }
 
         public float GetCharacterWidth(char c)

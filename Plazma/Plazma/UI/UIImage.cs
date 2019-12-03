@@ -112,11 +112,11 @@ namespace Plazma.UI
 
         public int Width
         {
-            get { return Texture.Width; }
+            get { return (int)(Texture.Width*Scale); }
         }
 
         public int Height {
-            get { return Texture.Height; }
+            get { return (int)(Texture.Height* Scale); }
         }
 
         #endregion
