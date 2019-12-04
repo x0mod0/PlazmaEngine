@@ -85,7 +85,6 @@ namespace Plazma.UI
         public override void Render()
         {
             base.Render();
-
         }
 
         #endregion
@@ -103,6 +102,11 @@ namespace Plazma.UI
             int hei = (int)(textRef.Height * textRef.Scale.Y);
 
             return hei;
+        }
+
+        internal void UpdateText()
+        {
+            textRef.Position = this.Position;
         }
 
         #endregion

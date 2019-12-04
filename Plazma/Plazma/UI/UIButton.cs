@@ -454,7 +454,8 @@ namespace Plazma.UI
         {
             Position = position;
             var txtPos = new Vector2(Width / 2, Height / 2); // ButtonText.Position;
-            ButtonText.Position = position + txtPos;
+            ButtonText.Position = this.Position + txtPos;
+            ButtonText.UpdateText();
 
         }
 
