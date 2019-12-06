@@ -18,6 +18,39 @@ namespace Plazma.Utilities.MathUtils
     {
         #region Enums
 
+        public static int DirectionToAngle(Direction direction)
+        {
+            int angle = 0;
+            switch (direction)
+            {
+                case Direction.Left:
+                    angle = 180;
+                    break;
+                case Direction.Right:
+                    angle = 0;
+                    break;
+                case Direction.Up:
+                    angle = 270;
+                    break;
+                case Direction.Down:
+                    angle = 90;
+                    break;
+                case Direction.TopLeft:
+                    angle = 225;
+                    break;
+                case Direction.TopRight:
+                    angle = 315;
+                    break;
+                case Direction.BottomLeft:
+                    angle = 135;
+                    break;
+                case Direction.BottomRight:
+                    angle = 45;
+                    break;
+            }
+            return angle;
+        }
+
         public static Vector2 DirectionToVector(Direction dir)
         {
             Vector2 vec = Vector2.Zero;

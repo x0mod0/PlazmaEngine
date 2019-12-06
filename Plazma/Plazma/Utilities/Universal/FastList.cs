@@ -5,7 +5,8 @@ using System.Collections.Generic;
 namespace Plazma.Utilities.Universal
 {
     /// <summary>
-	/// very basic wrapper around an array that auto-expands it when it reaches capacity. Note that when iterating it should be done
+	/// very basic wrapper around an array that auto-expands it when it reaches capacity. 
+    /// Note that when iterating it should be done
 	/// like this accessing the buffer directly but using the FastList.length field:
 	/// 
 	/// for( var i = 0; i &lt;= list.length; i++ )

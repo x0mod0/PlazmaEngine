@@ -17,6 +17,7 @@ namespace Plazma.UI
         DebugUIImage defaultSprite; // Shown when no sprite is added
         TriState btnHeld; // Tells whether the button is pressed/released okay or outside it's bounds (none-not held, false - pressed, true- held)
         float timeBtnHeld;
+        float curScale = 1f;
 
         #region Public fields
 
@@ -96,7 +97,7 @@ namespace Plazma.UI
             defaultSprite.SetColor(ButtonColor);
 
             // Set the button text
-            ButtonText = new UILabel(new Vector2(x + width / 2, y + height / 2), text)
+            ButtonText = new UILabel(new Vector2(x + Width / 2, y + Height / 2), text)
             {
                 HAlign = Text.HorizontalAlign.Center,
                 VAlign = Text.VerticalAlign.Center,
@@ -125,20 +126,20 @@ namespace Plazma.UI
                 if (onNormalSprite != null)
                 {
                     onNormalSprite.Parent = this;
-                    Width = onNormalSprite.Texture.Width;
-                    Height = onNormalSprite.Texture.Height;
+                    Width = onNormalSprite.Width;
+                    Height = onNormalSprite.Height;
                 }
                 else if (onMouseOverSprite != null)
                 {
                     onMouseOverSprite.Parent = this;
-                    Width = onMouseOverSprite.Texture.Width;
-                    Height = onMouseOverSprite.Texture.Height;
+                    Width = onMouseOverSprite.Width;
+                    Height = onMouseOverSprite.Height;
                 }
                 else if (onMouseClickSprite != null)
                 {
                     onMouseClickSprite.Parent = this;
-                    Width = onMouseClickSprite.Texture.Width;
-                    Height = onMouseClickSprite.Texture.Height;
+                    Width = onMouseClickSprite.Width;
+                    Height = onMouseClickSprite.Height;
                 }
 
                 if (defaultSprite.Width != Width || defaultSprite.Height != Height)
@@ -434,6 +435,78 @@ namespace Plazma.UI
             if (sprite != null)
                 Scene.Add(onMouseClickSprite, renderer.depthLayer);
             _dirtySprites = true;
+        }
+
+        /// <summary>
+        /// Calling this method updates the position of the button as well the text.
+        /// </summary>
+        /// <param name="position">The new position of the button</param>
+        public void SetPosition(int x,int y)
+        {
+            SetPosition(new Vector2(x, y));
+        }
+        
+        /// <summary>
+        /// Calling this method updates the position of the button as well the text.
+        /// </summary>
+        /// <param name="position">The new position of the button</param>
+        public void SetPosition(Vector2 position)
+        {
+            Position = position;
+            var txtPos = new Vector2(Width / 2, Height / 2); // ButtonText.Position;
+            ButtonText.Position = this.Position + txtPos;
+            ButtonText.UpdateText();
+
+        }
+
+        public void SetScale(float scale)
+        {
+            curScale = scale;
+
+            bool setVal = false;
+
+            if (onNormalSprite != null)
+            {
+                onNormalSprite.Scale = curScale;
+                Width = onNormalSprite.Width;
+                Height = onNormalSprite.Height;
+                setVal = true;
+            }
+
+            if (onMouseOverSprite != null)
+            {
+                onMouseOverSprite.Scale = curScale;
+                if (!setVal)
+                {
+                    Width = onMouseOverSprite.Width;
+                    Height = onMouseOverSprite.Height;
+                    setVal = true;
+                }
+            }
+
+            if (onMouseClickSprite != null)
+            {
+                onMouseClickSprite.Scale = curScale;
+                if (!setVal)
+                {
+                    Width = onMouseClickSprite.Width;
+                    Height = onMouseClickSprite.Height;
+                    setVal = true;
+                }
+            }
+
+            if (defaultSprite != null)
+            {
+                defaultSprite.Scale = curScale;
+                if (!setVal)
+                {
+                    Width = defaultSprite.Width;
+                    Height = defaultSprite.Height;
+                    setVal = true;
+                }
+            }
+            ButtonText.Scale *= scale;
+            ButtonText.Position = new Vector2(X + Width / 2, Y + Height / 2);
         }
 
         #endregion

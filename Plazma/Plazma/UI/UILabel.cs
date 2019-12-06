@@ -55,7 +55,7 @@ namespace Plazma.UI
         public Plazma.Text.HorizontalAlign HAlign { get { return halig; } set { halig = value; textRef.HorizontalOrigin = halig; } }
         public Plazma.Text.VerticalAlign VAlign { get { return valig; } set { valig = value; textRef.VerticalOrigin = valig; } }
         public Vector2 Scale { get { return _scale; } set { _scale = value; textRef.Scale = _scale; } }
-        public Vector2 Offset { get { return _offset; } set { _offset = value; textRef.Origin = _offset; } }
+        public Vector2 Offset { get { return _offset; } set { _offset = value; textRef.Offset = _offset; } }
         public int Angle { get { return _degAngle; } set { _degAngle = value; textRef.Rotation = Calc.DegToRad * _degAngle; } }
 
         public int TextWidth { get { return getTextWidth(); } }
@@ -79,13 +79,12 @@ namespace Plazma.UI
 
             if (!Base.Instance.IsUIDebugOn)
                 return;
-            Draw.HollowRect(Position - textRef.Origin, TextWidth, TextHeight, Color.IndianRed);
+            Draw.HollowRect(Position +_offset - textRef.Origin*Scale , TextWidth, TextHeight, Color.IndianRed);
         }
 
         public override void Render()
         {
             base.Render();
-
         }
 
         #endregion
@@ -103,6 +102,11 @@ namespace Plazma.UI
             int hei = (int)(textRef.Height * textRef.Scale.Y);
 
             return hei;
+        }
+
+        internal void UpdateText()
+        {
+            textRef.Position = this.Position;
         }
 
         #endregion
