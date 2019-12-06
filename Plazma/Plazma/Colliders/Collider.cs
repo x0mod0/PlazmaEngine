@@ -450,7 +450,8 @@ namespace Plazma.Colliders
             toAdd.Add(collider);
 
             CollisionEnter?.Invoke(collider);
-            Entity.OnTriggerEnter(collider);
+            if (Entity != null)
+                Entity.OnTriggerEnter(collider);
             if (collider.TriggeringEnabled)
                 collider.CheckOnTriggerEnter(this);
         }
@@ -462,7 +463,8 @@ namespace Plazma.Colliders
             toExecuteStay.Add(collider);
 
             CollisionStay?.Invoke(collider);
-            Entity.OnTriggerStay(collider);
+            if (Entity != null)
+                Entity.OnTriggerStay(collider);
 
             if (collider.TriggeringEnabled)
                 collider.CheckOnTriggerStay(this);
@@ -475,7 +477,8 @@ namespace Plazma.Colliders
             toRemove.Add(collider);
 
             CollisionExit?.Invoke(collider);
-            Entity.OnTriggerExit(collider);
+            if (Entity != null)
+                Entity.OnTriggerExit(collider);
 
             if (collider.TriggeringEnabled)
                 collider.CheckOnTriggerExit(this);
