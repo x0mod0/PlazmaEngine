@@ -17,6 +17,7 @@ namespace Plazma.UI
         protected DebugUIImage defaultSprite; // Shown when no sprite is added
         TriState btnHeld; // Tells whether the button is pressed/released okay or outside it's bounds (none-not held, false - pressed, true- held)
         protected float timeBtnHeld;
+        protected float lastHeld = 0;
         protected Vector2 curScale = Vector2.One;
 
         #region Public fields
@@ -30,6 +31,16 @@ namespace Plazma.UI
         public Vector2 GetScale
         {
             get { return curScale; }
+        }
+
+        public float LastHeldTime
+        {
+            get { return lastHeld; }
+        }
+
+        public float HoldTime
+        {
+            get { return timeBtnHeld; }
         }
 
         #endregion
@@ -233,6 +244,8 @@ namespace Plazma.UI
 
                     if (released)
                     {
+
+                        lastHeld = timeBtnHeld;
                         if (IsClickable)
                         {
                             if (btnHeld == false)
