@@ -496,7 +496,8 @@ namespace Plazma
         /// </summary>
         public void Add(UIElement uiElement, int layer)
         {
-            GUI.Add(uiElement, layer);
+            if (GUI != null)
+                GUI.Add(uiElement, layer);
         }
 
         /// <summary>
@@ -505,7 +506,8 @@ namespace Plazma
         /// <param name="uiElement"></param>
         public void Remove(UIElement uiElement)
         {
-            GUI.Remove(uiElement, null);
+            if (GUI != null)
+                GUI.Remove(uiElement, null);
         }
 
         /// <summary>
@@ -513,7 +515,8 @@ namespace Plazma
         /// </summary>
         public void Remove(UIElement uiElement, int layer)
         {
-            GUI.Remove(uiElement, layer);
+            if (GUI != null)
+                GUI.Remove(uiElement, layer);
         }
 
         #endregion

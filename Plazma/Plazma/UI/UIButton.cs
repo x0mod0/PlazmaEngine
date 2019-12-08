@@ -13,11 +13,11 @@ namespace Plazma.UI
 
         bool _dirtySprites; // Refreshes values if flag is true
         int defaultWid, defaultHei; // Default width and height when there is no sprite
-        UIImage onNormalSprite, onMouseOverSprite, onMouseClickSprite; // Sprites that represent different states of the button
-        DebugUIImage defaultSprite; // Shown when no sprite is added
+        protected UIImage onNormalSprite, onMouseOverSprite, onMouseClickSprite; // Sprites that represent different states of the button
+        protected DebugUIImage defaultSprite; // Shown when no sprite is added
         TriState btnHeld; // Tells whether the button is pressed/released okay or outside it's bounds (none-not held, false - pressed, true- held)
-        float timeBtnHeld;
-        float curScale = 1f;
+        protected float timeBtnHeld;
+        protected Vector2 curScale = Vector2.One;
 
         #region Public fields
 
@@ -26,6 +26,11 @@ namespace Plazma.UI
         public int Height { get; private set; } // Height of the button
         public UILabel ButtonText { get; private set; } // Label containg the text of the button
         public Color ButtonColor { get; private set; } // Button color if the button has no sprites assigned
+
+        public Vector2 GetScale
+        {
+            get { return curScale; }
+        }
 
         #endregion
 
@@ -461,13 +466,17 @@ namespace Plazma.UI
 
         public void SetScale(float scale)
         {
-            curScale = scale;
+            SetScale(new Vector2(scale));
+        }
 
+        public void SetScale(Vector2 scale)
+        {
+            curScale = scale;
             bool setVal = false;
 
             if (onNormalSprite != null)
             {
-                onNormalSprite.Scale = curScale;
+                onNormalSprite.Scale = scale;
                 Width = onNormalSprite.Width;
                 Height = onNormalSprite.Height;
                 setVal = true;
@@ -475,7 +484,7 @@ namespace Plazma.UI
 
             if (onMouseOverSprite != null)
             {
-                onMouseOverSprite.Scale = curScale;
+                onMouseOverSprite.Scale = scale;
                 if (!setVal)
                 {
                     Width = onMouseOverSprite.Width;
@@ -486,7 +495,7 @@ namespace Plazma.UI
 
             if (onMouseClickSprite != null)
             {
-                onMouseClickSprite.Scale = curScale;
+                onMouseClickSprite.Scale = scale;
                 if (!setVal)
                 {
                     Width = onMouseClickSprite.Width;
@@ -497,7 +506,7 @@ namespace Plazma.UI
 
             if (defaultSprite != null)
             {
-                defaultSprite.Scale = curScale;
+                defaultSprite.Scale = scale;
                 if (!setVal)
                 {
                     Width = defaultSprite.Width;

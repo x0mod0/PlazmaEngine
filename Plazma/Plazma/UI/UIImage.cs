@@ -20,7 +20,7 @@ namespace Plazma.UI
         public PTexture Texture { get; private set; }
         public Color Color;
         public Vector2 Origin;
-        public float Scale;
+        public Vector2 Scale;
         public float Rotation;
 
         #region Properties
@@ -71,7 +71,7 @@ namespace Plazma.UI
             SetTexture(texture);
             Color = Color.White;
             Origin = Vector2.Zero;
-            Scale = 1;
+            Scale = Vector2.One;
             Rotation = 0;
             Flipping = SpriteEffects.None;
         }
@@ -112,11 +112,11 @@ namespace Plazma.UI
 
         public int Width
         {
-            get { return (int)(Texture!=null?Texture.Width*Scale:0); }
+            get { return (int)(Texture!=null?Texture.Width*Scale.X:0); }
         }
 
         public int Height {
-            get { return (int)(Texture!=null?Texture.Height* Scale:0); }
+            get { return (int)(Texture!=null?Texture.Height* Scale.Y:0); }
         }
 
         #endregion

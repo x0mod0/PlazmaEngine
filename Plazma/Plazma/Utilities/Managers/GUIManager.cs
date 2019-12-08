@@ -33,6 +33,7 @@ namespace Plazma.Utilities.Managers
 
         List<(UIElement, int)> toAdd;
         List<UIElement> toAwake, toRemove;
+        List<UIElement> silentRemove;
         #endregion
 
         public GUIManager(Scene scene)
@@ -44,6 +45,7 @@ namespace Plazma.Utilities.Managers
             toAdd = new List<(UIElement, int)>();
             toRemove = new List<UIElement>();
             elementLayers = new Dictionary<UIElement, int>();
+            silentRemove = new List<UIElement>();
         }
 
         #endregion
@@ -60,7 +62,7 @@ namespace Plazma.Utilities.Managers
             if (guiObject == null)
                 return;
 
-            if (elementLayers.Keys.Contains(guiObject))
+            if (elementLayers.Keys.Contains(guiObject) && !silentRemove.Contains(guiObject))
                 return;
 
             toAdd.Add( (guiObject, layer) );
@@ -80,6 +82,14 @@ namespace Plazma.Utilities.Managers
                 return;
 
             toRemove.Add(guiObject);
+        }
+
+        private void ToSilentRemoveList(UIElement guiObject)
+        {
+            if (guiObject == null)
+                return;
+            if (!silentRemove.Contains(guiObject))
+                silentRemove.Add(guiObject);
         }
 
         /// <summary>
@@ -107,7 +117,7 @@ namespace Plazma.Utilities.Managers
             int? _id = GetLayerID(guiObject);
             if (_id == null || (_id != null && (int)_id == newLayer)) // No object was found or same layer
                 return;
-            Remove(guiObject, _id);
+            ToSilentRemoveList(guiObject);
             Add(guiObject, newLayer);
         }
 
@@ -115,13 +125,29 @@ namespace Plazma.Utilities.Managers
         {
             if (guiObject == null || fromLayer == toLayer)
                 return;
-            Remove(guiObject, fromLayer);
+            ToSilentRemoveList(guiObject);
             Add(guiObject, toLayer);
         }
+
+
 
         #endregion
 
         #region Internal functions
+
+        void SilentRemove(UIElement uiElement)
+        {
+            if (elementLayers.ContainsKey(uiElement))
+            {
+                int layer = elementLayers[uiElement];
+                var rend = layerData.GetElements(layer)[0];
+                elementLayers.Remove(uiElement);
+
+                rend.Remove(uiElement);
+                // Then remove the current object
+                uiElement.SetRenderer(null);
+            }
+        }
 
         internal void RemoveAll()
         {
@@ -130,10 +156,21 @@ namespace Plazma.Utilities.Managers
             toAdd.Clear();
             toRemove.Clear();
             toAwake.Clear();
+            silentRemove.Clear();
         }
 
         internal void UpdateLists()
         {
+
+            if (silentRemove.Count > 0)
+            {
+                var silentRemoveCopy = new List<UIElement>(silentRemove);
+                silentRemove.Clear();
+                foreach (var obj in silentRemoveCopy)
+                    SilentRemove(obj);
+                silentRemoveCopy.Clear();
+            }
+
             // Create copies of the lists as we might add/remove new data in
             // the Added/Removed methods of the objects we are adding/removing
             var toAddCopy = new List<(UIElement,int)>();

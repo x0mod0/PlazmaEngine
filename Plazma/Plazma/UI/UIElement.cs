@@ -35,9 +35,17 @@ namespace Plazma.UI
         /// </summary>
         public bool Active;
 
-        public int Depth {
+        public int Depth
+        {
             get { return (renderer != null) ? renderer.depthLayer + this.depth : this.depth; }
-            set { depth = value; }
+            set
+            {
+                bool same = false;
+                if (depth == value)
+                    same = true;
+                depth = value;
+              //  if (!same) ReassignValue();
+            }
         }
 
         bool IRenderable.Visible { get => this.Visible; set => this.Visible = value; }
@@ -145,6 +153,15 @@ namespace Plazma.UI
         #endregion
 
         #region Functions
+
+        private void ReassignValue()
+        {
+            if (renderer == null)
+                return;
+
+            renderer.GUI.MoveToLayer(this, depth);
+
+        }
 
         internal void SetRenderer(GUILayerRenderer rend)
         {
