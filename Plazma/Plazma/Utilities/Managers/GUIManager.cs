@@ -306,6 +306,7 @@ namespace Plazma.Utilities.Managers
 
         internal void Render()
         {
+            
             var depths = layerData.GetAllPriorities();
 
             foreach (int depth in depths)
@@ -315,6 +316,8 @@ namespace Plazma.Utilities.Managers
                 renderer.Render(Scene);
                 renderer.AfterRender(Scene);
             }
+            
+
         }
 
         #endregion

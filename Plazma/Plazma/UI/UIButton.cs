@@ -65,6 +65,15 @@ namespace Plazma.UI
         /// </summary>
         public Action<float> OnMouseHolding { get; set; }
 
+        /// <summary>
+        /// Event called once the button was pressed and not yet released
+        /// </summary>
+        public Action<Vector2> OnInitHolding { get; set; }
+
+        public Action<Vector2> OnMouseOverWithPosition { get; set; }
+        public Action<Vector2> OnMouseClickedWithPosition { get; set; }
+        public Action<Vector2> OnMouseHeldWithPosition { get; set; }
+
         #endregion
 
         #endregion
@@ -195,6 +204,15 @@ namespace Plazma.UI
 
                 if (rect.Contains(mousePos) || regionInteracted)
                 {
+                    Vector2 touchPosition = new Vector2(-999, -999);
+                    if (rect.Contains(mousePos))
+                        touchPosition = mousePos.ToVector2();
+                    else if (regionInteracted)
+                    {
+                        if (tch != null && tch.Count > 0)
+                            touchPosition = tch[0].Position;
+                    }
+
                     bool mp = pressed || held; // Is the mouse LK presseds
                     if (!mp)
                     {
@@ -232,13 +250,17 @@ namespace Plazma.UI
                         }
 
 
-                        if (btnHeld.Value == TriState.TSValue.False && held && timeBtnHeld > HOLDING_TIME_TRESHOLD)
-                            btnHeld.Value = TriState.TSValue.True;
+                        if (btnHeld.Value == TriState.TSValue.False && held)
+                        {
+                            if (timeBtnHeld > HOLDING_TIME_TRESHOLD)
+                                btnHeld.Value = TriState.TSValue.True;
+                        }
 
                         if (btnHeld.Value == TriState.TSValue.None && pressed)
                         {
                             Scheduler.StartCoroutine(CheckTimePressed());
                             btnHeld.Value = TriState.TSValue.False;
+                            OnInitHolding?.Invoke(touchPosition);
                         }
                     }
 
@@ -249,9 +271,26 @@ namespace Plazma.UI
                         if (IsClickable)
                         {
                             if (btnHeld == false)
-                                OnMouseClicked?.Invoke();
+                            {
+                                if (OnMouseClickedWithPosition != null)
+                                    OnMouseClickedWithPosition.Invoke(touchPosition);
+                                else
+                                {
+                                    if (OnMouseClickedWithPosition != null)
+                                        OnMouseClickedWithPosition.Invoke(touchPosition);
+                                    else
+                                        OnMouseClicked?.Invoke();
+                                }
+
+                            }
                             else if (btnHeld == true)
-                                OnMouseHeld?.Invoke();
+                            {
+                                if (OnMouseHeldWithPosition != null)
+                                    OnMouseHeldWithPosition.Invoke(touchPosition);
+                                else
+                                    OnMouseHeld?.Invoke();
+                            }
+                               
                         }
 
                         btnHeld.Value = TriState.TSValue.None;

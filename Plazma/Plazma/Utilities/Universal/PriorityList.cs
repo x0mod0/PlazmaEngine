@@ -385,9 +385,9 @@ namespace Plazma
         private void SortPriorities()
         {
             if (Sorting == SortType.Descending)
-                priorities.OrderByDescending(i => i);
+                priorities = priorities.OrderByDescending(i => i).ToList();
             else
-                priorities.OrderBy(i => i);
+                priorities = priorities.OrderBy(i => i).ToList();
         }
 
 
