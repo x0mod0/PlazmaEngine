@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 
 namespace Plazma.Persistence.Binary
 {
@@ -53,14 +54,25 @@ namespace Plazma.Persistence.Binary
             File.Delete(tmpFile);
         }
 
-        public void Load(string filename, IPersistable persistable)
+        public bool Load(string filename, IPersistable persistable)
         {
             var file = Path.Combine(_persistentDataPath, filename);
             if (File.Exists(file))
             {
                 using (var reader = GetDataReader(file))
-                    reader.ReadPersistableInto(persistable);
+                {
+                    try
+                    {
+                        reader.ReadPersistableInto(persistable);
+                    }
+                    catch (Exception ex)
+                    {
+                        return false;
+                    }
+                }
+                return true;
             }
+            return false;
         }
 
         public void Clear()
