@@ -88,7 +88,12 @@ namespace Plazma.Utilities.InputUtils
             GlobalTouches.Clear();
             foreach (var tch in _currentTouches)
             {
+                // HERE IS THE PROBLEM
                 pos = tch.Position / Base.TargetResolutionScale;
+
+                // can check if the screen sizes are swapped with
+                // Base.SwappedScreenSizes
+
                 GlobalTouches.Add(new TouchLocation(tch.Id, tch.State, pos));
             }
 

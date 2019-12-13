@@ -96,6 +96,8 @@ namespace Plazma
         /// </summary>
         internal bool IsUIDebugOn = false;
 
+        public float Scale { get { return _Scale.X; } }
+
         #endregion
 
         #region References
@@ -164,6 +166,10 @@ namespace Plazma
             }
         }
 
+        // Tells us whether we swapped width with height on android devices
+        private static bool _swappedDimension = false;
+
+        public static bool SwappedScreenSizes => _swappedDimension;
 
         #endregion
 
@@ -375,6 +381,7 @@ namespace Plazma
         }
 #endif
 
+        
         protected void UpdateView()
         {
             float screenWidth = GraphicsDevice.PresentationParameters.BackBufferWidth;
@@ -386,7 +393,11 @@ namespace Plazma
             // Different view policy for android (we want that the whole screen
             // is filled and don't have black bars on the sides)
             if (CurrentPlatform == Platforms.Android)
+            {
                 viewCondition = screenWidth / Width < screenHeight / Height;
+                _swappedDimension = viewCondition;
+            }
+                
 
             if (viewCondition)
             {
@@ -463,6 +474,7 @@ namespace Plazma
             {
                 float tx = (float)Instance.GraphicsDevice.PresentationParameters.BackBufferWidth / (float)Width;
                 float ty = (float)Instance.GraphicsDevice.PresentationParameters.BackBufferHeight / (float)Height;
+
                 return new Vector2(tx, ty);
                 
             }

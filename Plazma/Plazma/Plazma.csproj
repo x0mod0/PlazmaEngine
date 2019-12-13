@@ -260,7 +260,7 @@
     <EmbeddedResource Include="Icon.bmp" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="ReadMe.txt" />
+    <EmbeddedResource Include="ReadMe.txt" />
     <Content Include="Utilities\Persistence\ReadMe\Binary_Readme.txt" />
     <Content Include="Utilities\Persistence\ReadMe\JSON_Readme.txt" />
     <Content Include="Utilities\Persistence\ReadMe\Persistence_Readme.txt" />
