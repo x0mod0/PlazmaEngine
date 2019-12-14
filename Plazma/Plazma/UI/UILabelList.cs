@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -12,6 +13,7 @@ namespace Plazma.UI
 
         #region Fields
 
+        SpriteFont font;
         Color _color = Color.White;
         Vector2 _scale = Vector2.One;
         Plazma.Text.HorizontalAlign _halign = Text.HorizontalAlign.Left;
@@ -212,6 +214,16 @@ namespace Plazma.UI
             _color = color;
             foreach (UILabel lbl in labels)
                 lbl.Color = color;
+        }
+
+        public void UpdateFont(SpriteFont font)
+        {
+            if (this.font == font)
+                return;
+            this.font = font;
+
+            foreach (UILabel lbl in labels)
+                lbl.Font = font;
         }
 
         #endregion

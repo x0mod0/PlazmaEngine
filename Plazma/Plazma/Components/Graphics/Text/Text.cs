@@ -108,7 +108,10 @@ namespace Plazma
         private void UpdateSize()
         {
             UpdateCentering();
-            size = font.MeasureString(text);
+            if (font != null)
+                size = font.MeasureString(text);
+            else
+                size = Vector2.Zero;
         }
 
         private void UpdateCentering()
@@ -133,7 +136,8 @@ namespace Plazma
 
         public override void Render()
         {
-            Draw.SpriteBatch.DrawString(font, text, Position+offset, Color, Rotation, Origin, Scale, Effects, 0);
+            if (font != null)
+                Draw.SpriteBatch.DrawString(font, text, Position + offset, Color, Rotation, Origin, Scale, Effects, 0);
         }
 
         public float GetCharacterWidth(char c)
